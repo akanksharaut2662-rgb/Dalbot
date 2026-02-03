@@ -49,6 +49,7 @@ Characteristics:
 These are navigation.
 
 Page Type C — Individual Program Pages (Dev)
+
 Includes:
 •	Applied Computer Science
 •	Chemistry
