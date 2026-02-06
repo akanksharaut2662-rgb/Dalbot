@@ -10,7 +10,7 @@ from datetime import datetime
 # ---------------- PATHS ---------------- #
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
-OUTPUT_FILE = os.path.join(OUTPUT_DIR, "admin_service_pages_content.json")
+OUTPUT_FILE = os.path.join(OUTPUT_DIR, "program_pages_content.json")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ---------------- CONFIG ---------------- #
@@ -19,29 +19,32 @@ HEADERS = {
 }
 
 SITEMAP_URL = "https://www.dal.ca/sitemap.xml"
-ADMIN_PREFIX = "https://www.dal.ca/dept/"
+PROGRAM_PREFIX = "https://www.dal.ca/academics/programs/"
 
-MAX_DEPTH = 2
-MAX_PAGES = 300
-REQUEST_DELAY = 0.5
+MAX_DEPTH = 15          # deep recursion safety cap
+MAX_PAGES = 5000        # crawl until exhaustion
+REQUEST_DELAY = 0.4
 # -------------------------------------- #
 
-
-# ---------- FETCH ADMIN SEED URLS ------- #
-def fetch_admin_urls_from_sitemap():
+# ---------- FETCH PROGRAM SEED URLS ------- #
+def fetch_program_urls_from_sitemap():
     print("Fetching sitemap...")
+
     response = requests.get(SITEMAP_URL, timeout=15)
     response.raise_for_status()
 
     soup = BeautifulSoup(response.content, "xml")
     urls = [loc.text.strip() for loc in soup.find_all("loc")]
 
-    admin_urls = [url for url in urls if url.startswith(ADMIN_PREFIX)]
+    # Only program pages as seeds
+    program_urls = [
+        url for url in urls
+        if url.startswith(PROGRAM_PREFIX)
+    ]
 
-    print(f"Admin/Service seed URLs found: {len(admin_urls)}")
-    return list(set(admin_urls))
+    print(f"Program seed URLs found: {len(program_urls)}")
+    return list(set(program_urls))
 # --------------------------------------- #
-
 
 # ---------- SCRAPE SINGLE PAGE ---------- #
 def scrape_page(url):
@@ -62,20 +65,22 @@ def scrape_page(url):
             if len(p.get_text(strip=True)) > 40
         ]
 
-        links = []
+        # -------- internal program links -------- #
+        links = set()
         for a in soup.find_all("a", href=True):
             full_url = urljoin(url, a["href"])
-            if full_url.startswith(ADMIN_PREFIX):
-                parsed = urlparse(full_url)
-                clean_url = parsed.scheme + "://" + parsed.netloc + parsed.path
-                links.append(clean_url)
+            parsed = urlparse(full_url)
+            clean_url = parsed.scheme + "://" + parsed.netloc + parsed.path
+
+            if clean_url.startswith(PROGRAM_PREFIX):
+                links.add(clean_url)
 
         return {
             "url": url,
             "title": title,
             "headings": headings,
             "content": " ".join(paragraphs),
-            "links": list(set(links))
+            "links": list(links)
         }
 
     except Exception as e:
@@ -83,71 +88,49 @@ def scrape_page(url):
         return None
 # --------------------------------------- #
 
-
-# ---------- RECURSIVE CRAWLER ------------ #
-def crawl_admin_pages(seed_urls):
+# ---------- TRUE RECURSIVE CRAWLER ------------ #
+def crawl_program_pages(seed_urls):
     visited = set()
     queue = deque([(url, 0) for url in seed_urls])
     results = []
 
-    while queue and len(results) < MAX_PAGES:
+    while queue:
         current_url, depth = queue.popleft()
 
-        if current_url in visited or depth > MAX_DEPTH:
+        if current_url in visited:
             continue
+        if depth > MAX_DEPTH:
+            continue
+        if len(results) >= MAX_PAGES:
+            break
 
         visited.add(current_url)
-        print(f"Scraping depth {depth}: {current_url}")
+        print(f"[RECURSIVE] Depth {depth}: {current_url}")
 
         page_data = scrape_page(current_url)
-        if page_data and page_data["content"]:
+
+        if page_data:
             page_data["depth"] = depth
-            page_data["page_type"] = "Administrative / Service"
+            page_data["page_type"] = "Individual Program Recursive Page"
             results.append(page_data)
 
-            if depth < MAX_DEPTH:
-                for link in page_data["links"]:
-                    if link not in visited:
-                        queue.append((link, depth + 1))
+            # enqueue ALL inner links
+            for link in page_data["links"]:
+                if link not in visited:
+                    queue.append((link, depth + 1))
 
         time.sleep(REQUEST_DELAY)
 
     return results
 # --------------------------------------- #
 
-# ---------- HELPERS FOR TESTING ---------- #
-
-def is_admin_service_url(url: str) -> bool:
-    """
-    Check if URL belongs to Dal admin/service pages
-    """
-    return url.startswith(ADMIN_PREFIX)
-
-
-def extract_internal_links(html: str, base_url: str) -> list[str]:
-    """
-    Extract admin/service internal links from HTML
-    """
-    soup = BeautifulSoup(html, "html.parser")
-    links = set()
-
-    for a in soup.find_all("a", href=True):
-        full_url = urljoin(base_url, a["href"])
-        if full_url.startswith(ADMIN_PREFIX):
-            parsed = urlparse(full_url)
-            clean_url = parsed.scheme + "://" + parsed.netloc + parsed.path
-            links.add(clean_url)
-
-    return list(links)
-# --------------------------------------- #
-
 # ---------- MAIN ------------------------ #
 def main():
-    seed_urls = fetch_admin_urls_from_sitemap()
-    scraped_pages = crawl_admin_pages(seed_urls)
+    seed_urls = fetch_program_urls_from_sitemap()
+    scraped_pages = crawl_program_pages(seed_urls)
 
     output = {
-        "category": "Administrative and Service Pages",
+        "category": "Individual Program Pages (Recursive)",
         "scraped_at": datetime.now().isoformat(),
         "total_pages": len(scraped_pages),
         "pages": scraped_pages
@@ -156,10 +139,9 @@ def main():
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=4, ensure_ascii=False)
 
-    print(f"\nScraping completed. Data saved to:\n{OUTPUT_FILE}")
-
-
-    
+    print("\nScraping completed successfully.")
+    print(f"Total pages scraped: {len(scraped_pages)}")
+    print(f"Data saved to:\n{OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
