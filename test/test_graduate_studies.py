@@ -1,0 +1,43 @@
+import unittest
+import json
+import os
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+STEP_C_OUTPUT = os.path.join(BASE_DIR, "output", "graduate_pages_content.json")
+STEP_E_OUTPUT = os.path.join(BASE_DIR, "output", "graduate_pages_content_extended.json")
+
+
+class TestScrapingPipeline(unittest.TestCase):
+
+    def test_step_c_output_exists(self):
+        """Ensure graduate content page output file exists"""
+        self.assertTrue(os.path.exists(STEP_C_OUTPUT))
+
+    def test_step_e_output_exists(self):
+        """Ensure graduate content extended output file exists"""
+        self.assertTrue(os.path.exists(STEP_E_OUTPUT))
+
+    def test_scraped_page_structure(self):
+        """Validate required keys exist in scraped page object"""
+        with open(STEP_E_OUTPUT, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        self.assertGreater(len(data), 0)
+
+        sample = data[0]
+        required_keys = {"url", "title", "headings", "main_content", "links"}
+
+        self.assertTrue(required_keys.issubset(sample.keys()))
+
+    def test_no_duplicate_urls(self):
+        """Ensure there are no duplicate URLs"""
+        with open(STEP_E_OUTPUT, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        urls = [page["url"] for page in data]
+        self.assertEqual(len(urls), len(set(urls)))
+
+
+if __name__ == "__main__":
+    unittest.main()
