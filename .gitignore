@@ -129,6 +129,4 @@ dmypy.json
 .pyre/
 
 # Project specific
-output/
-*.json
 !docs/*.md
