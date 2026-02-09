@@ -490,7 +490,7 @@ export default function Chatbot({
                 <TextField
                   fullWidth
                   size="small"
-                  placeholder="Type a message..."
+                  placeholder="Type a message...."
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   variant="outlined"
