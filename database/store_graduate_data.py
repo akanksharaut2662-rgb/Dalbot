@@ -2,6 +2,7 @@ import mysql.connector
 from datetime import datetime
 from db_connector import get_connection
 
+DRY_RUN = True #setting up fpr Sprint and Mid-term Demo
 
 def get_or_create_page(cursor, page):
     """
@@ -121,6 +122,15 @@ def store_page(page):
     }
     """
 
+    if DRY_RUN:
+        print("\n[DRY RUN] Would store page:")
+        print(f"URL: {page.get('url')}")
+        print(f"Title: {page.get('title')}")
+        print(f"Headings count: {len(page.get('headings', []))}")
+        print(f"Main content blocks: {len(page.get('main_content', []))}")
+        print(f"Links found: {len(page.get('links', []))}")
+        return   # EXIT BEFORE DB IS TOUCHED
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -177,7 +187,7 @@ if __name__ == "__main__":
 
         print(f"Pages loaded: {len(pages)}")
 
-        for page in pages:
+        for page in pages[:3]:
             print(f"JSON keys: {page.keys()}")
             store_page(page)  
             total_pages += 1
