@@ -1,0 +1,515 @@
+"use client";
+
+import { useState, useMemo, useEffect, useRef } from "react";
+import Image from "next/image";
+import Fab from "@mui/material/Fab";
+import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
+import { keyframes } from "@emotion/react";
+import CloseIcon from "@mui/icons-material/Close";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import SendIcon from "@mui/icons-material/Send";
+import AddIcon from "@mui/icons-material/Add";
+import HistoryIcon from "@mui/icons-material/History";
+import MenuIcon from "@mui/icons-material/Menu";
+
+const DEFAULT_WIDTH = 520;
+const DEFAULT_HEIGHT = 560;
+
+const typingBounce = keyframes`
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+`;
+
+/** Mock reply for now; replace with API call later. Returns a promise so you can swap in fetch(). */
+function getMockReply(userMessage) {
+  return new Promise((resolve) => {
+    const delay = 600 + Math.min(userMessage.length * 15, 1200);
+    setTimeout(() => {
+      resolve(
+        "This is a mock reply."
+      );
+    }, delay);
+  });
+}
+
+function generateId() {
+  return `conv-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function getConversationTitle(messages) {
+  const firstUser = messages.find((m) => m.role === "user");
+  if (!firstUser) return "New chat";
+  const text = firstUser.text.trim();
+  return text.length > 28 ? `${text.slice(0, 28)}...` : text;
+}
+
+export default function Chatbot({
+  popupWidth = DEFAULT_WIDTH,
+  popupHeight = DEFAULT_HEIGHT,
+  title = "Chat",
+}) {
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
+  const isCompactSend = useMediaQuery(theme.breakpoints.down("sm"));
+  const [isOpen, setIsOpen] = useState(false);
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  const [conversations, setConversations] = useState([]);
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  const activeConversation = useMemo(
+    () => conversations.find((c) => c.id === activeConversationId) ?? null,
+    [conversations, activeConversationId]
+  );
+  const currentMessages = activeConversation?.messages ?? [];
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    if (currentMessages.length > 0 || isTyping) scrollToBottom();
+  }, [currentMessages.length, isTyping]);
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isTyping) return;
+    const userText = inputValue.trim();
+    const newMsg = { role: "user", text: userText };
+    setInputValue("");
+
+    const conversationId = activeConversationId ?? generateId();
+
+    if (activeConversationId === null) {
+      setConversations((prev) => [...prev, { id: conversationId, messages: [newMsg] }]);
+      setActiveConversationId(conversationId);
+    } else {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
+        )
+      );
+    }
+
+    setIsTyping(true);
+
+    getMockReply(userText).then((replyText) => {
+      setIsTyping(false);
+      const botMsg = { role: "assistant", text: replyText };
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+      );
+    });
+  };
+
+  const handleNewChat = () => {
+    setActiveConversationId(null);
+    setInputValue("");
+    if (isSmallScreen) setHistoryDrawerOpen(false);
+  };
+
+  const handleSelectConversation = (id) => {
+    setActiveConversationId(id);
+    setInputValue("");
+    if (isSmallScreen) setHistoryDrawerOpen(false);
+  };
+
+  const width = typeof popupWidth === "number" ? `${popupWidth}px` : popupWidth;
+  const height = typeof popupHeight === "number" ? `${popupHeight}px` : popupHeight;
+
+  return (
+    <>
+      <Fab
+        color="primary"
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        onClick={() => setIsOpen((o) => !o)}
+        sx={{
+          position: "fixed",
+          bottom: 24,
+          right: 24,
+          zIndex: 40,
+        }}
+      >
+        {isOpen ? <CloseIcon /> : <ChatBubbleOutlineIcon />}
+      </Fab>
+
+      {isOpen && (
+        <Paper
+          elevation={8}
+          sx={{
+            position: "fixed",
+            bottom: 88,
+            right: 24,
+            zIndex: 50,
+            width,
+            height,
+            maxWidth: "calc(100vw - 48px)",
+            maxHeight: "calc(100vh - 112px)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            borderRadius: 2,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              px: 2,
+              py: 1.5,
+              borderBottom: 1,
+              borderColor: "divider",
+              bgcolor: "action.hover",
+              
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              {isSmallScreen && (
+                <IconButton
+                  size="small"
+                  aria-label="Open chat history"
+                  onClick={() => setHistoryDrawerOpen(true)}
+                  sx={{ mr: 0.5 }}
+                >
+                  <MenuIcon fontSize="small" />
+                </IconButton>
+              )}
+              <Image
+                src="/dalhousie.jfif"
+                alt="Dalhousie Logo"
+                width={32}
+                height={32}
+                style={{ borderRadius: 4, objectFit: "cover" }}
+              />
+              <Typography variant="subtitle1" fontWeight={600}>
+                {title}
+              </Typography>
+            </Box>
+
+            <IconButton
+              size="small"
+              aria-label="Close"
+              onClick={() => setIsOpen(false)}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              flexDirection: "row",
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            {isSmallScreen && historyDrawerOpen && (
+              <>
+                <Box
+                  aria-hidden
+                  onClick={() => setHistoryDrawerOpen(false)}
+                  sx={{
+                    position: "absolute",
+                    inset: 0,
+                    bgcolor: "rgba(0,0,0,0.4)",
+                    zIndex: 10,
+                    
+                  }}
+                />
+                <Box
+                  sx={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    width: 280,
+                    
+                    maxWidth: "15%",
+                    zIndex: 11,
+                    bgcolor: "background.paper",
+                    boxShadow: 4,
+                    display: "flex",
+                    flexDirection: "column",
+                    overflow: "hidden",
+                    
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: 1.5,
+                      py: 1.5,
+                      borderBottom: 1,
+                      borderColor: "divider",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      
+                    }}
+                  >
+                    <HistoryIcon fontSize="small" color="action" />
+                    <Typography variant="caption" fontWeight={600} color="text.secondary">
+                      Chat history
+                    </Typography>
+                  </Box>
+                  <List dense disablePadding sx={{ overflow: "auto", py: 0.5, "& .MuiListItem-root": { mb: 0.5 } }}>
+                    <ListItem disablePadding>
+                      <ListItemButton
+                        selected={activeConversationId === null}
+                        onClick={handleNewChat}
+                        sx={{ borderRadius: 1, mx: 0.5, py: 1 }}
+                      >
+                        <AddIcon fontSize="xxsmall" sx={{ mr: 1 }} />
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontSize: { xs: "0.9rem", sm: "1rem" },
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis"
+                          }}
+                        >
+                          New chat
+                        </Typography>
+                      </ListItemButton>
+                    </ListItem>
+                    {conversations.map((conv) => (
+                      <ListItem key={conv.id} disablePadding>
+                        <ListItemButton
+                          selected={activeConversationId === conv.id}
+                          onClick={() => handleSelectConversation(conv.id)}
+                          sx={{ borderRadius: 1, mx: 0.5, py: 1 }}
+                        >
+                          <Typography
+                            variant="body2"
+                            noWrap
+                            sx={{ flex: 1, minWidth: 0 }}
+                          >
+                            {getConversationTitle(conv.messages)}
+                          </Typography>
+                        </ListItemButton>
+                      </ListItem>
+                    ))}
+                  </List>
+                </Box>
+              </>
+            )}
+
+            {!isSmallScreen && (
+              <Box
+                sx={{
+                  width: 100,
+                  flexShrink: 0,
+                  borderRight: 1,
+                  borderColor: "divider",
+                  display: "flex",
+                  flexDirection: "column",
+                  overflow: "hidden",
+                  
+                }}
+              >
+                <Box
+                  sx={{
+                    px: 1.5,
+                    py: 1,
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  <HistoryIcon fontSize="small" color="action" />
+                  <Typography
+                  variant="caption"
+                  fontWeight={600}
+                  color="text.secondary"
+                  sx={{ fontSize: { sm: "0.7rem", md: "0.75rem" } }}
+                >
+                  Chat history
+                </Typography>
+                </Box>
+                <List dense disablePadding sx={{ overflow: "auto", py: 0.5, "& .MuiListItem-root": { mb: 0.5 } }}>
+                  <ListItem disablePadding>
+                    <ListItemButton
+                      selected={activeConversationId === null}
+                      onClick={handleNewChat}
+                      sx={{ borderRadius: 1, mx: 0.5, py: 1 }}
+                    >
+                      <AddIcon fontSize="xxsmall" sx={{ mr: 1 }} />
+                      <Typography variant="body2">New chat</Typography>
+                    </ListItemButton>
+                  </ListItem>
+                  {conversations.map((conv) => (
+                    <ListItem key={conv.id} disablePadding>
+                      <ListItemButton
+                        selected={activeConversationId === conv.id}
+                        onClick={() => handleSelectConversation(conv.id)}
+                        sx={{ borderRadius: 1, mx: 0.5, py: 1 }}
+                      >
+                        <Typography
+                          variant="body2"
+                          noWrap
+                          sx={{ flex: 1, minWidth: 0 }}
+                        >
+                          {getConversationTitle(conv.messages)}
+                        </Typography>
+                      </ListItemButton>
+                    </ListItem>
+                  ))}
+                </List>
+              </Box>
+            )}
+
+            <Box
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+              }}
+            >
+              <List
+                sx={{
+                  flex: 1,
+                  overflow: "auto",
+                  py: 2,
+                  px: 2,
+                }}
+              >
+                {currentMessages.length === 0 && !isTyping ? (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    textAlign="center"
+                    sx={{ py: 4, px: 1 }}
+                  >
+                    {activeConversationId === null
+                      ? "Send a message to start the conversation."
+                      : "No messages in this conversation."}
+                  </Typography>
+                ) : (
+                  <>
+                    {currentMessages.map((msg, i) => (
+                      <ListItem
+                        key={i}
+                        disablePadding
+                        sx={{
+                          justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
+                          mb: 1.5,
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            maxWidth: { xs: "92%", sm: "88%", md: "85%" },
+                            px: { xs: 1.5, sm: 2 },
+                            py: 1.25,
+                            borderRadius: 2,
+                            bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
+                            color: msg.role === "user" ? "primary.contrastText" : "text.primary",
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              wordBreak: "break-word",
+                              fontSize: { xs: "0.875rem", sm: "0.9rem" },
+                            }}
+                          >
+                            {msg.text}
+                          </Typography>
+                        </Box>
+                      </ListItem>
+                    ))}
+                    {isTyping && (
+                      <ListItem
+                        disablePadding
+                        sx={{ justifyContent: "flex-start", mb: 1.5 }}
+                      >
+                        <Box
+                          sx={{
+                            px: { xs: 1.5, sm: 2 },
+                            py: 1.25,
+                            borderRadius: 2,
+                            bgcolor: "action.selected",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            minWidth: 52,
+                          }}
+                          aria-live="polite"
+                          role="status"
+                        >
+                          {[0, 160, 320].map((delay) => (
+                            <Box
+                              key={delay}
+                              sx={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: "50%",
+                                bgcolor: "text.secondary",
+                                animation: `${typingBounce} 0.6s ease-in-out infinite`,
+                                animationDelay: `${delay}ms`,
+                              }}
+                            />
+                          ))}
+                        </Box>
+                      </ListItem>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </>
+                )}
+              </List>
+
+              <Box
+                component="form"
+                onSubmit={handleSend}
+                sx={{
+                  p: 2,
+                  borderTop: 1,
+                  borderColor: "divider",
+                  display: "flex",
+                  gap: 1,
+                }}
+              >
+                <TextField
+                  fullWidth
+                  size="small"
+                  placeholder="Type a message..."
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  variant="outlined"
+                  sx={{ flex: 1 }}
+                />
+                <Button
+                  type="submit"
+                  variant="contained"
+                  endIcon={!isCompactSend ? <SendIcon /> : null}
+                  sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
+                  aria-label="Send message"
+                >
+                  {isCompactSend ? <SendIcon /> : "Send"}
+                </Button>
+              </Box>
+            </Box>
+          </Box>
+        </Paper>
+      )}
+    </>
+  );
+}
