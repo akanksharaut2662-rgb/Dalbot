@@ -81,3 +81,69 @@ def fetch_seed_urls_from_sitemap(scope: str) -> List[str]:
     except Exception as e:
         print(f"[P1] Error fetching sitemap: {e}")
         return []
+
+
+# ============ P2: SCRAPE INITIAL PAGES ============
+
+def scrape_page(url: str) -> Optional[Dict]:
+    """
+    P2: Scrape a single page and extract content.
+    """
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.text, "html.parser")
+        
+        # Remove unwanted elements
+        for tag in soup(EXCLUDE_ELEMENTS):
+            tag.decompose()
+        
+        # Extract title
+        title = soup.title.get_text(strip=True) if soup.title else ""
+        
+        # Extract headings
+        headings = [h.get_text(strip=True) for h in soup.find_all(["h1", "h2", "h3"])]
+        
+        # Extract paragraphs
+        paragraphs = [p.get_text(strip=True) for p in soup.find_all("p") if p.get_text(strip=True)]
+        
+        # Extract links
+        links = []
+        for a in soup.find_all("a", href=True):
+            href = a["href"]
+            if href.startswith("http"):
+                links.append(href)
+        
+        return {
+            "url": url,
+            "title": title,
+            "headings": headings,
+            "main_content": paragraphs,
+            "links": links
+        }
+        
+    except Exception as e:
+        print(f"[P2] Error scraping {url}: {e}")
+        return None
+
+
+def scrape_initial_pages(seed_urls: List[str]) -> List[Dict]:
+    """
+    P2: Scrape all seed URLs from sitemap.
+    """
+    print(f"[P2] Scraping {len(seed_urls)} initial pages")
+    
+    scraped_pages = []
+    
+    for idx, url in enumerate(seed_urls, 1):
+        print(f"[P2] [{idx}/{len(seed_urls)}] Scraping: {url}")
+        
+        page_data = scrape_page(url)
+        if page_data:
+            scraped_pages.append(page_data)
+        
+        time.sleep(REQUEST_DELAY)
+    
+    print(f"[P2] Scraped {len(scraped_pages)} pages successfully")
+    return scraped_pages
