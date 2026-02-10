@@ -133,7 +133,7 @@ def fetch_seed_urls_from_sitemap(scope: str) -> List[str]:
         if not prefix:
             raise ValueError(f"Unknown scope: {scope}")
         
-        seed_urls = [url for url in all_urls if url.startswith(prefix.rstrip)]
+        seed_urls = [url for url in all_urls if url.startswith(prefix.rstrip())]
         
         print(f"[P1] Found {len(seed_urls)} seed URLs for scope '{scope}'")
         return list(set(seed_urls))
@@ -222,26 +222,41 @@ def normalize_url(base_url: str, link: str) -> str:
 
 def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
     """
-    P3: Extract unique internal links from scraped pages.
+    P3: Extract ALL unique links from scraped pages.
+    Crawls EVERY link found, regardless of domain.
     """
-    print(f"[P3] Extracting internal links")
+    print(f"[P3] Extracting ALL internal links (no domain restrictions)")
     
     unique_links = set()
-    prefix = SCOPE_PREFIXES.get(scope).rstrip()
+    
+    # Debug counter
+    total_links = 0
     
     for page in pages:
         source_url = page["url"]
+        page_links = page.get("links", [])
+        total_links += len(page_links)
         
-        for link in page.get("links", []):
+        for link in page_links:
+            # Normalize the link (convert relative to absolute)
             clean_link = normalize_url(source_url, link)
-            parsed = urlparse(clean_link)
             
-            # Only keep links within scope
-            if parsed.netloc == "www.dal.ca" and clean_link.startswith(prefix):
-                unique_links.add(clean_link)
+            # Add ALL links without any domain restriction
+            unique_links.add(clean_link)
     
-    print(f"[P3] Found {len(unique_links)} unique internal links")
+    # Debug output
+    print(f"[P3] DEBUG: Total links found: {total_links}")
+    print(f"[P3] DEBUG: Unique links after deduplication: {len(unique_links)}")
+    
+    # Show sample links
+    if unique_links:
+        print(f"\n[P3] Sample links to be crawled (first 15):")
+        for link in list(unique_links)[:15]:
+            print(f"     - {link}")
+    
+    print(f"\n[P3] Found {len(unique_links)} unique links to crawl")
     return unique_links
+
 
 # ============ P4: DEEP CRAWL NEW LINKS ============
 
@@ -326,24 +341,19 @@ class UnifiedDalScraper:
 
     
     def save_results(self, output_filename: Optional[str] = None) -> str:
-        """
-        Execute scraping and save to single consolidated JSON.
-        """
-        # Execute scraping
-        all_pages = self.execute()
-        
+
         # Prepare output
         if not output_filename:
             output_filename = f"{self.scope}_pages_content.json"
         
         output_path = OUTPUT_DIR / output_filename
-
-         # Load existing data if incremental mode is enabled
+        
+        # Load existing data if incremental mode is enabled
         existing_data = None
         if self.incremental:
             existing_data = load_existing_data(output_path)
         
-        # Execute scraping
+        # Execute scraping 
         new_scraped_pages = self.execute()
         
         # Merge with existing data if available
@@ -359,16 +369,17 @@ class UnifiedDalScraper:
         output_data = {
             "scope": self.scope,
             "scraped_at": datetime.now().isoformat(),
-            "total_pages": len(all_pages),
+            "total_pages": len(final_pages),  # Fixed: use final_pages
             "max_pages": self.max_pages,
-            "pages": all_pages
+            "pages": final_pages  # Fixed: use final_pages
         }
         
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(output_data, f, indent=2, ensure_ascii=False)
         
-        print(f"\n✓ Saved {len(all_pages)} pages to: {output_path}")
+        print(f"\n✓ Saved {len(final_pages)} pages to: {output_path}")
         return str(output_path)
+
 
 
 # ============ CONVENIENCE FUNCTIONS ============
@@ -446,6 +457,13 @@ if __name__ == "__main__":
         help="Maximum number of pages to scrape"
     )
     
+    parser.add_argument(
+    "--full",
+    action="store_true",
+    default=False, 
+    help="Force full scrape (disable incremental updates)"
+    )
+
     args = parser.parse_args()
 
     incremental = not args.full 
