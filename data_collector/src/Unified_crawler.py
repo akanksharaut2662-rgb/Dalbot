@@ -187,7 +187,6 @@ def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
 def get_already_scraped_urls(scraped_pages: List[Dict]) -> Set[str]:
     """
     P4: Get set of already scraped URLs to avoid duplicates.
-    From your deep_crawler.py (P4)
     """
     return {page["url"] for page in scraped_pages}
 
@@ -221,3 +220,158 @@ def deep_crawl_new_links(
     
     print(f"[P4] Deep crawl completed: {len(new_pages)} new pages")
     return new_pages
+
+# ============ MAIN SCRAPER CLASS ============
+
+class UnifiedDalScraper:
+    """
+    Unified scraper for entire pipeline logic.
+    """
+    
+    def __init__(
+        self,
+        scope: str,
+        max_pages: int = DEFAULT_MAX_PAGES,
+    ):
+        self.scope = scope
+        self.max_pages = max_pages
+        
+    def execute(self) -> List[Dict]:
+        """
+        Execute the scraping pipeline
+        """
+        
+        seed_urls = fetch_seed_urls_from_sitemap(self.scope)
+            
+            # P2: Scrape initial pages
+        initial_pages = scrape_initial_pages(seed_urls)
+            
+            # P3: Extract internal links
+        internal_links = extract_internal_links(initial_pages, self.scope)
+            
+            # P4: Deep crawl new links
+        already_scraped = get_already_scraped_urls(initial_pages)
+        new_pages = deep_crawl_new_links(
+                internal_links,
+                already_scraped,
+                self.max_pages - len(initial_pages)
+            )
+            
+            # Combine all pages
+        all_pages = initial_pages + new_pages
+        return all_pages
+
+    
+    def save_results(self, output_filename: Optional[str] = None) -> str:
+        """
+        Execute scraping and save to single consolidated JSON.
+        """
+        # Execute scraping
+        all_pages = self.execute()
+        
+        # Prepare output
+        if not output_filename:
+            output_filename = f"{self.scope}_pages_content.json"
+        
+        output_path = OUTPUT_DIR / output_filename
+        
+        # Single consolidated JSON
+        output_data = {
+            "scope": self.scope,
+            "scraped_at": datetime.now().isoformat(),
+            "total_pages": len(all_pages),
+            "max_pages": self.max_pages,
+            "pages": all_pages
+        }
+        
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, ensure_ascii=False)
+        
+        print(f"\n✓ Saved {len(all_pages)} pages to: {output_path}")
+        return str(output_path)
+
+
+# ============ CONVENIENCE FUNCTIONS ============
+
+def scrape_scope(
+    scope: str,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
+    """
+    Scrape a specific scope using P1-P4 pipeline.
+    
+    Args:
+        scope: One of 'graduate', 'programs', 'admin', 'admissions', 'study', 'campus'
+        max_pages: Maximum number of pages to scrape
+    Returns:
+        Path to output JSON file
+    """
+    scraper = UnifiedDalScraper(
+        scope=scope,
+        max_pages=max_pages,
+    )
+    
+    return scraper.save_results()
+
+
+def scrape_all_scopes(
+    max_pages_per_scope: int = DEFAULT_MAX_PAGES,
+) -> Dict[str, str]:
+    """
+    Scrape all defined scopes.
+    
+    Returns:
+        Dictionary mapping scope names to output file paths
+    """
+    results = {}
+    
+    for scope in SCOPE_PREFIXES.keys():
+        print(f"\n{'='*60}")
+        print(f"Starting scrape for scope: {scope.upper()}")
+        print(f"{'='*60}\n")
+        
+        output_path = scrape_scope(
+            scope=scope,
+            max_pages=max_pages_per_scope,
+        )
+        
+        results[scope] = output_path
+    
+    return results
+
+
+# ============ MAIN ============
+
+if __name__ == "__main__":
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Unified Dalhousie Web Scraper (P1-P4 Pipeline)")
+    parser.add_argument(
+        "--scope",
+        type=str,
+        required=True,
+        choices=list(SCOPE_PREFIXES.keys()) + ["all"],
+        help="Scope to scrape"
+    )
+    parser.add_argument(
+        "--max-pages",
+        type=int,
+        default=DEFAULT_MAX_PAGES,
+        help="Maximum number of pages to scrape"
+    )
+    
+    args = parser.parse_args()
+    
+    if args.scope == "all":
+        print("Scraping all scopes")
+        results = scrape_all_scopes(max_pages_per_scope=args.max_pages)
+        print("\n" + "="*60)
+        print("ALL SCOPES COMPLETED")
+        print("="*60)
+        for scope, path in results.items():
+            print(f"{scope}: {path}")
+    else:
+        scrape_scope(
+            scope=args.scope,
+            max_pages=args.max_pages,
+        )
