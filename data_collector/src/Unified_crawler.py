@@ -147,3 +147,37 @@ def scrape_initial_pages(seed_urls: List[str]) -> List[Dict]:
     
     print(f"[P2] Scraped {len(scraped_pages)} pages successfully")
     return scraped_pages
+
+# ============ P3: EXTRACT INTERNAL LINKS ============
+
+def normalize_url(base_url: str, link: str) -> str:
+    """
+    Normalize URL - convert relative to absolute, remove fragments.
+    """
+    absolute = urljoin(base_url, link)
+    parsed = urlparse(absolute)
+    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+
+
+def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
+    """
+    P3: Extract unique internal links from scraped pages.
+    """
+    print(f"[P3] Extracting internal links")
+    
+    unique_links = set()
+    prefix = SCOPE_PREFIXES.get(scope)
+    
+    for page in pages:
+        source_url = page["url"]
+        
+        for link in page.get("links", []):
+            clean_link = normalize_url(source_url, link)
+            parsed = urlparse(clean_link)
+            
+            # Only keep links within scope
+            if parsed.netloc == "www.dal.ca" and clean_link.startswith(prefix):
+                unique_links.add(clean_link)
+    
+    print(f"[P3] Found {len(unique_links)} unique internal links")
+    return unique_links
