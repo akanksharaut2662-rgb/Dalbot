@@ -38,7 +38,7 @@ REQUEST_TIMEOUT = 15
 # Scope definitions - 
 SCOPE_PREFIXES = {
     "graduate": "https://www.dal.ca/academics/programs/graduate",
-    "programs": "https://www.dal.ca/academics/programs/ ",
+    "programs": "https://www.dal.ca/academics/programs/",
     "admin": "https://www.dal.ca/dept/",
     "admissions": "https://www.dal.ca/admissions/",
     "study": "https://www.dal.ca/study/program-sites",
@@ -51,6 +51,66 @@ DEFAULT_MAX_PAGES = 1000
 
 # Elements to exclude
 EXCLUDE_ELEMENTS = ["nav", "footer", "script", "style", "aside"]
+
+# ============ INCREMENTAL UPDATE HELPERS ============
+
+def load_existing_data(output_path: Path) -> Dict:
+    """
+    Load existing scraped data if it exists.
+    """
+    if output_path.exists():
+        try:
+            with open(output_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"[INFO] Could not load existing data: {e}")
+            return None
+    return None
+
+def create_page_hash(page_data: Dict) -> str:
+    """
+    Create a hash of page content to detect changes.
+    Simple approach: combine title + main_content
+    """
+    content = page_data.get("title", "") + "|".join(page_data.get("main_content", []))
+    return str(hash(content))
+
+def merge_scraped_data(existing_pages: List[Dict], new_pages: List[Dict]) -> List[Dict]:
+    """
+    Merge new scraped pages with existing ones.
+    Only update if content has changed.
+    """
+    # Create a dictionary of existing pages by URL
+    existing_dict = {page["url"]: page for page in existing_pages}
+    
+    updated_count = 0
+    new_count = 0
+    unchanged_count = 0
+    
+    for new_page in new_pages:
+        url = new_page["url"]
+        
+        if url in existing_dict:
+            # Check if content changed
+            old_hash = create_page_hash(existing_dict[url])
+            new_hash = create_page_hash(new_page)
+            
+            if old_hash != new_hash:
+                # Content changed - update it
+                existing_dict[url] = new_page
+                updated_count += 1
+                print(f"[UPDATE] Content changed: {url}")
+            else:
+                unchanged_count += 1
+        else:
+            # New page
+            existing_dict[url] = new_page
+            new_count += 1
+            print(f"[NEW] New page found: {url}")
+    
+    print(f"\n[MERGE] Summary: {new_count} new, {updated_count} updated, {unchanged_count} unchanged")
+    
+    return list(existing_dict.values())
 
 
 # ============ P1: FETCH SEED URLs FROM SITEMAP ============
@@ -73,7 +133,7 @@ def fetch_seed_urls_from_sitemap(scope: str) -> List[str]:
         if not prefix:
             raise ValueError(f"Unknown scope: {scope}")
         
-        seed_urls = [url for url in all_urls if url.startswith(prefix)]
+        seed_urls = [url for url in all_urls if url.startswith(prefix.rstrip)]
         
         print(f"[P1] Found {len(seed_urls)} seed URLs for scope '{scope}'")
         return list(set(seed_urls))
@@ -156,7 +216,8 @@ def normalize_url(base_url: str, link: str) -> str:
     """
     absolute = urljoin(base_url, link)
     parsed = urlparse(absolute)
-    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+    path = parsed.path.rstrip('/')
+    return f"{parsed.scheme}://{parsed.netloc}{path}"
 
 
 def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
@@ -166,7 +227,7 @@ def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
     print(f"[P3] Extracting internal links")
     
     unique_links = set()
-    prefix = SCOPE_PREFIXES.get(scope)
+    prefix = SCOPE_PREFIXES.get(scope).rstrip()
     
     for page in pages:
         source_url = page["url"]
@@ -198,7 +259,6 @@ def deep_crawl_new_links(
 ) -> List[Dict]:
     """
     P4: Scrape newly discovered internal links.
-    Equivalent to your deep_crawler.py (P4)
     """
     print(f"[P4] Starting deep crawl...")
     
@@ -232,10 +292,13 @@ class UnifiedDalScraper:
         self,
         scope: str,
         max_pages: int = DEFAULT_MAX_PAGES,
+        incremental: bool = True
     ):
         self.scope = scope
         self.max_pages = max_pages
-        
+        self.incremental = incremental
+
+
     def execute(self) -> List[Dict]:
         """
         Execute the scraping pipeline
@@ -243,13 +306,13 @@ class UnifiedDalScraper:
         
         seed_urls = fetch_seed_urls_from_sitemap(self.scope)
             
-            # P2: Scrape initial pages
+        # P2: Scrape initial pages
         initial_pages = scrape_initial_pages(seed_urls)
             
-            # P3: Extract internal links
+        # P3: Extract internal links
         internal_links = extract_internal_links(initial_pages, self.scope)
             
-            # P4: Deep crawl new links
+        # P4: Deep crawl new links
         already_scraped = get_already_scraped_urls(initial_pages)
         new_pages = deep_crawl_new_links(
                 internal_links,
@@ -257,7 +320,7 @@ class UnifiedDalScraper:
                 self.max_pages - len(initial_pages)
             )
             
-            # Combine all pages
+        # Combine all pages
         all_pages = initial_pages + new_pages
         return all_pages
 
@@ -274,6 +337,23 @@ class UnifiedDalScraper:
             output_filename = f"{self.scope}_pages_content.json"
         
         output_path = OUTPUT_DIR / output_filename
+
+         # Load existing data if incremental mode is enabled
+        existing_data = None
+        if self.incremental:
+            existing_data = load_existing_data(output_path)
+        
+        # Execute scraping
+        new_scraped_pages = self.execute()
+        
+        # Merge with existing data if available
+        if existing_data and self.incremental:
+            print(f"\n[INCREMENTAL] Merging with existing data...")
+            existing_pages = existing_data.get("pages", [])
+            final_pages = merge_scraped_data(existing_pages, new_scraped_pages)
+        else:
+            print(f"\n[FULL SCRAPE] Creating new dataset...")
+            final_pages = new_scraped_pages
         
         # Single consolidated JSON
         output_data = {
@@ -296,6 +376,7 @@ class UnifiedDalScraper:
 def scrape_scope(
     scope: str,
     max_pages: int = DEFAULT_MAX_PAGES,
+    incremental: bool = True
 ) -> str:
     """
     Scrape a specific scope using P1-P4 pipeline.
@@ -309,6 +390,7 @@ def scrape_scope(
     scraper = UnifiedDalScraper(
         scope=scope,
         max_pages=max_pages,
+        incremental= incremental
     )
     
     return scraper.save_results()
@@ -316,7 +398,9 @@ def scrape_scope(
 
 def scrape_all_scopes(
     max_pages_per_scope: int = DEFAULT_MAX_PAGES,
+    incremental: bool = True
 ) -> Dict[str, str]:
+    
     """
     Scrape all defined scopes.
     
@@ -333,6 +417,7 @@ def scrape_all_scopes(
         output_path = scrape_scope(
             scope=scope,
             max_pages=max_pages_per_scope,
+            incremental= incremental
         )
         
         results[scope] = output_path
@@ -349,7 +434,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--scope",
         type=str,
-        required=False,  # Changed from True to False
+        required=False,  
         default="all",   # Added default value
         choices=list(SCOPE_PREFIXES.keys()) + ["all"],
         help="Scope to scrape (default: all)"
@@ -362,10 +447,12 @@ if __name__ == "__main__":
     )
     
     args = parser.parse_args()
+
+    incremental = not args.full 
     
     if args.scope == "all":
         print("Scraping all scopes")
-        results = scrape_all_scopes(max_pages_per_scope=args.max_pages)
+        results = scrape_all_scopes(max_pages_per_scope=args.max_pages, incremental= incremental)
         print("\n" + "="*60)
         print("ALL SCOPES COMPLETED")
         print("="*60)
@@ -375,5 +462,6 @@ if __name__ == "__main__":
         scrape_scope(
             scope=args.scope,
             max_pages=args.max_pages,
+            incremental=incremental
         )
 
