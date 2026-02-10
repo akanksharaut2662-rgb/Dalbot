@@ -349,9 +349,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--scope",
         type=str,
-        required=True,
+        required=False,  # Changed from True to False
+        default="all",   # Added default value
         choices=list(SCOPE_PREFIXES.keys()) + ["all"],
-        help="Scope to scrape"
+        help="Scope to scrape (default: all)"
     )
     parser.add_argument(
         "--max-pages",
@@ -375,3 +376,4 @@ if __name__ == "__main__":
             scope=args.scope,
             max_pages=args.max_pages,
         )
+
