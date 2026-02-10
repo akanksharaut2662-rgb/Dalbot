@@ -46,8 +46,8 @@ SCOPE_PREFIXES = {
 }
 
 # Crawling limits
-DEFAULT_MAX_DEPTH = 2
-DEFAULT_MAX_PAGES = 300
+DEFAULT_MAX_DEPTH = 5
+DEFAULT_MAX_PAGES = 1000
 
 # Elements to exclude
 EXCLUDE_ELEMENTS = ["nav", "footer", "script", "style", "aside"]
@@ -181,3 +181,43 @@ def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
     
     print(f"[P3] Found {len(unique_links)} unique internal links")
     return unique_links
+
+# ============ P4: DEEP CRAWL NEW LINKS ============
+
+def get_already_scraped_urls(scraped_pages: List[Dict]) -> Set[str]:
+    """
+    P4: Get set of already scraped URLs to avoid duplicates.
+    From your deep_crawler.py (P4)
+    """
+    return {page["url"] for page in scraped_pages}
+
+
+def deep_crawl_new_links(
+    internal_links: Set[str],
+    already_scraped_urls: Set[str],
+    max_pages: int = DEFAULT_MAX_PAGES
+) -> List[Dict]:
+    """
+    P4: Scrape newly discovered internal links.
+    Equivalent to your deep_crawler.py (P4)
+    """
+    print(f"[P4] Starting deep crawl...")
+    
+    urls_to_scrape = [url for url in internal_links if url not in already_scraped_urls]
+    urls_to_scrape = urls_to_scrape[:max_pages]  # Limit to max_pages
+    
+    print(f"[P4] New pages to scrape: {len(urls_to_scrape)}")
+    
+    new_pages = []
+    
+    for idx, url in enumerate(urls_to_scrape, 1):
+        print(f"[P4] [{idx}/{len(urls_to_scrape)}] Scraping: {url}")
+        
+        page_data = scrape_page(url)
+        if page_data:
+            new_pages.append(page_data)
+        
+        time.sleep(REQUEST_DELAY)
+    
+    print(f"[P4] Deep crawl completed: {len(new_pages)} new pages")
+    return new_pages
