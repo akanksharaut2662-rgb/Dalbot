@@ -1,0 +1,24 @@
+{
+  "scraped_at": "2026-02-13T01:51:23.942037",
+  "total_files": 3,
+  "files": [
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/admissions/MoneyMatters/Dal%20-%20Student%20Budgeting%20Spreadsheet%20Tool%20-%202021.xlsx.lt_b31f031c56cdd834bffe7e5acde55403.res/Dal%20-%20Student%20Budgeting%20Spreadsheet%20Tool%20-%202021.xlsx",
+      "source_page": "https://www.dal.ca/admissions/money_matters/managing-money.html",
+      "file_type": ".xlsx",
+      "discovered_at": "2026-02-13T01:51:23.921169"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/admissions/MoneyMatters/Waiver%20Request%20form%20Jan%202026.pdf",
+      "source_page": "https://www.dal.ca/admissions/money_matters/tuition_payments/Overdue_Accounts.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:51:23.925643"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/images/admissions/moneymatters/Waiver%20Request%20Form%20Editable%20APR%202023.pdf",
+      "source_page": "https://www.dal.ca/admissions/money_matters/tuition_payments/Overdue_Accounts.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:51:23.925681"
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+{
+  "scraped_at": "2026-02-13T01:50:47.316017",
+  "total_files": 91,
+  "files": [
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/arts-centre/RCA Seating Map.pdf",
+      "source_page": "https://www.dal.ca/dept/arts-centre.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.119314"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/maceachen-institute/MIPP - 2024 Comms Report.pdf",
+      "source_page": "https://www.dal.ca/dept/maceachen-institute.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.120011"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/about/Dalhousie%20University%20Prospectus_Digital.pdf",
+      "source_page": "https://www.dal.ca/dept/srm.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.120339"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/presidential-search/K%20Brooks%20President%20Agreement.pdf",
+      "source_page": "https://www.dal.ca/dept/presidential-search.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.120569"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/Canada Post Strike.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.127836"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Pension-Amendment-Integration.pdf",
+      "source_page": "https://www.dal.ca/dept/pension.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.128357"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Pension-Amendment-Notice-Dec-2023.pdf",
+      "source_page": "https://www.dal.ca/dept/pension.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.128374"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Pension-Plan.pdf",
+      "source_page": "https://www.dal.ca/dept/pension.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.128389"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Dalhousie-Retirement-Guide.pdf",
+      "source_page": "https://www.dal.ca/dept/pension.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.128400"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Academic-Staff-Relations/CUPE-2020-24-Collective-Agreement.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132036"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Academic-Staff-Relations/dfa-collective-agreement-2022-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132073"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employee-Relations/NSGEU-Local-77-CA-2022-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132093"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Compensation-and-Job-Evaluation/NSGEU-Local-77-salary-scales-July-2024.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132105"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employee-Relations/NSGEU-Local-99-CA-2022-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132120"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Academic-Staff-Relations/PSAC-local-86001-collective-agreement.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132134"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employee-Relations/PSAC-Grant-Paid-CA-2022-2026.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/labour-relations/collective-agreements.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132149"
+    },
+    {
+      "file_url": "https://www.dal.ca/content/dam/www/about/leadership-and-governance/university-policies/Contract-Approval-and-Signing-%20Policy-2024.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/policies-guidelines.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132768"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/university_secretariat/Conflict_of_Interest.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/policies-guidelines.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132783"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/financial-services/Policies/Accounting/International_Access.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/policies-guidelines.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132805"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/legal-counsel/retention.external.counsel.policy.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/policies-guidelines.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.132818"
+    },
+    {
+      "file_url": "https://procurement.novascotia.ca/media/53153/atlantic%20trade%20and%20procurement%20partnership%20eng_1651024987.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136073"
+    },
+    {
+      "file_url": "https://www.cfta-alec.ca/wp-content/uploads/2021/03/CFTA-Consolidated-Text-Final-English_March-23-2021.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136095"
+    },
+    {
+      "file_url": "https://procurement.novascotia.ca/media/55020/cfta%20quick%20reference-march%205%202018.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136111"
+    },
+    {
+      "file_url": "http://trade.ec.europa.eu/doclib/docs/2016/february/tradoc_154329.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136123"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/Public Exclusions Limted Tenders.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136134"
+    },
+    {
+      "file_url": "https://nslegislature.ca/sites/default/files/legc/statutes/public%20procurement.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.136145"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/financial-services/Reports/BAC%20Reports/Dalhousie%20BAC%20Report%202026-27%2020260129.pdf",
+      "source_page": "https://www.dal.ca/about/leadership-governance/budget-and-finance.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.140088"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/financial-services/Reports/Annual%20Reports/2024-25%20Annual%20Financial%20Report%20Final%20(003)%20(002).pdf",
+      "source_page": "https://www.dal.ca/about/leadership-governance/budget-and-finance.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.140128"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dalnews/ANS-Strategy%20(1).pdf",
+      "source_page": "https://www.dal.ca/dept/vpei/edia/be-counted.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.141121"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/industrial-hot-work-program.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/supplier-information.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142337"
+    },
+    {
+      "file_url": "http://legacycontent.halifax.ca/council/documents/021126ca102ii.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/supplier-information.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142366"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/DalBuy/Dalhousie%20Supplier%20Code%20of%20Conduct%20-%20Final%20-%20Jan%206-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/supplier-information.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142399"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/Vendor%20Information/PO_TandC.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/supplier-information.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142411"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/qeii-scholarships/QES%20Event%20Poster.pdf",
+      "source_page": "https://www.dal.ca/dept/qeii-scholarships/news-events.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142720"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/qeii-scholarships/Opening%20Minds%202016%20Report%20by%20Graham%20and%20Seremba.pdf",
+      "source_page": "https://www.dal.ca/dept/qeii-scholarships/news-events.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142752"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/qeii-scholarships/QES-2022-23_AnnualReport.pdf",
+      "source_page": "https://www.dal.ca/dept/qeii-scholarships/news-events.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142767"
+    },
+    {
+      "file_url": "http://www.queenelizabethscholars.ca/wp-content/uploads/2015/03/Media-Release-March-2-2015.pdf",
+      "source_page": "https://www.dal.ca/dept/qeii-scholarships/news-events.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.142880"
+    },
+    {
+      "file_url": "https://www.dal.ca/content/dam/www/about/leadership-and-governance/university-policies/intellectual-property-policy.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/ipoffice.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.144300"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/legal-counsel/Dalhousie Open License - 2023_08_28.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/ipoffice.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.144316"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Reports/Climate_Change_Charter_Canadian_Universities.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/endowments.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.144484"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Reports/Investment_Holdings/Dalhousie%20University%20Publicly%20Traded%20Securities%20-%201Q25.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/reports.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.145129"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/Spending Guidelines June 2013.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149686"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/Spending%20Guidelines%20Low%20Carbon%20Option%202016.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149709"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/capital_project_endowments.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149737"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/Dalhousie Pension Trust Fund Signing Authority.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149751"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/Dalhousie Retirees' Trust Fund SIgning Authority.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149763"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/BANKACCT.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149793"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/CashHandlingPolicy.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149815"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Policies/PettyCash.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149828"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/university_secretariat/policy-repository/ExternalDebtPolicy-amended2017June27-V2.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/policies.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.149839"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Forms/Petty%20Cash%20Application_template%20Nov2014R.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/forms.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.152678"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/treasury-investments/Forms/Petty%20Cash%20Count%20Sheet_template%20Nov%202014R.pdf",
+      "source_page": "https://www.dal.ca/dept/treasury-investments/forms.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.152700"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/summer-accommodations/Fast Facts Only.pdf",
+      "source_page": "https://www.dal.ca/dept/event-conference-services/group-accommodations.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.152996"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/Surplus/Bid_Form.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/surplus-materials.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.153263"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/arts-centre/RCA%20Seating%20Map.pdf",
+      "source_page": "https://www.dal.ca/dept/arts-centre/contact-us.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155534"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/new-employees/Beneficiary_Pension_Form.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155701"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Omnibus%20Amendment%202016%20FINAL1.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155725"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Notice%20of%20Pension%20Plan%20Amendment%20January%202018.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155737"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Amendment%20August%202016%20Change%20to%20Interest%20Crediting.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155748"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Notice%20of%20Pension%20Plan%20Amendment%20August%201%202016.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155760"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/Notice.employee%20pension%20contribution.%20Jan%202013.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155771"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/FAQs_Employee%20pension%20contribution%20increase.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155782"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/2%25%20amendment%20notice%20Dec%207.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155794"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/2%25%20amendment%20FAQ%20Dec%207.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155805"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/2%25%20cont%20Amendment.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/getting-started.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.155816"
+    },
+    {
+      "file_url": "https://dal.ca/content/dam/dalhousie/pdf/dept/ancillary-services/HCC-Strategic-Plan-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/housing-campus-connections/about.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.156985"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/event-conference-services/Dalhousie%20Bar%20Services%20FAQ.pdf",
+      "source_page": "https://www.dal.ca/dept/event-conference-services/UniversityBarServices.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.163159"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/event-conference-services/Bar%20Sevices%20Request%20Form.pdf",
+      "source_page": "https://www.dal.ca/dept/event-conference-services/UniversityBarServices.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.163181"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/financial-services/Reports/ChildLabourLaws/Report%20on%20Forced%20Labour%20and%20Child%20Labour%20in%20Supply%20Chain%202025.pdf",
+      "source_page": "https://www.dal.ca/dept/financial-services/reports.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.164164"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/DALHOUSIE%20UNIVERSITY%20PUBLICLY%20TRADED%20HOLDINGS%20SUMMARY%20-%201Q18.pdf",
+      "source_page": "https://www.dal.ca/dept/financial-services/reports.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.164187"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/DalBuy/DalBuy Supplier Quick Registration Guide.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/DalBuy.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.165236"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/procurement/DalBuy/Dalhousie Supplier Code of Conduct - Final - Jan 6-2025.pdf",
+      "source_page": "https://www.dal.ca/dept/procurement/DalBuy.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.165263"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/university_secretariat/policy-repository/SeniorAdminApptPolicy-amended-2017June27-V2.pdf",
+      "source_page": "https://www.dal.ca/dept/presidential-search/about.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.173163"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/legal-counsel/FOIPOP%20Application%20to%20Access%20a%20Record%20(2018).pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/foipop.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174250"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/maceachen-institute/MacEachen Institute 2021 Brochure.pdf",
+      "source_page": "https://www.dal.ca/dept/maceachen-institute/About.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174533"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/Course-Syllabus-Guide.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174710"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/SECTION%20C%20Syllabus%20Policy.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174726"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/e-learning/2021-2022_eLearning_Report-FINAL.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174773"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/e-learning/Dal-ECAR-final-2019.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174784"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/e-learning/Faculty%20Write%20up%20for%20dissemination.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174795"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/e-learning/Student%20Write%20up%20for%20dissemination1.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174806"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/clt/Resources/Step-by-step%20Guide.pdf",
+      "source_page": "https://www.dal.ca/dept/clt/resources.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.174817"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/financial-services/Policies/Signing%20Authorities/Signing_Authority_Policy_-_BOG_June_24%2C_2008.pdf",
+      "source_page": "https://www.dal.ca/dept/legal-counsel/about.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.175495"
+    },
+    {
+      "file_url": "https://www.everylearnereverywhere.org/wp-content/uploads/Planning-for-a-Blended-Future-FINAL-1.pdf",
+      "source_page": "https://www.dal.ca/dept/online-teaching/blended-learning.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.184343"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/law/DLAS/TenantRightsGuides/Tenant%20Rights%20Guide%202019.pdf",
+      "source_page": "https://www.dal.ca/dept/housing-campus-connections/off-campus-living.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.190153"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/PTF SIPG June 2021.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/reports.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.194177"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/pension/RTF SIPG June 2021.pdf",
+      "source_page": "https://www.dal.ca/dept/pension/reports.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.194205"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employment-Equity/Employment-Equity-Plan_Digital.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/employment_equity.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.205161"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employment-Equity/Employment-Equity-Plan-Progress-Report.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/employment_equity.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.205195"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employment-Equity/Employment-Equity-Plan-Progress-Report-Year-2.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/employment_equity.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.205207"
+    },
+    {
+      "file_url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/hr/Employment-Equity/Employment-Equity-Plan-Progress-Report-Year-3.pdf",
+      "source_page": "https://www.dal.ca/dept/hr/employment_equity.html",
+      "file_type": ".pdf",
+      "discovered_at": "2026-02-13T01:50:47.205218"
+    }
+  ]
+}
