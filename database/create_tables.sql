@@ -1,43 +1,92 @@
--- Schema matching scraped_pages.json structure.
--- Run: mysql -u CSCI5308_4_DEVINT_USER -p CSCI5308_4_DEVINT < database/create_tables.sql
+-- ================================
+-- URL REGISTRY
+-- ================================
+CREATE TABLE urls (
+    url_id INT PRIMARY KEY AUTO_INCREMENT,
+    url TEXT NOT NULL,
+    content_type VARCHAR(20),   -- page / pdf / doc / other
+    http_status INT,
+    is_active BOOLEAN DEFAULT TRUE,
+    discovered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_checked TIMESTAMP NULL
+);
 
--- Page metadata and main content (url, title, h1, summary, headings, content_for_matching)
-CREATE TABLE IF NOT EXISTS WEBSITE_PAGE (
-    page_id INT AUTO_INCREMENT PRIMARY KEY,
-    url VARCHAR(2048) NOT NULL,
-    page_title VARCHAR(512) NOT NULL,
-    h1 VARCHAR(512) DEFAULT NULL,
-    summary VARCHAR(1024) DEFAULT NULL,
-    category VARCHAR(128) NOT NULL,
-    last_scraped DATE NOT NULL,
-    content_for_matching MEDIUMTEXT DEFAULT NULL,
-    headings JSON DEFAULT NULL,
-    UNIQUE KEY unique_url (url(191))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- ================================
+-- PAGES (CRAWLED HTML CONTENT)
+-- ================================
+CREATE TABLE pages (
+    page_id INT PRIMARY KEY AUTO_INCREMENT,
+    url_id INT UNIQUE,
 
--- Scraped text for retrieval (raw/cleaned same as content_for_matching for compatibility)
-CREATE TABLE IF NOT EXISTS SCRAPED_CONTENT (
-    page_id INT PRIMARY KEY,
-    raw_text MEDIUMTEXT NOT NULL,
-    cleaned_text MEDIUMTEXT NOT NULL,
-    CONSTRAINT fk_scraped_page FOREIGN KEY (page_id) REFERENCES WEBSITE_PAGE(page_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    title TEXT,
+    headings LONGTEXT,          -- stores headings list (JSON/text)
+    main_content LONGTEXT,      -- main extracted content (paragraphs)
+    links LONGTEXT,             -- internal/external links (JSON/text)
 
--- Links from each page (links[] in JSON: url, text)
-CREATE TABLE IF NOT EXISTS PAGE_LINK (
-    link_id INT AUTO_INCREMENT PRIMARY KEY,
-    page_id INT NOT NULL,
-    link_url VARCHAR(2048) NOT NULL,
-    link_text VARCHAR(512) DEFAULT NULL,
-    CONSTRAINT fk_link_page FOREIGN KEY (page_id) REFERENCES WEBSITE_PAGE(page_id) ON DELETE CASCADE,
-    KEY idx_page_links (page_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    raw_html LONGTEXT,
+    cleaned_text LONGTEXT,
 
--- Contacts from each page (emails and phone numbers)
-CREATE TABLE IF NOT EXISTS PAGE_CONTACT (
-    contact_id INT AUTO_INCREMENT PRIMARY KEY,
-    page_id INT NOT NULL,
-    contact_value VARCHAR(256) NOT NULL,
-    CONSTRAINT fk_contact_page FOREIGN KEY (page_id) REFERENCES WEBSITE_PAGE(page_id) ON DELETE CASCADE,
-    KEY idx_page_contacts (page_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    last_scraped TIMESTAMP NULL,
+    scrape_status VARCHAR(20),
+
+    FOREIGN KEY (url_id) REFERENCES urls(url_id)
+);
+
+-- ================================
+-- FILES (PDF, DOC, ETC)
+-- ================================
+CREATE TABLE files (
+    file_id INT PRIMARY KEY AUTO_INCREMENT,
+    url_id INT UNIQUE,
+    file_name TEXT,
+    file_type VARCHAR(20),
+    file_size BIGINT,
+    extracted_text LONGTEXT,
+    last_processed TIMESTAMP NULL,
+    process_status VARCHAR(20),
+    FOREIGN KEY (url_id) REFERENCES urls(url_id)
+);
+
+-- ================================
+-- AI CONTENT CHUNKS
+-- ================================
+CREATE TABLE content_chunks (
+    chunk_id INT PRIMARY KEY AUTO_INCREMENT,
+    source_type VARCHAR(10),   -- page / file
+    source_id INT,             -- page_id or file_id
+    chunk_text TEXT,
+    chunk_index INT,
+    token_count INT
+);
+
+-- ================================
+-- SEARCH INDEX (NO VECTOR DB)
+-- ================================
+CREATE TABLE search_index (
+    index_id INT PRIMARY KEY AUTO_INCREMENT,
+    chunk_id INT,
+    term VARCHAR(100),
+    weight FLOAT,
+    FOREIGN KEY (chunk_id) REFERENCES content_chunks(chunk_id)
+);
+
+-- ================================
+-- CHAT SESSIONS
+-- ================================
+CREATE TABLE chat_sessions (
+    session_id VARCHAR(100) PRIMARY KEY,
+    user_type VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+-- CHAT MESSAGES (USER + AI RESPONSES)
+-- ================================
+CREATE TABLE chat_messages (
+    message_id INT PRIMARY KEY AUTO_INCREMENT,
+    session_id VARCHAR(100),
+    sender VARCHAR(10),   -- user / bot
+    message TEXT,         -- stores BOTH user messages and AI responses
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (session_id) REFERENCES chat_sessions(session_id)
+);
