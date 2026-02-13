@@ -34,18 +34,18 @@ def test_basic_stats():
     # Total pages
     cursor.execute("SELECT COUNT(*) FROM pages")
     total_pages = cursor.fetchone()[0]
-    print(f"✓ Total pages imported: {total_pages}")
+    print(f" Total pages imported: {total_pages}")
 
     # Total URLs
     cursor.execute("SELECT COUNT(*) FROM urls WHERE content_type='page'")
     total_urls = cursor.fetchone()[0]
-    print(f"✓ Total URLs registered: {total_urls}")
+    print(f" Total URLs registered: {total_urls}")
 
     # Check if numbers match
     if total_pages == total_urls:
-        print("✓ Data integrity: PASS (pages match URLs)")
+        print(" Data integrity: PASS (pages match URLs)")
     else:
-        print(f"⚠ Data integrity: WARNING (pages={total_pages}, urls={total_urls})")
+        print(f" Data integrity: WARNING (pages={total_pages}, urls={total_urls})")
 
     cursor.close()
     conn.close()
@@ -108,13 +108,13 @@ def test_search_functionality():
     results = cursor.fetchall()
 
     if results:
-        print(f"✓ Found {len(results)} pages mentioning '{search_term}':\n")
+        print(f" Found {len(results)} pages mentioning '{search_term}':\n")
         for page_id, url, title in results:
             print(f"  • {title[:60]}...")
             print(f"    {url[:70]}...")
             print()
     else:
-        print(f"⚠ No pages found with '{search_term}'")
+        print(f" No pages found with '{search_term}'")
 
     cursor.close()
     conn.close()
@@ -167,7 +167,7 @@ def test_data_content():
         if len(links) > 3:
             print(f"  ... and {len(links) - 3} more")
     else:
-        print("⚠ No pages found in database")
+        print("No pages found in database")
 
     cursor.close()
     conn.close()
@@ -231,7 +231,7 @@ def run_all_tests():
         print("#"*70 + "\n")
 
     except Exception as e:
-        print(f"\n✗ Error running tests: {e}")
+        print(f"\n Error running tests: {e}")
 
 
 if __name__ == "__main__":
