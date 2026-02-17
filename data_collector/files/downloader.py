@@ -2,12 +2,8 @@
 import os
 import requests
 from pathlib import Path
+from ..config.setting import DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT
 
-# Configuration (hardcoded instead of importing from settings)
-BASE_DIR = Path(__file__).resolve().parents[2]
-DOWNLOAD_DIR = BASE_DIR / "data_collector" / "output" / "downloads"
-REQUEST_TIMEOUT = 30
-SUPPORTED_EXT = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx']
 
 # Create download directory if it doesn't exist
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
