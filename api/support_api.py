@@ -12,21 +12,31 @@ def get_support_contacts():
     with open(file_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    formatted_text = ""
+    lines = []
+
+    lines.append("🎓 DALHOUSIE SUPPORT DIRECTORY")
+    lines.append("=" * 40)
+    lines.append("")
 
     for category, sections in data.items():
-        formatted_text += f"\n=== {category.replace('_', ' ').title()} ===\n\n"
+        lines.append(f"📌 {category.replace('_', ' ').title()}")
+        lines.append("-" * 40)
+        lines.append("")
 
         for section_name, details in sections.items():
-            formatted_text += f"{section_name.replace('_', ' ').title()}\n"
-            formatted_text += f"{details['description']}\n"
-
+            lines.append(f"🔹 {section_name.replace('_', ' ').title()}")
+            lines.append(f"{details['description']}")
+            
             if details["email"]:
-                formatted_text += "Email: " + ", ".join(details["email"]) + "\n"
+                lines.append(f"   📧 Email: {', '.join(details['email'])}")
 
             if details["phone"]:
-                formatted_text += "Phone: " + ", ".join(details["phone"]) + "\n"
+                lines.append(f"   📞 Phone: {', '.join(details['phone'])}")
 
-            formatted_text += "\n"
+            lines.append("")  # blank line between sections
+
+        lines.append("")  # blank line between categories
+
+    formatted_text = "\n".join(lines)
 
     return {"content": formatted_text}
