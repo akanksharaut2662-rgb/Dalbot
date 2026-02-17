@@ -200,15 +200,15 @@ const handleRefreshClick = async () => {
   setSnack({ open: true, message: "Scraping started..." });
 
   try {
-    // Step 1: Trigger the scrape
-    const res = await fetch("http://localhost:8000/crawler/scrape", {
+    // Step 1: Trigger scrape via existing dal-info route
+    const res = await fetch("/api/dal-info", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         scope: "all",
         max_pages: 1000,
         incremental: true,
-        download_files: true
+        download_files: true,
       }),
     });
 
@@ -220,12 +220,12 @@ const handleRefreshClick = async () => {
 
     const job = await res.json();
     const jobId = job.job_id;
-    setSnack({ open: true, message: `Scraping started... Job: ${jobId}` });
+    setSnack({ open: true, message: "Scraping in progress..." });
 
-    // Step 2: Poll for job completion
+    // Step 2: Poll for completion
     const interval = setInterval(async () => {
       try {
-        const statusRes = await fetch(`http://localhost:8000/crawler/jobs/${jobId}`);
+        const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
         const status = await statusRes.json();
 
         if (status.status === "completed") {
@@ -240,17 +240,15 @@ const handleRefreshClick = async () => {
           setRefreshLoading(false);
           setSnack({ open: true, message: "Scraping failed. Check server logs." });
         }
-        // If still "running" or "pending", keep polling
-
       } catch {
         clearInterval(interval);
         setRefreshLoading(false);
         setSnack({ open: true, message: "Error checking scrape status." });
       }
-    }, 5000); // Check every 5 seconds
+    }, 5000);
 
   } catch {
-    setSnack({ open: true, message: "Could not connect to scraper. Is the API running?" });
+    setSnack({ open: true, message: "Could not connect to scraper." });
     setRefreshLoading(false);
   }
 };
