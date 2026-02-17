@@ -189,10 +189,43 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setHistoryDrawerOpen(false);
   };
 
-  const handleReaction = (messageKey, type) => {
-    setReactions((prev) => ({ ...prev, [messageKey]: type }));
-    setSnack({ open: true, message: type === "helpful" ? "Thanks for your feedback." : "Support will be in touch." });
-  };
+  const handleReaction = async (messageKey, type) => {
+  setReactions((prev) => ({ ...prev, [messageKey]: type }));
+
+  if (type === "helpful") {
+    setSnack({ open: true, message: "Thanks for your feedback." });
+    return;
+  }
+
+  // SUPPORT BUTTON LOGIC
+  try {
+    const res = await fetch("http://localhost:8000/support");
+
+    if (!res.ok) {
+      setSnack({ open: true, message: "Could not load support info." });
+      return;
+    }
+
+    const data = await res.json();
+
+    const supportMessage = {
+      role: "assistant",
+      text: data.content || "Support information unavailable."
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId
+          ? { ...c, messages: [...c.messages, supportMessage] }
+          : c
+      )
+    );
+
+  } catch (error) {
+    setSnack({ open: true, message: "Error connecting to support service." });
+  }
+};
+
 
 const handleRefreshClick = async () => {
   if (refreshLoading) return;
