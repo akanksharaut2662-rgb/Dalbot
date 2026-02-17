@@ -1,3 +1,4 @@
+site_crawler.py
 """
 Unified Web Scraper for Dalhousie University Website
 - Fetch seed URLs from sitemap (P1)
@@ -16,6 +17,7 @@ from urllib.parse import urljoin, urlparse
 from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Optional, Set
+from typing import Tuple
 
 # ============ CONFIGURATION ============
 
@@ -207,7 +209,7 @@ class UnifiedDalScraper:
         self.max_pages = max_pages
         self.incremental = incremental
 
-    def execute(self) -> (List[Dict], List[Dict]):
+    def execute(self) -> Tuple[List[Dict], List[Dict]]:
         seed_urls = fetch_seed_urls_from_sitemap(self.scope)
         initial_pages = scrape_initial_pages(seed_urls)
         internal_links = extract_internal_links(initial_pages, self.scope)
