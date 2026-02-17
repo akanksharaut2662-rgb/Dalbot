@@ -253,6 +253,54 @@ const handleRefreshClick = async () => {
   }
 };
 
+  const leftSidebarContent = (
+  <>
+    <Box
+      sx={{
+        px: 2,
+        py: 1.5,
+        borderBottom: 1,
+        borderColor: "divider",
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+      }}
+    >
+      <HistoryIcon fontSize="small" color="action" />
+      <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+        Chat history
+      </Typography>
+    </Box>
+    <List dense disablePadding sx={{ overflow: "auto", py: 1, flex: 1, minHeight: 0 }}>
+      <ListItem disablePadding sx={{ mb: 0.5 }}>
+        <ListItemButton
+          selected={activeConversationId === null}
+          onClick={handleNewChat}
+          sx={{ borderRadius: 1, mx: 1, py: 1.25 }}
+        >
+          <AddIcon fontSize="small" sx={{ mr: 1.5 }} />
+          <Typography variant="body2" fontWeight={500}>
+            New chat
+          </Typography>
+        </ListItemButton>
+      </ListItem>
+      {conversations.map((conv) => (
+        <ListItem key={conv.id} disablePadding sx={{ mb: 0.5 }}>
+          <ListItemButton
+            selected={activeConversationId === conv.id}
+            onClick={() => handleSelectConversation(conv.id)}
+            sx={{ borderRadius: 1, mx: 1, py: 1 }}
+          >
+            <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
+              {getConversationTitle(conv.messages)}
+            </Typography>
+          </ListItemButton>
+        </ListItem>
+      ))}
+    </List>
+  </>
+);
+
   const rightSidebarContent = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
