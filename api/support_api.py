@@ -1,20 +1,32 @@
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
-import os
 import json
+import os
 
-router = APIRouter(prefix="/support", tags=["Support"])
+router = APIRouter()
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUPPORT_FILE = os.path.join(BASE_DIR, "database", "support_contacts.json")
-
-
-@router.get("/")
+@router.get("/support")
 def get_support_contacts():
-    with open(SUPPORT_FILE, "r", encoding="utf-8") as f:
+
+    file_path = os.path.join("database", "support_contacts.json")
+
+    with open(file_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    return JSONResponse(content={
-        "type": "support",
-        "data": data
-    })
+    formatted_text = ""
+
+    for category, sections in data.items():
+        formatted_text += f"\n=== {category.replace('_', ' ').title()} ===\n\n"
+
+        for section_name, details in sections.items():
+            formatted_text += f"{section_name.replace('_', ' ').title()}\n"
+            formatted_text += f"{details['description']}\n"
+
+            if details["email"]:
+                formatted_text += "Email: " + ", ".join(details["email"]) + "\n"
+
+            if details["phone"]:
+                formatted_text += "Phone: " + ", ".join(details["phone"]) + "\n"
+
+            formatted_text += "\n"
+
+    return {"content": formatted_text}
