@@ -546,6 +546,7 @@ const handleRefreshClick = async () => {
                         sx={{
                           wordBreak: "break-word",
                           fontSize: { xs: "0.875rem", sm: "0.9rem" },
+                          whiteSpace: "pre-line",
                         }}
                       >
                         {msg.text}
