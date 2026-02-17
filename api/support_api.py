@@ -6,7 +6,7 @@ import json
 router = APIRouter(prefix="/support", tags=["Support"])
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUPPORT_FILE = os.path.join(BASE_DIR, "data", "support_contacts.json")
+SUPPORT_FILE = os.path.join(BASE_DIR, "database", "support_contacts.json")
 
 
 @router.get("/")

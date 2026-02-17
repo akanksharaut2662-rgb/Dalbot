@@ -24,6 +24,8 @@ app = FastAPI(
     version="2.0.0"
 )
 
+# Web and Support service crawler API
+
 app.include_router(crawler_router)
 app.include_router(support_router)
 
@@ -63,9 +65,6 @@ def save_file(file: FileData):
     success = save_file_to_db(file.dict())
     return {"success": success, "url": file.url}
 
-# ============ INCLUDE WEB CRAWLER API ============
-
-app.include_router(crawler_router)
 
 # ============ STARTUP/SHUTDOWN EVENTS ============
 
