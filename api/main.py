@@ -9,6 +9,8 @@ from api.models import FileData
 from api.utils import save_file_to_db, chunk_text
 from api.crawler_api import router as crawler_router
 import logging
+from api.support_api import router as support_router
+
 
 # Configure logging
 logging.basicConfig(
@@ -21,6 +23,9 @@ app = FastAPI(
     description="API for file uploads and web scraping",
     version="2.0.0"
 )
+
+app.include_router(crawler_router)
+app.include_router(support_router)
 
 # Add CORS middleware (configure origins as needed)
 app.add_middleware(
