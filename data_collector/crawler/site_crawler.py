@@ -1,4 +1,3 @@
-site_crawler.py
 """
 Unified Web Scraper for Dalhousie University Website
 - Fetch seed URLs from sitemap (P1)
