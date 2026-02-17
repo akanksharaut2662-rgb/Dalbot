@@ -2,12 +2,11 @@
 import os
 import requests
 from pathlib import Path
-
 from ..config.setting import DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT
 
 
+# Create download directory if it doesn't exist
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
 def download(url: str) -> Path:
     """
     Download a file from a URL and save to DOWNLOAD_DIR.

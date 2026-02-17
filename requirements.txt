@@ -6,3 +6,5 @@ psycopg2-binary     # PostgreSQL driver → connects Python app to PostgreSQL da
 python-dotenv       # Environment config loader → loads DB credentials, secrets from .env file
 fitz                # PyMuPDF → extracts text from PDFs
 docx2txt            # DOCX text extraction → extracts text from Word documents
+pdfplumber          # PDF text extraction (used by data_collector/files/extractor.py)
+python-docx         # Word .docx text extraction (used by data_collector/files/extractor.py)
