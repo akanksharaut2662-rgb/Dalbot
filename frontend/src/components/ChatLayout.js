@@ -194,71 +194,66 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setSnack({ open: true, message: type === "helpful" ? "Thanks for your feedback." : "Support will be in touch." });
   };
 
-  const handleRefreshClick = async () => {
-    if (refreshLoading) return;
-    setRefreshLoading(true);
-    try {
-      const res = await fetch("/api/dal-info");
-      if (res.ok) {
-        await res.json();
-        setSnack({ open: true, message: "Dal website info updated." });
-      } else {
-        setSnack({ open: true, message: "Update failed." });
-      }
-    } catch {
-      setSnack({ open: true, message: "Update failed." });
-    } finally {
-      setRefreshLoading(false);
-    }
-  };
+const handleRefreshClick = async () => {
+  if (refreshLoading) return;
+  setRefreshLoading(true);
+  setSnack({ open: true, message: "Scraping started..." });
 
-  const leftSidebarContent = (
-    <>
-      <Box
-        sx={{
-          px: 2,
-          py: 1.5,
-          borderBottom: 1,
-          borderColor: "divider",
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-        }}
-      >
-        <HistoryIcon fontSize="small" color="action" />
-        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
-          Chat history
-        </Typography>
-      </Box>
-      <List dense disablePadding sx={{ overflow: "auto", py: 1, flex: 1, minHeight: 0 }}>
-        <ListItem disablePadding sx={{ mb: 0.5 }}>
-          <ListItemButton
-            selected={activeConversationId === null}
-            onClick={handleNewChat}
-            sx={{ borderRadius: 1, mx: 1, py: 1.25 }}
-          >
-            <AddIcon fontSize="small" sx={{ mr: 1.5 }} />
-            <Typography variant="body2" fontWeight={500}>
-              New chat
-            </Typography>
-          </ListItemButton>
-        </ListItem>
-        {conversations.map((conv) => (
-          <ListItem key={conv.id} disablePadding sx={{ mb: 0.5 }}>
-            <ListItemButton
-              selected={activeConversationId === conv.id}
-              onClick={() => handleSelectConversation(conv.id)}
-              sx={{ borderRadius: 1, mx: 1, py: 1 }}
-            >
-              <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
-                {getConversationTitle(conv.messages)}
-              </Typography>
-            </ListItemButton>
-          </ListItem>
-        ))}
-      </List>
-    </>
-  );
+  try {
+    // Step 1: Trigger the scrape
+    const res = await fetch("http://localhost:8000/crawler/scrape", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope: "all",
+        max_pages: 1000,
+        incremental: true,
+        download_files: true
+      }),
+    });
+
+    if (!res.ok) {
+      setSnack({ open: true, message: "Failed to start scraping." });
+      setRefreshLoading(false);
+      return;
+    }
+
+    const job = await res.json();
+    const jobId = job.job_id;
+    setSnack({ open: true, message: `Scraping started... Job: ${jobId}` });
+
+    // Step 2: Poll for job completion
+    const interval = setInterval(async () => {
+      try {
+        const statusRes = await fetch(`http://localhost:8000/crawler/jobs/${jobId}`);
+        const status = await statusRes.json();
+
+        if (status.status === "completed") {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({
+            open: true,
+            message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
+          });
+        } else if (status.status === "failed") {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({ open: true, message: "Scraping failed. Check server logs." });
+        }
+        // If still "running" or "pending", keep polling
+
+      } catch {
+        clearInterval(interval);
+        setRefreshLoading(false);
+        setSnack({ open: true, message: "Error checking scrape status." });
+      }
+    }, 5000); // Check every 5 seconds
+
+  } catch {
+    setSnack({ open: true, message: "Could not connect to scraper. Is the API running?" });
+    setRefreshLoading(false);
+  }
+};
 
   const rightSidebarContent = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
