@@ -130,3 +130,5 @@ dmypy.json
 
 # Project specific
 !docs/*.md
+
+/data_collector/output/download/*

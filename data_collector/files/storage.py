@@ -1,7 +1,7 @@
 # data_collector/files/storage.py
 from datetime import datetime
 from database.connection import get_connection
-from files.chunker import chunk_text, token_count
+from .chunker import chunk_text, token_count
 
 def save_to_database(url, file_name, file_type, file_size, extracted_text):
     conn = get_connection()

@@ -3,7 +3,7 @@ import os
 import requests
 from pathlib import Path
 
-from ..config.settings import DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT
+from ..config.setting import DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT
 
 
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
