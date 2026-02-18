@@ -1,0 +1,88 @@
+{
+  "admissions": {
+    "undergraduate_admissions": {
+      "email": ["admissions@dal.ca", "admiss@dal.ca"],
+      "phone": ["902-494-2450"],
+      "description": "Questions about applying to undergraduate programs, application status, entry requirements, and next steps."
+    },
+    "graduate_admissions": {
+      "email": ["graduate.studies@dal.ca"],
+      "phone": ["902-494-2485"],
+      "description": "Questions on graduate program applications, requirements, scholarships, funding, and academic inquiries."
+    }
+  },
+  "fees_and_payments": {
+    "student_accounts": {
+      "email": ["student.accounts@dal.ca"],
+      "phone": ["902-494-3998"],
+      "description": "Questions about tuition fees, payment deadlines, receipts, tax forms, and fee-related support."
+    }
+  },
+  "academic_support": {
+    "academic_advising": {
+      "email": ["advising@dal.ca"],
+      "phone": ["902-494-3077"],
+      "description": "Academic planning, course selection, study skills, tutoring, accessibility advising, and student success services."
+    }
+  },
+  "technical_support": {
+    "help_desk": {
+      "email": ["support@dal.ca"],
+      "phone": [],
+      "description": "Technical issues like login problems, portal access, email issues, and IT support."
+    }
+  },
+  "funding_and_awards": {
+    "undergraduate_awards": {
+      "email": ["awards@dal.ca"],
+      "phone": ["902-494-2450"],
+      "description": "Support with awards, scholarships, bursaries, and funding questions."
+    },
+    "graduate_funding": {
+      "email": ["graduate.studies@dal.ca"],
+      "phone": ["902-494-2458"],
+      "description": "Graduate-specific funding and scholarship inquiries."
+    }
+  },
+  "housing_support": {
+    "university_residence": {
+      "email": ["residence@dal.ca"],
+      "phone": ["902-494-1054"],
+      "description": "Residence applications, room assignments, and housing questions."
+    },
+    "off_campus_housing": {
+      "email": ["och@dal.ca"],
+      "phone": ["902-494-2429"],
+      "description": "Support with off-campus housing."
+    }
+  },
+  "student_life": {
+    "security_halifax": {
+      "email": [],
+      "phone": ["902-494-4109"],
+      "description": "Urgent campus safety assistance (Halifax)."
+    },
+    "security_truro": {
+      "email": [],
+      "phone": ["902-893-4190"],
+      "description": "Urgent campus safety assistance (Truro)."
+    },
+    "dal_student_union": {
+      "email": ["dsu@dal.ca"],
+      "phone": ["902-494-1106", "902-494-2140"],
+      "description": "Student government, societies, clubs, and student life support."
+    }
+  },
+  "department_specific": {
+    "computer_science_graduate": {
+      "email": ["graduate@cs.dal.ca"],
+      "phone": [],
+      "description": "Program support for MSc and related inquiries."
+    },
+    "sres": {
+      "email": ["sres@dal.ca"],
+      "phone": ["902-494-3632"],
+      "description": "Questions about SRES programs and admissions."
+    }
+  }
+}

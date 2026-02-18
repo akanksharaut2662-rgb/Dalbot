@@ -60,3 +60,4 @@ deploy-job:
     - echo "===== DEPLOY STAGE ====="
     - echo "Build & Test passed"
     - echo "Project is ready for deployment 🚀"
+
