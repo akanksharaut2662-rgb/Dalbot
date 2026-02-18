@@ -1,10 +1,12 @@
-fastapi             # Backend web framework
-uvicorn             # ASGI server
-requests            # HTTP client
-beautifulsoup4      # HTML/XML parser
-mysql-connector-python  # MySQL driver
-python-dotenv       # Environment config
-fitz                # PyMuPDF
-docx2txt            # DOCX text extraction
-pdfplumber          # PDF text extraction
-python-docx         # Word .docx
+fastapi             # Backend web framework → builds the AI chatbot API (chat endpoints, services, routing)
+uvicorn             # ASGI server → runs FastAPI application (production-grade async server)
+requests            # HTTP client → fetches web pages, sitemaps, APIs for scraping/crawling
+beautifulsoup4      # HTML/XML parser → extracts text/content from crawled web pages
+psycopg2-binary     # PostgreSQL driver → connects Python app to PostgreSQL database
+python-dotenv       # Environment config loader → loads DB credentials, secrets from .env file
+fitz                # PyMuPDF → extracts text from PDFs
+docx2txt            # DOCX text extraction → extracts text from Word documents
+pdfplumber          # PDF text extraction (used by data_collector/files/extractor.py)
+python-docx         # Word .docx text extraction (used by data_collector/files/extractor.py)
+mysql-connector-python #Database 
+
