@@ -1,0 +1,717 @@
+"use client";
+
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Link from "@mui/material/Link";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import Drawer from "@mui/material/Drawer";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
+import { keyframes } from "@emotion/react";
+import Snackbar from "@mui/material/Snackbar";
+import SendIcon from "@mui/icons-material/Send";
+import AddIcon from "@mui/icons-material/Add";
+import HistoryIcon from "@mui/icons-material/History";
+import MenuIcon from "@mui/icons-material/Menu";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import LinkIcon from "@mui/icons-material/Link";
+import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
+import ContactSupportOutlinedIcon from "@mui/icons-material/ContactSupportOutlined";
+
+const SIDEBAR_LEFT_WIDTH = 260;
+const SIDEBAR_RIGHT_WIDTH = 260;
+
+const typingBounce = keyframes`
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+`;
+
+async function getChatReply(userMessage, history = []) {
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: userMessage,
+      history: history.map((m) => ({ role: m.role, text: m.text })),
+    }),
+  });
+  if (!res.ok) throw new Error("Chat failed");
+  return res.json();
+}
+
+function generateId() {
+  return `conv-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function getConversationTitle(messages) {
+  const firstUser = messages.find((m) => m.role === "user");
+  if (!firstUser) return "New chat";
+  const text = firstUser.text.trim();
+  return text.length > 28 ? `${text.slice(0, 28)}...` : text;
+}
+
+const DUMMY_FAQ = [
+  { q: "How do I apply for admission?", a: "Visit the admissions page." },
+  { q: "Where is the academic calendar?", a: "See the academics section." },
+  { q: "How do I contact student services?", a: "Check campus life links." },
+  { q: "What are the tuition fees?", a: "Fees are listed on the finance page." },
+  { q: "How do I reset my password?", a: "Use the IT self-service portal." },
+];
+
+const DUMMY_QUICK_LINKS = [
+  { label: "Admissions", href: "#" },
+  { label: "Academic Calendar", href: "#" },
+  { label: "Student Services", href: "#" },
+  { label: "Library", href: "#" },
+  { label: "Campus Map", href: "#" },
+];
+
+function ReactionRow({ messageKey, reaction, onHelpful, onSupport, snack }) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+        mt: 0.75,
+        ml: 0.5,
+      }}
+    >
+      <Button
+        size="small"
+        variant="text"
+        startIcon={<ThumbUpOutlinedIcon fontSize="small" />}
+        onClick={() => onHelpful(messageKey)}
+        sx={{
+          minWidth: 0,
+          px: 1,
+          py: 0.25,
+          fontSize: "0.75rem",
+          textTransform: "none",
+          color: reaction === "helpful" ? "primary.main" : "text.secondary",
+        }}
+      >
+        Helpful response
+      </Button>
+      <Button
+        size="small"
+        variant="text"
+        startIcon={<ContactSupportOutlinedIcon fontSize="small" />}
+        onClick={() => onSupport(messageKey)}
+        sx={{
+          minWidth: 0,
+          px: 1,
+          py: 0.25,
+          fontSize: "0.75rem",
+          textTransform: "none",
+          color: reaction === "support" ? "primary.main" : "text.secondary",
+        }}
+      >
+        Contact support
+      </Button>
+    </Box>
+  );
+}
+
+export default function ChatLayout({ title = "Dalhousie Chat" }) {
+  const theme = useTheme();
+  const isRightDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("md"));
+  const isLeftDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("sm"));
+  const isCompactSend = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  const [faqDrawerOpen, setFaqDrawerOpen] = useState(false);
+  const [conversations, setConversations] = useState([]);
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [reactions, setReactions] = useState({});
+  const [snack, setSnack] = useState({ open: false, message: "" });
+  const [refreshLoading, setRefreshLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  const activeConversation = useMemo(
+    () => conversations.find((c) => c.id === activeConversationId) ?? null,
+    [conversations, activeConversationId]
+  );
+  const currentMessages = activeConversation?.messages ?? [];
+
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (currentMessages.length > 0 || isTyping) scrollToBottom();
+  }, [currentMessages.length, isTyping, scrollToBottom]);
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isTyping) return;
+    const userText = inputValue.trim();
+    const newMsg = { role: "user", text: userText };
+    setInputValue("");
+
+    const conversationId = activeConversationId ?? generateId();
+
+    if (activeConversationId === null) {
+      setConversations((prev) => [...prev, { id: conversationId, messages: [newMsg] }]);
+      setActiveConversationId(conversationId);
+    } else {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
+        )
+      );
+    }
+
+    setIsTyping(true);
+    const historyForApi = activeConversationId
+      ? (conversations.find((c) => c.id === activeConversationId)?.messages ?? [])
+      : [];
+    const fullHistory = [...historyForApi, newMsg];
+    getChatReply(userText, fullHistory)
+      .then(({ text, sources }) => {
+        const botMsg = { role: "assistant", text, sources: sources || [] };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+      })
+      .catch(() => {
+        const botMsg = {
+          role: "assistant",
+          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
+          sources: [],
+        };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+      })
+      .finally(() => setIsTyping(false));
+  };
+
+  const handleNewChat = () => {
+    setActiveConversationId(null);
+    setInputValue("");
+    setHistoryDrawerOpen(false);
+  };
+
+  const handleSelectConversation = (id) => {
+    setActiveConversationId(id);
+    setInputValue("");
+    setHistoryDrawerOpen(false);
+  };
+
+  const handleReaction = async (messageKey, type) => {
+  setReactions((prev) => ({ ...prev, [messageKey]: type }));
+
+  if (type === "helpful") {
+    setSnack({ open: true, message: "Thanks for your feedback." });
+    return;
+  }
+
+  // SUPPORT BUTTON LOGIC
+  try {
+    const res = await fetch("http://localhost:8000/support");
+
+    if (!res.ok) {
+      setSnack({ open: true, message: "Could not load support info." });
+      return;
+    }
+
+    const data = await res.json();
+
+    const supportMessage = {
+      role: "assistant",
+      text: data.content || "Support information unavailable."
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId
+          ? { ...c, messages: [...c.messages, supportMessage] }
+          : c
+      )
+    );
+
+  } catch (error) {
+    setSnack({ open: true, message: "Error connecting to support service." });
+  }
+};
+
+
+const handleRefreshClick = async () => {
+  if (refreshLoading) return;
+  setRefreshLoading(true);
+  setSnack({ open: true, message: "Scraping started..." });
+
+  try {
+    // Step 1: Trigger scrape via existing dal-info route
+    const res = await fetch("/api/dal-info", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope: "all",
+        max_pages: 1000,
+        incremental: true,
+        download_files: true,
+      }),
+    });
+
+    if (!res.ok) {
+      setSnack({ open: true, message: "Failed to start scraping." });
+      setRefreshLoading(false);
+      return;
+    }
+
+    const job = await res.json();
+    const jobId = job.job_id;
+    setSnack({ open: true, message: "Scraping in progress..." });
+
+    // Step 2: Poll for completion
+    const interval = setInterval(async () => {
+      try {
+        const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
+        const status = await statusRes.json();
+
+        if (status.status === "completed") {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({
+            open: true,
+            message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
+          });
+        } else if (status.status === "failed") {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({ open: true, message: "Scraping failed. Check server logs." });
+        }
+      } catch {
+        clearInterval(interval);
+        setRefreshLoading(false);
+        setSnack({ open: true, message: "Error checking scrape status." });
+      }
+    }, 5000);
+
+  } catch {
+    setSnack({ open: true, message: "Could not connect to scraper." });
+    setRefreshLoading(false);
+  }
+};
+
+  const leftSidebarContent = (
+  <>
+    <Box
+      sx={{
+        px: 2,
+        py: 1.5,
+        borderBottom: 1,
+        borderColor: "divider",
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+      }}
+    >
+      <HistoryIcon fontSize="small" color="action" />
+      <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+        Chat history
+      </Typography>
+    </Box>
+    <List dense disablePadding sx={{ overflow: "auto", py: 1, flex: 1, minHeight: 0 }}>
+      <ListItem disablePadding sx={{ mb: 0.5 }}>
+        <ListItemButton
+          selected={activeConversationId === null}
+          onClick={handleNewChat}
+          sx={{ borderRadius: 1, mx: 1, py: 1.25 }}
+        >
+          <AddIcon fontSize="small" sx={{ mr: 1.5 }} />
+          <Typography variant="body2" fontWeight={500}>
+            New chat
+          </Typography>
+        </ListItemButton>
+      </ListItem>
+      {conversations.map((conv) => (
+        <ListItem key={conv.id} disablePadding sx={{ mb: 0.5 }}>
+          <ListItemButton
+            selected={activeConversationId === conv.id}
+            onClick={() => handleSelectConversation(conv.id)}
+            sx={{ borderRadius: 1, mx: 1, py: 1 }}
+          >
+            <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
+              {getConversationTitle(conv.messages)}
+            </Typography>
+          </ListItemButton>
+        </ListItem>
+      ))}
+    </List>
+  </>
+);
+
+  const rightSidebarContent = (
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
+      <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
+        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+          FAQ
+        </Typography>
+      </Box>
+      <List dense disablePadding sx={{ overflow: "auto", py: 1 }}>
+        {DUMMY_FAQ.map((faq, i) => (
+          <ListItem key={i} disablePadding sx={{ flexDirection: "column", alignItems: "stretch", mb: 1 }}>
+            <Typography variant="body2" fontWeight={500} sx={{ px: 2, py: 0.5 }}>
+              {faq.q}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ px: 2, pb: 1 }}>
+              {faq.a}
+            </Typography>
+          </ListItem>
+        ))}
+      </List>
+      <Box sx={{ px: 2, py: 1.5, borderTop: 1, borderColor: "divider" }}>
+        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+          Quick links
+        </Typography>
+      </Box>
+      <List dense disablePadding sx={{ overflow: "auto", py: 1 }}>
+        {DUMMY_QUICK_LINKS.map((link, i) => (
+          <ListItem key={i} disablePadding>
+            <ListItemButton component="a" href={link.href} sx={{ borderRadius: 1, mx: 1 }}>
+              <LinkIcon fontSize="small" sx={{ mr: 1 }} />
+              <Typography variant="body2">{link.label}</Typography>
+            </ListItemButton>
+          </ListItem>
+        ))}
+      </List>
+      <Box
+        sx={{
+          borderTop: 1,
+          borderColor: "divider",
+          p: (theme) => theme.spacing(2),
+          flexShrink: 0,
+        }}
+      >
+        <ListItemButton
+          onClick={handleRefreshClick}
+          disabled={refreshLoading}
+          sx={{
+            borderRadius: 1,
+            gap: 1,
+  
+          }}
+          aria-label="Refresh Dal website info"
+        >
+          <RefreshIcon sx={{ animation: refreshLoading ? "spin 0.2s linear infinite" : "none",
+            "@keyframes spin": { "0%": { transform: "rotate(0deg)" }, "100%": { transform: "rotate(360deg)" } }}} fontSize="small" />
+          <Typography variant="body2">Refresh website info</Typography>
+        </ListItemButton>
+      </Box>
+    </Box>
+  );
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+        overflow: "hidden",
+        bgcolor: "background.default",
+      }}
+    >
+      <Box
+        sx={{
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          minHeight: 56,
+          width: "100%",
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          {isLeftDrawerBreakpoint && (
+            <IconButton
+              size="small"
+              aria-label="Open chat history"
+              onClick={() => setHistoryDrawerOpen(true)}
+            >
+              <MenuIcon />
+            </IconButton>
+          )}
+          <Image
+            src="/dalhousie.jfif"
+            alt="Dalhousie Logo"
+            width={36}
+            height={36}
+            style={{ borderRadius: 8, objectFit: "cover" }}
+          />
+          <Typography variant="h6" fontWeight={600}>
+            {title}
+          </Typography>
+        </Box>
+
+        {isRightDrawerBreakpoint && (
+          <IconButton
+            size="small"
+            aria-label="Open FAQ and quick links"
+            onClick={() => setFaqDrawerOpen(true)}
+          >
+            <HelpOutlineIcon />
+          </IconButton>
+        )}
+      </Box>
+
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
+        {!isLeftDrawerBreakpoint && (
+          <Box
+            sx={{
+              width: SIDEBAR_LEFT_WIDTH,
+              flexShrink: 0,
+              borderRight: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
+            {leftSidebarContent}
+          </Box>
+        )}
+
+        <Drawer
+          anchor="left"
+          open={historyDrawerOpen && isLeftDrawerBreakpoint}
+          onClose={() => setHistoryDrawerOpen(false)}
+          sx={{ "& .MuiDrawer-paper": { width: Math.min(SIDEBAR_LEFT_WIDTH, 280), boxSizing: "border-box" } }}
+        >
+          <Box sx={{ height: "100%", display: "flex", flexDirection: "column", bgcolor: "background.paper" }}>
+            {leftSidebarContent}
+          </Box>
+        </Drawer>
+
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            bgcolor: "background.default",
+          }}
+        >
+          <List
+            sx={{
+              flex: 1,
+              overflow: "auto",
+              py: 2,
+              px: 2,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            {currentMessages.length === 0 && !isTyping ? (
+              <Box
+                sx={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  py: 4,
+                }}
+              >
+                <Typography variant="h4" fontWeight={600} gutterBottom sx={{ textAlign: "center" }}>
+                  How can I help you?
+                </Typography>
+                <Typography variant="body1" color="text.secondary" sx={{ textAlign: "center", maxWidth: 400 }}>
+                  Ask anything about Dalhousie University. Type your question below.
+                </Typography>
+              </Box>
+            ) : (
+              <>
+                {currentMessages.map((msg, i) => (
+                  <Box
+                    key={i}
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: msg.role === "user" ? "flex-end" : "flex-start",
+                      mb: 2,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        maxWidth: { xs: "92%", sm: "85%" },
+                        px: 2,
+                        py: 1.25,
+                        borderRadius: 2,
+                        bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
+                        color: msg.role === "user" ? "primary.contrastText" : "text.primary",
+                      }}
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          wordBreak: "break-word",
+                          fontSize: { xs: "0.875rem", sm: "0.9rem" },
+                          whiteSpace: "pre-line",
+                        }}
+                      >
+                        {msg.text}
+                      </Typography>
+                      {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
+                        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
+                          <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
+                            Sources:
+                          </Typography>
+                          {msg.sources.map((s, idx) => (
+                            <Typography key={idx} variant="caption" component="div" sx={{ mb: 0.25 }}>
+                              <Link
+                                href={s.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                sx={{
+                                  color: "inherit",
+                                  textDecoration: "underline",
+                                  "&:hover": { opacity: 0.8 },
+                                }}
+                              >
+                                {s.title} ({s.category})
+                              </Link>
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
+                    </Box>
+                    {msg.role === "assistant" && (
+                      <ReactionRow
+                        messageKey={`${activeConversationId}-${i}`}
+                        reaction={reactions[`${activeConversationId}-${i}`]}
+                        onHelpful={(k) => handleReaction(k, "helpful")}
+                        onSupport={(k) => handleReaction(k, "support")}
+                        snack={snack}
+                      />
+                    )}
+                  </Box>
+                ))}
+                {isTyping && (
+                  <Box sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
+                    <Box
+                      sx={{
+                        px: 2,
+                        py: 1.25,
+                        borderRadius: 2,
+                        bgcolor: "action.selected",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        minWidth: 52,
+                      }}
+                      aria-live="polite"
+                      role="status"
+                    >
+                      {[0, 160, 320].map((delay) => (
+                        <Box
+                          key={delay}
+                          sx={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: "50%",
+                            bgcolor: "text.secondary",
+                            animation: `${typingBounce} 0.6s ease-in-out infinite`,
+                            animationDelay: `${delay}ms`,
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  </Box>
+                )}
+                <div ref={messagesEndRef} />
+              </>
+            )}
+          </List>
+
+          <Box
+            component="form"
+            onSubmit={handleSend}
+            sx={{
+              p: 2,
+              borderTop: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              display: "flex",
+              gap: 1,
+            }}
+          >
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Type a message..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              variant="outlined"
+              sx={{ flex: 1 }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              endIcon={!isCompactSend ? <SendIcon /> : null}
+              sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
+              aria-label="Send message"
+            >
+              {isCompactSend ? <SendIcon /> : "Send"}
+            </Button>
+          </Box>
+        </Box>
+
+        {!isRightDrawerBreakpoint && (
+          <Box
+            sx={{
+              width: SIDEBAR_RIGHT_WIDTH,
+              flexShrink: 0,
+              borderLeft: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
+            {rightSidebarContent}
+          </Box>
+        )}
+
+        <Drawer
+          anchor="right"
+          open={faqDrawerOpen && isRightDrawerBreakpoint}
+          onClose={() => setFaqDrawerOpen(false)}
+          sx={{ "& .MuiDrawer-paper": { width: Math.min(SIDEBAR_RIGHT_WIDTH, 300), boxSizing: "border-box" } }}
+        >
+          <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+            {rightSidebarContent}
+          </Box>
+        </Drawer>
+      </Box>
+
+      <Snackbar
+        open={snack.open}
+        autoHideDuration={3000}
+        onClose={() => setSnack((s) => ({ ...s, open: false }))}
+        message={snack.message}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      />
+    </Box>
+  );
+}

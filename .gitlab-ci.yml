@@ -1,0 +1,63 @@
+image: python:3.10
+
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+cache:
+  paths:
+    - .cache/pip
+
+# --------------------
+# GLOBAL SETUP
+# --------------------
+before_script:
+  - echo "Starting CI Pipeline..."
+  - python --version
+  - pip --version
+  - python -m pip install --upgrade pip
+  - python -m pip install -r requirements.txt
+  - echo "Dependencies installed successfully"
+
+# --------------------
+# BUILD STAGE
+# --------------------
+build-job:
+  stage: build
+  script:
+    - echo "===== BUILD STAGE ====="
+    - echo "Listing project structure:"
+    - ls -la
+    - echo "Compiling all python files..."
+    - python -m compileall .
+    - echo "Build stage completed successfully ✅"
+
+# --------------------
+# TEST STAGE
+# --------------------
+test-job:
+  stage: test
+  script:
+    - echo "===== TEST STAGE ====="
+    - python -m compileall api
+    - python -m compileall data_collector
+    - python -m compileall agent
+    - echo "All modules validated successfully ✅"
+
+# --------------------
+# DEPLOY STAGE
+# --------------------
+deploy-job:
+  stage: deploy
+  environment: production
+  script:
+    - echo "===== DEPLOY STAGE ====="
+    - echo "Build & Test passed"
+    - echo "Project is ready for deployment 🚀"
+
