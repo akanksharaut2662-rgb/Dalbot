@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -33,13 +34,17 @@ const typingBounce = keyframes`
   30% { transform: translateY(-4px); }
 `;
 
-function getMockReply(userMessage) {
-  return new Promise((resolve) => {
-    const delay = 600 + Math.min(userMessage.length * 15, 1200);
-    setTimeout(() => {
-      resolve("This is a mock reply. Replace with real API later.");
-    }, delay);
+async function getChatReply(userMessage, history = []) {
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: userMessage,
+      history: history.map((m) => ({ role: m.role, text: m.text })),
+    }),
   });
+  if (!res.ok) throw new Error("Chat failed");
+  return res.json();
 }
 
 function generateId() {
@@ -168,13 +173,28 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     }
 
     setIsTyping(true);
-    getMockReply(userText).then((replyText) => {
-      setIsTyping(false);
-      const botMsg = { role: "assistant", text: replyText };
-      setConversations((prev) =>
-        prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
-      );
-    });
+    const historyForApi = activeConversationId
+      ? (conversations.find((c) => c.id === activeConversationId)?.messages ?? [])
+      : [];
+    const fullHistory = [...historyForApi, newMsg];
+    getChatReply(userText, fullHistory)
+      .then(({ text, sources }) => {
+        const botMsg = { role: "assistant", text, sources: sources || [] };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+      })
+      .catch(() => {
+        const botMsg = {
+          role: "assistant",
+          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
+          sources: [],
+        };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+      })
+      .finally(() => setIsTyping(false));
   };
 
   const handleNewChat = () => {
@@ -551,6 +571,29 @@ const handleRefreshClick = async () => {
                       >
                         {msg.text}
                       </Typography>
+                      {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
+                        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
+                          <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
+                            Sources:
+                          </Typography>
+                          {msg.sources.map((s, idx) => (
+                            <Typography key={idx} variant="caption" component="div" sx={{ mb: 0.25 }}>
+                              <Link
+                                href={s.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                sx={{
+                                  color: "inherit",
+                                  textDecoration: "underline",
+                                  "&:hover": { opacity: 0.8 },
+                                }}
+                              >
+                                {s.title} ({s.category})
+                              </Link>
+                            </Typography>
+                          ))}
+                        </Box>
+                      )}
                     </Box>
                     {msg.role === "assistant" && (
                       <ReactionRow
