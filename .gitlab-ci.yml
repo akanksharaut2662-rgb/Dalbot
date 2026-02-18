@@ -61,5 +61,3 @@ deploy-job:
     - echo "Build & Test passed"
     - echo "Project is ready for deployment 🚀"
 
-
-
