@@ -1,0 +1,7 @@
+__pycache__
+*.pyc
+env
+.git
+.gitlab-ci.yml
+Docs
+test
