@@ -8,3 +8,4 @@ fitz                # PyMuPDF → extracts text from PDFs
 docx2txt            # DOCX text extraction → extracts text from Word documents
 pdfplumber          # PDF text extraction (used by data_collector/files/extractor.py)
 python-docx         # Word .docx text extraction (used by data_collector/files/extractor.py)
+mysql-connector-python #Database 
