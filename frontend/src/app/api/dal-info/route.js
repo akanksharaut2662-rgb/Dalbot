@@ -1,5 +1,5 @@
 
-const FASTAPI_URL = "http://localhost:8000";
+const FASTAPI_URL = "http://backend:8000";
 
 // POST - Trigger the scrape
 export async function POST(request) {
