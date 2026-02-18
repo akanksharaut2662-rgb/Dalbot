@@ -5,3 +5,5 @@ env
 .gitlab-ci.yml
 Docs
 test
+node_modules
+.next
