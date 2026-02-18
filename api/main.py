@@ -8,8 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.models import FileData
 from api.utils import save_file_to_db, chunk_text
 from api.crawler_api import router as crawler_router
-import logging
 from api.support_api import router as support_router
+from api.chat_api import router as chat_router
+import logging
 
 
 # Configure logging
@@ -28,6 +29,7 @@ app = FastAPI(
 
 app.include_router(crawler_router)
 app.include_router(support_router)
+app.include_router(chat_router)
 
 # Add CORS middleware (configure origins as needed)
 app.add_middleware(
@@ -50,6 +52,7 @@ async def root():
         "endpoints": {
             "file_upload": "/files/save",
             "web_crawler": "/crawler/*",
+            "chat": "/chat",
             "docs": "/docs"
         }
     }
@@ -78,6 +81,7 @@ async def startup_event():
     print("  - Web Crawler: POST /crawler/scrape")
     print("  - Job Status: GET /crawler/jobs/{job_id}")
     print("  - Statistics: GET /crawler/stats")
+    print("  - Chat: POST /chat")
     print("  - API Docs: http://localhost:8000/docs")
     print("="*60)
 
