@@ -3,6 +3,8 @@ Chat API - Sprint 1
 POST /chat - Natural language Q&A with source links and session memory.
 """
 
+import json
+from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
@@ -10,6 +12,10 @@ from typing import List, Optional
 from agent.chat_engine import get_reply
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+NAV_PATH = Path("backend/knowledge/dal_navigation.json")
+
+with open(NAV_PATH) as f:
+    DAL_NAVIGATION = json.load(f)
 
 
 class ChatMessage(BaseModel):
