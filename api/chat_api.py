@@ -12,11 +12,31 @@ from typing import List, Optional
 from agent.chat_engine import get_reply
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+
+#Load DalOnline Navigation Map
+
 NAV_PATH = Path("backend/knowledge/dal_navigation.json")
 
-with open(NAV_PATH) as f:
-    DAL_NAVIGATION = json.load(f)
+try:
+    with open(NAV_PATH, "r", encoding="utf-8") as f:
+        DAL_NAVIGATION = json.load(f)
+except FileNotFoundError:
+    DAL_NAVIGATION = {}
+    print("⚠ DalOnline navigation file not found.")
 
+
+def match_navigation(query: str):
+    """
+    Simple keyword-based matching for DalOnline navigation.
+    """
+    query_lower = query.lower()
+
+    for item in DAL_NAVIGATION.values():
+        for keyword in item.get("keywords", []):
+            if keyword.lower() in query_lower:
+                return item.get("path", [])
+
+    return None
 
 class ChatMessage(BaseModel):
     role: str  # "user" | "assistant"
@@ -34,6 +54,15 @@ class ChatResponse(BaseModel):
     text: str
     sources: List[dict]
 
+def match_navigation(query: str):
+    query_lower = query.lower()
+
+    for key, value in DAL_NAVIGATION.items():
+        for keyword in value["keywords"]:
+            if keyword in query_lower:
+                return value["path"]
+
+    return None
 
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
@@ -57,12 +86,3 @@ def chat(request: ChatRequest):
 
     return ChatResponse(text=result["text"], sources=result["sources"])
 
-def match_navigation(query: str):
-    query_lower = query.lower()
-
-    for key, value in DAL_NAVIGATION.items():
-        for keyword in value["keywords"]:
-            if keyword in query_lower:
-                return value["path"]
-
-    return None
