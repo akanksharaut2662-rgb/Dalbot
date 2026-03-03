@@ -72,6 +72,18 @@ def chat(request: ChatRequest):
     """
     if not request.message or not request.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty")
+    
+    query = request.message.strip()
+
+    # Try DalOnline Navigation
+    nav_path = match_navigation
+
+    if nav_path:
+        formatted_path = " > ".join(nav_path)
+        return ChatResponse(
+            text=formatted_path,
+            sources=[]
+        )
 
     history = []
     if request.history:
