@@ -1,6 +1,6 @@
 {
   "update_personal_information": {
-    "keywords": ["update address", "change mailing address", "update phone", "update email", "personal information"],
+    "keywords": ["update address", "change mailing address", "update phone", "update email", "personal information", "address", "mailing address", "phone", "Contact Number", "Personal"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -20,7 +20,7 @@
   },
 
   "view_grades": {
-    "keywords": ["view grades", "final grades", "check grades"],
+    "keywords": ["view grades", "final grades", "check grades", "scores"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -30,7 +30,7 @@
   },
 
   "register_for_classes": {
-    "keywords": ["add class", "drop class", "registration", "register courses"],
+    "keywords": ["add class", "drop class", "registration", "register courses", "courses"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -41,7 +41,7 @@
   },
 
   "view_registration_fees": {
-    "keywords": ["registration fees", "fee assessment"],
+    "keywords": ["registration fees", "fee assessment", "fees", "cost"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -51,7 +51,7 @@
   },
 
   "student_account_balance": {
-    "keywords": ["tuition", "fees", "account balance", "charges and payments"],
+    "keywords": ["tuition", "fees", "account balance", "charges and payments", "payment", "balance", "charges"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -61,7 +61,7 @@
   },
 
   "request_transcript": {
-    "keywords": ["official transcript", "request transcript"],
+    "keywords": ["official transcript", "request transcript", "transcript"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -71,7 +71,7 @@
   },
 
   "apply_to_graduate": {
-    "keywords": ["apply to graduate", "graduation application"],
+    "keywords": ["apply to graduate", "graduation application", "application"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -101,7 +101,7 @@
   },
 
   "enter_banking_information": {
-    "keywords": ["direct deposit", "banking information"],
+    "keywords": ["direct deposit", "banking information", "banking", "bank"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -111,7 +111,7 @@
   },
 
   "tax_forms": {
-    "keywords": ["t2202a", "tax form", "income tax", "releve8"],
+    "keywords": ["t2202a", "tax form", "income tax", "releve8", "tax"],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",

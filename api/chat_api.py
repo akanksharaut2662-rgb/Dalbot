@@ -25,19 +25,6 @@ except FileNotFoundError:
     print("⚠ DalOnline navigation file not found.")
 
 
-def match_navigation(query: str):
-    """
-    Simple keyword-based matching for DalOnline navigation.
-    """
-    query_lower = query.lower()
-
-    for item in DAL_NAVIGATION.values():
-        for keyword in item.get("keywords", []):
-            if keyword.lower() in query_lower:
-                return item.get("path", [])
-
-    return None
-
 class ChatMessage(BaseModel):
     role: str  # "user" | "assistant"
     text: str
@@ -76,7 +63,7 @@ def chat(request: ChatRequest):
     query = request.message.strip()
 
     # Try DalOnline Navigation
-    nav_path = match_navigation
+    nav_path = match_navigation(query)
 
     if nav_path:
         formatted_path = " > ".join(nav_path)
