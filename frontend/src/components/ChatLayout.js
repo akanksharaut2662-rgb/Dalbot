@@ -25,6 +25,8 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import LinkIcon from "@mui/icons-material/Link";
 import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import ContactSupportOutlinedIcon from "@mui/icons-material/ContactSupportOutlined";
+import MicIcon from "@mui/icons-material/Mic";
+import StopIcon from "@mui/icons-material/Stop";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -136,7 +138,9 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [reactions, setReactions] = useState({});
   const [snack, setSnack] = useState({ open: false, message: "" });
   const [refreshLoading, setRefreshLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
@@ -151,6 +155,56 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   useEffect(() => {
     if (currentMessages.length > 0 || isTyping) scrollToBottom();
   }, [currentMessages.length, isTyping, scrollToBottom]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognition.onresult = (e) => {
+      const last = e.results[e.results.length - 1];
+      if (last?.isFinal && last[0]?.transcript) {
+        const transcript = last[0].transcript.trim();
+        if (transcript) {
+          setInputValue((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      }
+    };
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = (e) => {
+      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Try again." });
+      setIsListening(false);
+    };
+    recognitionRef.current = recognition;
+    return () => {
+      try {
+        recognition.abort();
+      } catch (_) {}
+      recognitionRef.current = null;
+    };
+  }, []);
+
+  const toggleSpeechInput = () => {
+    const recognition = recognitionRef.current;
+    if (!recognition) {
+      setSnack({ open: true, message: "Speech recognition is not supported in this browser." });
+      return;
+    }
+    if (isListening) {
+      recognition.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognition.start();
+        setIsListening(true);
+      } catch (e) {
+        setSnack({ open: true, message: "Could not start microphone." });
+      }
+    }
+  };
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -664,6 +718,14 @@ const handleRefreshClick = async () => {
               variant="outlined"
               sx={{ flex: 1 }}
             />
+            <IconButton
+              onClick={toggleSpeechInput}
+              color={isListening ? "error" : "default"}
+              aria-label={isListening ? "Stop listening" : "Speech to text"}
+              sx={{ flexShrink: 0 }}
+            >
+              {isListening ? <StopIcon /> : <MicIcon />}
+            </IconButton>
             <Button
               type="submit"
               variant="contained"
