@@ -56,3 +56,13 @@ def chat(request: ChatRequest):
     )
 
     return ChatResponse(text=result["text"], sources=result["sources"])
+
+def match_navigation(query: str):
+    query_lower = query.lower()
+
+    for key, value in DAL_NAVIGATION.items():
+        for keyword in value["keywords"]:
+            if keyword in query_lower:
+                return value["path"]
+
+    return None
