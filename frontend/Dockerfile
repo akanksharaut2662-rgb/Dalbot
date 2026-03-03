@@ -1,12 +1,11 @@
-# Stage: Frontend
 FROM node:18-alpine AS frontend
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# Copy ONLY package.json - no lockfile
+COPY package.json ./
 
-# Delete the Windows-generated lockfile so npm resolves Linux binaries fresh
-RUN rm -f package-lock.json && npm install
+RUN npm install
 
 COPY . .
 
