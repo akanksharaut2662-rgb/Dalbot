@@ -1,9 +1,5 @@
 
-<<<<<<< HEAD
-const FASTAPI_URL = "http://backend:8000";
-=======
 const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
->>>>>>> 8-navigation-for-pages-dal-online
 
 // POST - Trigger the scrape
 export async function POST(request) {
