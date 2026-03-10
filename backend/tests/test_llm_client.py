@@ -10,3 +10,22 @@ def test_generate_answer_requires_host(monkeypatch):
 
     with pytest.raises(RuntimeError):
         generate_answer("hello")
+
+
+def test_generate_answer_returns_text(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"response": "Hello student"}
+
+    def fake_post(*args, **kwargs):
+        return FakeResponse()
+
+    monkeypatch.setenv("OLLAMA_HOST", "http://fake")
+
+    import requests
+    monkeypatch.setattr(requests, "post", fake_post)
+
+    result = generate_answer("hi")
+
+    assert result == "Hello student"        
