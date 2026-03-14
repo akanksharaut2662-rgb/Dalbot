@@ -1,5 +1,6 @@
 from typing import List, Dict, Optional
 from agent.semantic_search import search
+from agent.llm import llm_available, generate_answer
 
 
 def _format_sources(sources: List[Dict]) -> str:
@@ -87,7 +88,22 @@ def get_reply(
             seen_urls.add(url)
             sources.append({"url": url, "title": r["title"], "category": r["category"]})
 
-    # Format top chunk as answer (basic search)
+    # RAG: use Groq to generate answer from retrieved context when GROQ_API_KEY is set
+    if llm_available():
+        context = _build_context(results, max_chars=3500)
+        answer_text = generate_answer(
+            context=context,
+            query=query,
+            conversation_history=history,
+        )
+        if answer_text:
+            text = (
+                "Here's what I found from Dalhousie University:\n\n"
+                + answer_text
+            )
+            return {"text": text, "sources": sources}
+
+    # Fallback: return top chunk (no Groq key or generation failed)
     answer_text = _extract_answer_from_top_chunk(results, max_chars=550)
     text = (
         "Here's what I found from Dalhousie University:\n\n"
