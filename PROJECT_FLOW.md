@@ -87,16 +87,14 @@ api/main.py
 chat_api.py
   ├── backend/knowledge/dal_navigation.json   (read at load; keyword -> path)
   └── agent/chat_engine.py
-        ├── agent/semantic_search.py
-        │     ├── database/connection.py
-        │     └── agent/embeddings.py (optional; for vector search)
-        └── agent/llm.py (Groq; requires GROQ_API_KEY)
+        └── agent/semantic_search.py
+              ├── database/connection.py
+              └── agent/embeddings.py (optional; for vector search)
 ```
 
 - **chat_api**: Loads `dal_navigation.json`; if query matches keywords, returns navigation path; else calls `get_reply()`.
-- **chat_engine**: Calls `search()`, then if `GROQ_API_KEY` is set uses `agent.llm.generate_answer()` (Groq) with retrieved context and conversation history; otherwise returns the top chunk. Builds sources from results.
+- **chat_engine**: Calls `search()`, returns the top chunk as the answer and builds sources from results.
 - **semantic_search**: Prefers vector search (if embeddings exist), else keyword scoring over `content_chunks`; uses `database.connection` and optionally `agent.embeddings`.
-- **llm**: When `GROQ_API_KEY` is set, generates the reply from context via Groq; see FREE_LLM_SETUP.md.
 
 ### 4.2 Crawler API (`api/crawler_api.py`)
 
@@ -137,18 +135,16 @@ POST `/files/save`: uses `chunk_text()` and `save_file_to_db()` to store file + 
 
 ```
 agent/chat_engine.py
-  ├── agent/semantic_search.py
-  │     ├── database/connection.py
-  │     └── agent/embeddings.py (optional)
-  └── agent/llm.py (Groq)
+  └── agent/semantic_search.py
+        ├── database/connection.py
+        └── agent/embeddings.py (optional)
 ```
 
 | File | Role |
 |------|------|
-| `agent/chat_engine.py` | `get_reply()`: calls `search()`, then Groq generation (if GROQ_API_KEY set) or top-chunk fallback; returns text + sources |
+| `agent/chat_engine.py` | `get_reply()`: calls `search()`, returns top chunk as answer + sources |
 | `agent/semantic_search.py` | `search()`: builds source map from DB; vector search if embeddings exist, else keyword scoring over chunks |
 | `agent/embeddings.py` | `get_embedding()`, `embeddings_available()`; sentence-transformers (local) |
-| `agent/llm.py` | `generate_answer()`: Groq only; context + conversation history for RAG reply |
 
 ---
 
@@ -250,10 +246,9 @@ api/main.py
   └── api/chat_api.py
         ├── backend/knowledge/dal_navigation.json
         └── agent/chat_engine.py
-              ├── agent/semantic_search.py
-              │     ├── database/connection.py
-              │     └── agent/embeddings.py
-              └── agent/llm.py (Groq)
+              └── agent/semantic_search.py
+                    ├── database/connection.py
+                    └── agent/embeddings.py
 
 data_collector/run_pipeline.py
   └── data_collector/pipelines/file_pipeline.py

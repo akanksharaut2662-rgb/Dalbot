@@ -84,18 +84,13 @@ The project uses a virtual environment named `.venv` (not `venv`). From the proj
 
 After activation the prompt will show `(.venv)`. Then run the backend with `uvicorn api.main:app --reload --port 8000` or scripts such as `python scripts/backfill_embeddings.py`.
 
-RAG answer generation (Groq)
-
-The chat uses Groq to generate answers from retrieved chunks when `GROQ_API_KEY` is set. Get a free key at [console.groq.com](https://console.groq.com/keys) and add it to `.env`. Full steps are in **FREE_LLM_SETUP.md**. If the key is not set or Groq fails, the chat falls back to returning the top retrieved chunk.
-
 Testing (TDD)
 
-Unit and API tests for RAG, chat engine, Groq (agent/llm), and Chat API live in `test/`. From project root (with `.venv` activated):
+Unit and API tests for semantic search, chat engine, and Chat API live in `test/`. From project root (with `.venv` activated):
 
 ```
 python -m unittest discover -s test -p "test_rag_*.py" -v
 python -m unittest discover -s test -p "test_chat_api.py" -v
-python -m unittest discover -s test -p "test_llm.py" -v
 ```
 
 See `test/TDD_README.md` for a short description of each test module. No database or API keys are required; external calls are mocked.

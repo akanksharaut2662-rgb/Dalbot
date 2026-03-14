@@ -10,5 +10,4 @@ pdfplumber          # PDF text extraction (used by data_collector/files/extracto
 python-docx         # Word .docx text extraction (used by data_collector/files/extractor.py)
 mysql-connector-python #Database
 sentence-transformers # Local embeddings for RAG (free, no API key)
-openai               # Groq chat API; set GROQ_API_KEY (see FREE_LLM_SETUP.md)
 
