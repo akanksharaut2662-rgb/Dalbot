@@ -6,7 +6,7 @@ Run from project root: python -m unittest test.test_rag_chat_engine
 import sys
 import os
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
@@ -40,7 +40,7 @@ class TestBuildContext(unittest.TestCase):
             {"chunk_text": "B" * 200},
         ]
         out = _build_context(results, max_chars=250)
-        self.assertLessEqual(len(out), 250 + 50)  # some separator len
+        self.assertLessEqual(len(out), 250 + 50)
 
     def test_empty_results_returns_empty_string(self):
         self.assertEqual(_build_context([]), "")
@@ -86,7 +86,7 @@ class TestExtractAnswerFromTopChunk(unittest.TestCase):
         long_text = "First sentence. " + "word " * 200 + "Last sentence."
         results = [{"chunk_text": long_text, "source_type": "page"}]
         out = _extract_answer_from_top_chunk(results, max_chars=100)
-        self.assertLessEqual(len(out), 650)  # max_chars=600 + some buffer
+        self.assertLessEqual(len(out), 650)
 
     def test_empty_results_returns_empty_string(self):
         self.assertEqual(_extract_answer_from_top_chunk([]), "")
@@ -116,7 +116,7 @@ class TestFormatSources(unittest.TestCase):
 
 
 class TestGetReply(unittest.TestCase):
-    """Tests for get_reply: no results, fallback answer, Groq answer when key set."""
+    """Tests for get_reply: no results and top-chunk answer."""
 
     @patch("agent.chat_engine.search")
     def test_no_results_returns_fallback_message_and_empty_sources(self, mock_search):
@@ -125,11 +125,8 @@ class TestGetReply(unittest.TestCase):
         self.assertIn("couldn't find relevant", out["text"])
         self.assertEqual(out["sources"], [])
 
-    @patch("agent.chat_engine.generate_answer")
-    @patch("agent.chat_engine.llm_available")
     @patch("agent.chat_engine.search")
-    def test_with_results_and_no_groq_key_returns_top_chunk_answer(self, mock_search, mock_llm, mock_gen):
-        mock_llm.return_value = False
+    def test_with_results_returns_top_chunk_answer(self, mock_search):
         mock_search.return_value = [
             {"chunk_text": "Dalhousie offers a CS program.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
         ]
@@ -139,32 +136,13 @@ class TestGetReply(unittest.TestCase):
         self.assertEqual(len(out["sources"]), 1)
         self.assertEqual(out["sources"][0]["url"], "https://dal.ca/cs")
 
-    @patch("agent.chat_engine.generate_answer")
-    @patch("agent.chat_engine.llm_available")
     @patch("agent.chat_engine.search")
-    def test_with_groq_key_returns_generated_answer_and_sources(self, mock_search, mock_llm, mock_gen):
-        mock_llm.return_value = True
-        mock_gen.return_value = "The CS program is excellent."
+    def test_sources_are_deduped(self, mock_search):
         mock_search.return_value = [
-            {"chunk_text": "Some context.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
+            {"chunk_text": "Chunk 1.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
+            {"chunk_text": "Chunk 2.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
         ]
-        out = get_reply("tell me about CS")
-        self.assertIn("Here's what I found", out["text"])
-        self.assertIn("The CS program is excellent.", out["text"])
-        self.assertEqual(len(out["sources"]), 1)
-        mock_gen.assert_called_once()
-
-    @patch("agent.chat_engine.generate_answer")
-    @patch("agent.chat_engine.llm_available")
-    @patch("agent.chat_engine.search")
-    def test_groq_returns_none_falls_back_to_top_chunk(self, mock_search, mock_llm, mock_gen):
-        mock_llm.return_value = True
-        mock_gen.return_value = None
-        mock_search.return_value = [
-            {"chunk_text": "Fallback chunk content here.", "url": "https://dal.ca/x", "title": "X", "category": "General", "source_type": "page"},
-        ]
-        out = get_reply("query")
-        self.assertIn("Fallback chunk content", out["text"])
+        out = get_reply("cs program")
         self.assertEqual(len(out["sources"]), 1)
 
 
