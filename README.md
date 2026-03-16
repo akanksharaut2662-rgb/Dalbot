@@ -74,3 +74,24 @@ Target Audience
 •	Current Dalhousie University students
 •	Visitors seeking academic or administrative information
 
+Running locally (development)
+
+The project uses a virtual environment named `.venv` (not `venv`). From the project root in PowerShell:
+
+```
+.\.venv\Scripts\Activate.ps1
+```
+
+After activation the prompt will show `(.venv)`. Then run the backend with `uvicorn api.main:app --reload --port 8000` or scripts such as `python scripts/backfill_embeddings.py`.
+
+Testing (TDD)
+
+Unit and API tests for semantic search, chat engine, and Chat API live in `test/`. From project root (with `.venv` activated):
+
+```
+python -m unittest discover -s test -p "test_rag_*.py" -v
+python -m unittest discover -s test -p "test_chat_api.py" -v
+```
+
+See `test/TDD_README.md` for a short description of each test module. No database or API keys are required; external calls are mocked.
+

@@ -1,8 +1,9 @@
 """
 Semantic AI Query Engine - Sprint 1 Story 2
-Basic keyword search over Dalhousie content (pages and files).
+Keyword search over Dalhousie content; vector search when embeddings are available (RAG).
 """
 
+import json
 from typing import List, Dict, Optional
 from database.connection import get_connection
 
@@ -61,6 +62,83 @@ def get_sources_with_urls() -> Dict:
     return result
 
 
+def _cosine_similarity(a: List[float], b: List[float]) -> float:
+    """Cosine similarity between two vectors."""
+    import math
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(x * x for x in b))
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    return dot / (norm_a * norm_b)
+
+
+def _vector_search(
+    query: str,
+    top_k: int,
+    category_filter: Optional[str],
+    sources: Dict,
+) -> List[Dict]:
+    """Vector similarity search when embeddings exist in DB. Returns [] on failure or no embeddings."""
+    try:
+        from agent.embeddings import get_embedding, embeddings_available
+    except ImportError:
+        return []
+    if not embeddings_available():
+        return []
+    query_embedding = get_embedding(query)
+    if not query_embedding:
+        return []
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT cc.chunk_id, cc.source_type, cc.source_id, cc.chunk_text, cc.embedding_json
+            FROM content_chunks cc
+            WHERE cc.chunk_text IS NOT NULL AND LENGTH(cc.chunk_text) > 50
+              AND cc.embedding_json IS NOT NULL AND LENGTH(cc.embedding_json) > 10
+        """)
+        rows = cursor.fetchall()
+    except Exception:
+        return []
+    finally:
+        cursor.close()
+        conn.close()
+
+    if not rows:
+        return []
+
+    candidates = []
+    for r in rows:
+        key = (r["source_type"], r["source_id"])
+        if key not in sources:
+            continue
+        meta = sources[key]
+        if category_filter and meta["category"].lower() != category_filter.lower():
+            continue
+        try:
+            emb = json.loads(r["embedding_json"])
+        except (json.JSONDecodeError, TypeError, KeyError):
+            continue
+        if not isinstance(emb, list) or len(emb) != len(query_embedding):
+            continue
+        score = _cosine_similarity(query_embedding, emb)
+        candidates.append({
+            "chunk_text": r["chunk_text"],
+            "url": meta["url"],
+            "title": meta["title"],
+            "category": meta["category"],
+            "source_type": r["source_type"],
+            "score": round(score, 4),
+        })
+
+    candidates.sort(key=lambda x: x["score"], reverse=True)
+    return candidates[:top_k]
+
+
 def _infer_category(url: str) -> str:
     """Infer category from URL path (Story 5 - Category-Based Filtering)."""
     url_lower = url.lower()
@@ -87,14 +165,22 @@ def search(
     category_filter: Optional[str] = None
 ) -> List[Dict]:
     """
-    Search content chunks by query. Uses semantic embeddings if available, else keyword scoring.
+    Search content chunks by query. Uses vector search when embeddings exist and API is set,
+    else keyword scoring.
 
     Returns list of {chunk_text, url, title, category, score}.
     """
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
     sources = get_sources_with_urls()
 
+    try:
+        vector_results = _vector_search(query, top_k, category_filter, sources)
+        if vector_results:
+            return vector_results
+    except Exception:
+        pass
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
     try:
         cursor.execute("""
             SELECT cc.chunk_id, cc.source_type, cc.source_id, cc.chunk_text
