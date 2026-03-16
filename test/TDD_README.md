@@ -23,4 +23,4 @@ python -m unittest discover -s test -p "test_chat_api.py" -v
 ## Dependencies
 
 - No extra test deps: uses `unittest` and `unittest.mock`. FastAPI provides `TestClient` (from Starlette).
-- Chat API tests and RAG tests do **not** require a live database or API keys; external calls are mocked.
+- Chat API tests and RAG tests do **not** require a live database or API keys; external calls are mocked..
