@@ -10,7 +10,7 @@ def _format_sources(sources: List[Dict]) -> str:
         if key in seen:
             continue
         seen.add(key)
-        lines.append(f"• {s['title']} ({s['category']}): {s['url']}")
+        lines.append(f"- {s['title']} ({s['category']}): {s['url']}")
     return "\n".join(lines) if lines else "No sources available."
 
 
@@ -32,11 +32,10 @@ def _clean_chunk_text(text: str) -> str:
     cleaned = []
     for line in lines:
         line = line.strip()
-        # Skip empty lines at start, very short lines (nav links), or lines that are just a title repeat
         if not line:
             continue
         if len(line) < 40 and not line.endswith("."):
-            continue  # likely a breadcrumb or nav item
+            continue
         cleaned.append(line)
     return "\n".join(cleaned).strip()
 
@@ -47,7 +46,7 @@ def _extract_answer_from_top_chunk(results: List[Dict], max_chars: int = 600) ->
     if not ordered:
         return ""
 
-    top = _clean_chunk_text(ordered[0]["chunk_text"])  # <-- clean here
+    top = _clean_chunk_text(ordered[0]["chunk_text"])
 
     if len(top) <= max_chars:
         return top
@@ -68,8 +67,7 @@ def get_reply(
     category_filter: Optional[str] = None,
     top_k: int = 5
 ) -> Dict:
- 
-    history = conversation_history or []
+
     results = search(query, top_k=top_k, category_filter=category_filter)
 
     if not results:
@@ -87,7 +85,6 @@ def get_reply(
             seen_urls.add(url)
             sources.append({"url": url, "title": r["title"], "category": r["category"]})
 
-    # Format top chunk as answer (basic search)
     answer_text = _extract_answer_from_top_chunk(results, max_chars=550)
     text = (
         "Here's what I found from Dalhousie University:\n\n"

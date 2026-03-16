@@ -1,24 +1,4 @@
 const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const REQUEST_TIMEOUT_MS = 15000;
-
-async function safeJson(res) {
-  try {
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
-async function fetchWithTimeout(url, options = {}) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
 
 export async function POST(request) {
   try {
