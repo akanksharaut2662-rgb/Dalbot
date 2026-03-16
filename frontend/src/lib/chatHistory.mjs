@@ -9,13 +9,43 @@
  * @returns {string}
  */
 export function formatChatHistory({ title, messages }) {
-  const header = `Chat History: ${title}`;
-  const separator = "=".repeat(header.length);
-  const lines = messages.map((m) => {
-    const label = m.role === "user" ? "User" : "Assistant";
-    return `${label}: ${m.text}`;
+  const now = new Date();
+  const exportedAt = now.toLocaleString("en-CA", {
+    year: "numeric", month: "long", day: "numeric",
+    hour: "2-digit", minute: "2-digit",
   });
-  return [header, separator, "", ...lines, ""].join("\n");
+
+  const divider = "-".repeat(60);
+  const header = [
+    "============================================================",
+    "  Dalhousie University AI Chatbot — Chat History",
+    "============================================================",
+    `  Conversation : ${title}`,
+    `  Exported     : ${exportedAt}`,
+    `  Messages     : ${messages.length}`,
+    "============================================================",
+    "",
+  ].join("\n");
+
+  const body = messages.map((m, i) => {
+    const label = m.role === "user" ? "You" : "Dalhousie Assistant";
+    const index = String(i + 1).padStart(2, "0");
+    const sources =
+      m.role === "assistant" && m.sources && m.sources.length > 0
+        ? "\n" + m.sources.map((s) => `     Source: ${s.title} — ${s.url}`).join("\n")
+        : "";
+    return `[${index}] ${label}\n     ${m.text}${sources}`;
+  }).join("\n\n" + divider + "\n\n");
+
+  const footer = [
+    "",
+    "============================================================",
+    "  End of chat history",
+    "  For more info visit: https://www.dal.ca",
+    "============================================================",
+  ].join("\n");
+
+  return header + body + footer;
 }
 
 /**

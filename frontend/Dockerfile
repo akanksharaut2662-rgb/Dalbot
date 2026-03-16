@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-FROM node:20
-=======
 FROM node:20-alpine
->>>>>>> 8-navigation-for-pages-dal-online
 
 WORKDIR /app
 
