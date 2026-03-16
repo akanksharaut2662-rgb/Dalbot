@@ -12,9 +12,21 @@ test("formatChatHistory returns readable transcript", () => {
     ],
   });
 
-  assert.match(transcript, /Chat History: Admissions Questions/);
-  assert.match(transcript, /User: How do I apply\?/);
-  assert.match(transcript, /Assistant: Use the admissions portal\./);
+  // Header section
+  assert.match(transcript, /Dalhousie University AI Chatbot/);
+  assert.match(transcript, /Conversation\s*:\s*Admissions Questions/);
+  assert.match(transcript, /Messages\s*:\s*2/);
+  assert.match(transcript, /Exported\s*:/);
+
+  // Message content
+  assert.match(transcript, /\[01\] You/);
+  assert.match(transcript, /How do I apply\?/);
+  assert.match(transcript, /\[02\] Dalhousie Assistant/);
+  assert.match(transcript, /Use the admissions portal\./);
+
+  // Footer
+  assert.match(transcript, /End of chat history/);
+  assert.match(transcript, /https:\/\/www\.dal\.ca/);
 });
 
 test("triggerChatHistoryDownload creates and clicks a download link", () => {
