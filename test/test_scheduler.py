@@ -1,9 +1,8 @@
 """
-TDD tests for Feature 2: Weekly auto-refresh scheduler.
+TDD tests for Weekly auto-refresh scheduler.
 The app must start an APScheduler cron job that triggers a scrape every Monday
 at 3 AM, so data refreshes automatically without user interaction.
 
-Run: python -m unittest discover -s test -p "test_scheduler.py" -v
 """
 
 import sys
