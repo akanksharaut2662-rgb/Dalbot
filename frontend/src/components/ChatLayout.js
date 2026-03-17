@@ -27,6 +27,8 @@ import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import ContactSupportOutlinedIcon from "@mui/icons-material/ContactSupportOutlined";
 import MicIcon from "@mui/icons-material/Mic";
 import StopIcon from "@mui/icons-material/Stop";
+import DownloadIcon from "@mui/icons-material/Download";
+import Tooltip from "@mui/material/Tooltip";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -35,6 +37,8 @@ const typingBounce = keyframes`
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(-4px); }
 `;
+
+import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 
 async function getChatReply(userMessage, history = []) {
   const res = await fetch("/api/chat", {
@@ -284,6 +288,13 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setHistoryDrawerOpen(false);
   };
 
+  const handleDownload = (conv) => {
+    triggerChatHistoryDownload({
+      title: getConversationTitle(conv.messages),
+      messages: conv.messages,
+    });
+  };
+
   const handleSelectConversation = (id) => {
     setActiveConversationId(id);
     setInputValue("");
@@ -421,12 +432,22 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           <ListItemButton
             selected={activeConversationId === conv.id}
             onClick={() => handleSelectConversation(conv.id)}
-            sx={{ borderRadius: 1, mx: 1, py: 1 }}
+            sx={{ borderRadius: 1, mx: 1, py: 1, flex: 1, minWidth: 0 }}
           >
             <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
               {getConversationTitle(conv.messages)}
             </Typography>
           </ListItemButton>
+          <Tooltip title="Download chat history" placement="right">
+            <IconButton
+              size="small"
+              aria-label="Download chat history"
+              onClick={(e) => { e.stopPropagation(); handleDownload(conv); }}
+              sx={{ mr: 1, flexShrink: 0 }}
+            >
+              <DownloadIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </ListItem>
       ))}
     </List>

@@ -6,7 +6,7 @@ export async function POST(request) {
     const body = await request.json();
     const adminKey = request.headers.get("X-Admin-Key") || "";
 
-    const res = await fetch(`${FASTAPI_URL}/crawler/scrape`, {
+    const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/scrape`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -16,8 +16,11 @@ export async function POST(request) {
     });
 
     if (!res.ok) {
+      const payload = await safeJson(res);
       return Response.json(
-        { error: "Failed to start scraping" },
+        {
+          error: payload?.detail || payload?.error || "Failed to start scraping",
+        },
         { status: res.status }
       );
     }
@@ -26,6 +29,12 @@ export async function POST(request) {
     return Response.json(data);
 
   } catch (error) {
+    if (error.name === "AbortError") {
+      return Response.json(
+        { error: "Scrape request timed out. Please try again." },
+        { status: 504 }
+      );
+    }
     return Response.json(
       { error: "Could not connect to scraper API. Is FastAPI running?" },
       { status: 500 }
@@ -41,17 +50,37 @@ export async function GET(request) {
 
     // If jobId provided, check specific job status
     if (jobId) {
-      const res = await fetch(`${FASTAPI_URL}/crawler/jobs/${jobId}`);
+      const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/jobs/${jobId}`);
+      if (!res.ok) {
+        const payload = await safeJson(res);
+        return Response.json(
+          { error: payload?.detail || payload?.error || "Failed to get job status" },
+          { status: res.status }
+        );
+      }
       const data = await res.json();
       return Response.json(data);
     }
 
     // Otherwise return stats
-    const res = await fetch(`${FASTAPI_URL}/crawler/stats`);
+    const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/stats`);
+    if (!res.ok) {
+      const payload = await safeJson(res);
+      return Response.json(
+        { error: payload?.detail || payload?.error || "Failed to get scrape stats" },
+        { status: res.status }
+      );
+    }
     const data = await res.json();
     return Response.json(data);
 
   } catch (error) {
+    if (error.name === "AbortError") {
+      return Response.json(
+        { error: "Status request timed out. Please try again." },
+        { status: 504 }
+      );
+    }
     return Response.json(
       { error: "Could not connect to scraper API. Is FastAPI running?" },
       { status: 500 }
