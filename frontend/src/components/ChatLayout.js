@@ -287,7 +287,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   // SUPPORT BUTTON LOGIC
   try {
-    const res = await fetch("http://localhost:8000/support");
+    const res = await fetch("/api/support");
 
     if (!res.ok) {
       setSnack({ open: true, message: "Could not load support info." });
