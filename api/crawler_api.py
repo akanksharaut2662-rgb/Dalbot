@@ -6,7 +6,7 @@ Integrates with existing site_crawler.py, content_storage.py, and storage.py
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 from typing import Optional, List, Dict
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 
 # Import existing modules
@@ -315,6 +315,20 @@ async def get_database_stats():
             for row in cursor.fetchall()
         ]
         
+        cursor.execute("SELECT MAX(last_scraped) as last_updated FROM pages")
+        row = cursor.fetchone()
+        last_updated_dt = row["last_updated"] if row else None
+        last_updated = last_updated_dt.isoformat() if last_updated_dt else None
+
+        now = datetime.now()
+        days_ahead = 7 - now.weekday()  # Monday = 0
+        if days_ahead <= 0:
+            days_ahead += 7
+        next_monday = (now + timedelta(days=days_ahead)).replace(
+            hour=3, minute=0, second=0, microsecond=0
+        )
+        next_scheduled = next_monday.isoformat()
+
         cursor.close()
         conn.close()
         
@@ -324,6 +338,8 @@ async def get_database_stats():
             "urls_by_type": urls_by_type,
             "active_urls": active_urls,
             "recent_scrapes": recent_scrapes,
+            "last_updated": last_updated,
+            "next_scheduled": next_scheduled,
             "timestamp": datetime.now().isoformat()
         }
         
