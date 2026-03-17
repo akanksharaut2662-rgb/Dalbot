@@ -64,6 +64,11 @@ function getConversationTitle(messages) {
   return text.length > 28 ? `${text.slice(0, 28)}...` : text;
 }
 
+const GREETING_MESSAGE = {
+  role: "assistant",
+  text: "Hi! I'm the Dalbot 🐯 Ask me anything about programs, admissions, fees, housing, or campus life at Dalhousie!",
+};
+
 const DUMMY_FAQ = [
   { q: "How do I apply for admission?", a: "Visit the admissions page." },
   { q: "Where is the academic calendar?", a: "See the academics section." },
@@ -135,8 +140,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [faqDrawerOpen, setFaqDrawerOpen] = useState(false);
-  const [conversations, setConversations] = useState([]);
-  const [activeConversationId, setActiveConversationId] = useState(null);
+  const initialId = generateId();
+  const [conversations, setConversations] = useState([
+    { id: initialId, messages: [GREETING_MESSAGE] },
+  ]);
+  const [activeConversationId, setActiveConversationId] = useState(initialId);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [reactions, setReactions] = useState({});
@@ -256,7 +264,12 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleNewChat = () => {
-    setActiveConversationId(null);
+    const newId = generateId();
+    setConversations((prev) => [
+      ...prev,
+      { id: newId, messages: [GREETING_MESSAGE] },
+    ]);
+    setActiveConversationId(newId);
     setInputValue("");
     setHistoryDrawerOpen(false);
   };
@@ -750,6 +763,7 @@ const handleRefreshClick = async () => {
             <Button
               type="submit"
               variant="contained"
+              disabled={isTyping}
               endIcon={!isCompactSend ? <SendIcon /> : null}
               sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
               aria-label="Send message"
