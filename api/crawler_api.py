@@ -3,11 +3,12 @@ Crawler API - Endpoints for web scraping and file processing
 Integrates with existing site_crawler.py, content_storage.py, and storage.py
 """
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Header
 from pydantic import BaseModel
 from typing import Optional, List, Dict
 from datetime import datetime, timedelta
 import logging
+import os
 
 # Import existing modules
 import sys
@@ -174,20 +175,16 @@ async def run_scraping_task(
 @router.post("/scrape", response_model=ScrapeResponse)
 async def trigger_scrape(
     request: ScrapeRequest,
-    background_tasks: BackgroundTasks
+    background_tasks: BackgroundTasks,
+    x_admin_key: Optional[str] = Header(None),
 ):
     """
-    Trigger web scraping for a specific scope
-    
-    Scopes:
-    - graduate: Graduate programs
-    - programs: All academic programs
-    - admin: Administrative departments
-    - admissions: Admissions information
-    - study: Program sites
-    - campus: Campus information
-    - all: All scopes
+    Trigger web scraping for a specific scope.
+    Requires X-Admin-Key header matching the ADMIN_KEY env variable.
     """
+    expected_key = os.getenv("ADMIN_KEY", "").strip()
+    if not expected_key or x_admin_key != expected_key:
+        raise HTTPException(status_code=403, detail="Forbidden: invalid or missing admin key")
     
     valid_scopes = ["graduate", "programs", "admin", "admissions", "study", "campus", "all"]
     
