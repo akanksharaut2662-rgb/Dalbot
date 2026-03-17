@@ -10,6 +10,7 @@ from api.utils import save_file_to_db, chunk_text
 from api.crawler_api import router as crawler_router
 from api.support_api import router as support_router
 from api.chat_api import router as chat_router
+from api.scheduler import start_scheduler
 import logging
 
 
@@ -73,6 +74,7 @@ def save_file(file: FileData):
 
 @app.on_event("startup")
 async def startup_event():
+    start_scheduler()
     print("="*60)
     print("Dalhousie Content Management API Started")
     print("="*60)
