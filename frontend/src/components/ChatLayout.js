@@ -27,6 +27,8 @@ import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import ContactSupportOutlinedIcon from "@mui/icons-material/ContactSupportOutlined";
 import MicIcon from "@mui/icons-material/Mic";
 import StopIcon from "@mui/icons-material/Stop";
+import DownloadIcon from "@mui/icons-material/Download";
+import Tooltip from "@mui/material/Tooltip";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -35,6 +37,8 @@ const typingBounce = keyframes`
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(-4px); }
 `;
+
+import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 
 async function getChatReply(userMessage, history = []) {
   const res = await fetch("/api/chat", {
@@ -59,6 +63,11 @@ function getConversationTitle(messages) {
   const text = firstUser.text.trim();
   return text.length > 28 ? `${text.slice(0, 28)}...` : text;
 }
+
+const GREETING_MESSAGE = {
+  role: "assistant",
+  text: "Hi! I'm the Dalbot 🐯 Ask me anything about programs, admissions, fees, housing, or campus life at Dalhousie!",
+};
 
 const DUMMY_FAQ = [
   { q: "How do I apply for admission?", a: "Visit the admissions page." },
@@ -131,16 +140,33 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [faqDrawerOpen, setFaqDrawerOpen] = useState(false);
-  const [conversations, setConversations] = useState([]);
-  const [activeConversationId, setActiveConversationId] = useState(null);
+  const initialId = generateId();
+  const [conversations, setConversations] = useState([
+    { id: initialId, messages: [GREETING_MESSAGE] },
+  ]);
+  const [activeConversationId, setActiveConversationId] = useState(initialId);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [reactions, setReactions] = useState({});
   const [snack, setSnack] = useState({ open: false, message: "" });
   const [refreshLoading, setRefreshLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [nextScheduled, setNextScheduled] = useState(null);
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    fetch("/api/dal-info")
+      .then((res) => res.ok && res.json())
+      .then((data) => {
+        if (data) {
+          setLastUpdated(data.last_updated ?? null);
+          setNextScheduled(data.next_scheduled ?? null);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
@@ -252,9 +278,21 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleNewChat = () => {
-    setActiveConversationId(null);
+    const newId = generateId();
+    setConversations((prev) => [
+      ...prev,
+      { id: newId, messages: [GREETING_MESSAGE] },
+    ]);
+    setActiveConversationId(newId);
     setInputValue("");
     setHistoryDrawerOpen(false);
+  };
+
+  const handleDownload = (conv) => {
+    triggerChatHistoryDownload({
+      title: getConversationTitle(conv.messages),
+      messages: conv.messages,
+    });
   };
 
   const handleSelectConversation = (id) => {
@@ -273,7 +311,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   // SUPPORT BUTTON LOGIC
   try {
-    const res = await fetch("http://localhost:8000/support");
+    const res = await fetch("/api/support");
 
     if (!res.ok) {
       setSnack({ open: true, message: "Could not load support info." });
@@ -300,65 +338,63 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   }
 };
 
+  // Refresh handler kept for admin page (not shown to regular users)
+  const handleRefreshClick = async () => {
+    if (refreshLoading) return;
+    setRefreshLoading(true);
+    setSnack({ open: true, message: "Scraping started..." });
 
-const handleRefreshClick = async () => {
-  if (refreshLoading) return;
-  setRefreshLoading(true);
-  setSnack({ open: true, message: "Scraping started..." });
+    try {
+      const res = await fetch("/api/dal-info", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scope: "all",
+          max_pages: 1000,
+          incremental: true,
+          download_files: true,
+        }),
+      });
 
-  try {
-    // Step 1: Trigger scrape via existing dal-info route
-    const res = await fetch("/api/dal-info", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        scope: "all",
-        max_pages: 1000,
-        incremental: true,
-        download_files: true,
-      }),
-    });
-
-    if (!res.ok) {
-      setSnack({ open: true, message: "Failed to start scraping." });
-      setRefreshLoading(false);
-      return;
-    }
-
-    const job = await res.json();
-    const jobId = job.job_id;
-    setSnack({ open: true, message: "Scraping in progress..." });
-
-    // Step 2: Poll for completion
-    const interval = setInterval(async () => {
-      try {
-        const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
-        const status = await statusRes.json();
-
-        if (status.status === "completed") {
-          clearInterval(interval);
-          setRefreshLoading(false);
-          setSnack({
-            open: true,
-            message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
-          });
-        } else if (status.status === "failed") {
-          clearInterval(interval);
-          setRefreshLoading(false);
-          setSnack({ open: true, message: "Scraping failed. Check server logs." });
-        }
-      } catch {
-        clearInterval(interval);
+      if (!res.ok) {
+        setSnack({ open: true, message: "Failed to start scraping." });
         setRefreshLoading(false);
-        setSnack({ open: true, message: "Error checking scrape status." });
+        return;
       }
-    }, 5000);
 
-  } catch {
-    setSnack({ open: true, message: "Could not connect to scraper." });
-    setRefreshLoading(false);
-  }
-};
+      const job = await res.json();
+      const jobId = job.job_id;
+      setSnack({ open: true, message: "Scraping in progress..." });
+
+      const interval = setInterval(async () => {
+        try {
+          const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
+          const status = await statusRes.json();
+
+          if (status.status === "completed") {
+            clearInterval(interval);
+            setRefreshLoading(false);
+            setSnack({
+              open: true,
+              message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
+            });
+          } else if (status.status === "failed") {
+            clearInterval(interval);
+            setRefreshLoading(false);
+            setSnack({ open: true, message: "Scraping failed. Check server logs." });
+          }
+        } catch {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({ open: true, message: "Error checking scrape status." });
+        }
+      }, 5000);
+
+    } catch {
+      setSnack({ open: true, message: "Could not connect to scraper." });
+      setRefreshLoading(false);
+    }
+  };
 
   const leftSidebarContent = (
   <>
@@ -396,12 +432,22 @@ const handleRefreshClick = async () => {
           <ListItemButton
             selected={activeConversationId === conv.id}
             onClick={() => handleSelectConversation(conv.id)}
-            sx={{ borderRadius: 1, mx: 1, py: 1 }}
+            sx={{ borderRadius: 1, mx: 1, py: 1, flex: 1, minWidth: 0 }}
           >
             <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
               {getConversationTitle(conv.messages)}
             </Typography>
           </ListItemButton>
+          <Tooltip title="Download chat history" placement="right">
+            <IconButton
+              size="small"
+              aria-label="Download chat history"
+              onClick={(e) => { e.stopPropagation(); handleDownload(conv); }}
+              sx={{ mr: 1, flexShrink: 0 }}
+            >
+              <DownloadIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </ListItem>
       ))}
     </List>
@@ -446,24 +492,17 @@ const handleRefreshClick = async () => {
         sx={{
           borderTop: 1,
           borderColor: "divider",
-          p: (theme) => theme.spacing(2),
+          px: 2,
+          py: 1.5,
           flexShrink: 0,
         }}
       >
-        <ListItemButton
-          onClick={handleRefreshClick}
-          disabled={refreshLoading}
-          sx={{
-            borderRadius: 1,
-            gap: 1,
-  
-          }}
-          aria-label="Refresh Dal website info"
-        >
-          <RefreshIcon sx={{ animation: refreshLoading ? "spin 0.2s linear infinite" : "none",
-            "@keyframes spin": { "0%": { transform: "rotate(0deg)" }, "100%": { transform: "rotate(360deg)" } }}} fontSize="small" />
-          <Typography variant="body2">Refresh website info</Typography>
-        </ListItemButton>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
+          Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleDateString() : "N/A"}
+        </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+          Next update: {nextScheduled ? new Date(nextScheduled).toLocaleDateString() : "N/A"}
+        </Typography>
       </Box>
     </Box>
   );
@@ -729,6 +768,7 @@ const handleRefreshClick = async () => {
             <Button
               type="submit"
               variant="contained"
+              disabled={isTyping}
               endIcon={!isCompactSend ? <SendIcon /> : null}
               sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
               aria-label="Send message"
