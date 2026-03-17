@@ -181,7 +181,17 @@ export default function Chatbot({
       <Fab
         color="primary"
         aria-label={isOpen ? "Close chat" : "Open chat"}
-        onClick={() => setIsOpen((o) => !o)}
+        onClick={() => {
+          setIsOpen((o) => {
+            // On first open, create a conversation with the greeting
+            if (!o && conversations.length === 0) {
+              const newId = generateId();
+              setConversations([{ id: newId, messages: [GREETING_MESSAGE] }]);
+              setActiveConversationId(newId);
+            }
+            return !o;
+          });
+        }}
         sx={{
           position: "fixed",
           bottom: 24,

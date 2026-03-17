@@ -11,11 +11,11 @@ def generate_answer(prompt: str) -> str:
     response = requests.post(
         f"{host}/api/generate",
         json={
-            "model": os.getenv("OLLAMA_MODEL", "llama3"),
+            "model": os.getenv("OLLAMA_MODEL", "phi3"),
             "prompt": prompt,
             "stream": False
         },
-        timeout=60
+        timeout=300
     )
 
     response.raise_for_status()
