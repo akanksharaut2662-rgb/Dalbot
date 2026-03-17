@@ -30,16 +30,21 @@ const typingBounce = keyframes`
   30% { transform: translateY(-4px); }
 `;
 
-/** Mock reply for now; replace with API call later. Returns a promise so you can swap in fetch(). */
-function getMockReply(userMessage) {
-  return new Promise((resolve) => {
-    const delay = 600 + Math.min(userMessage.length * 15, 1200);
-    setTimeout(() => {
-      resolve(
-        "This is a mock reply."
-      );
-    }, delay);
+async function getApiReply(userMessage, history) {
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: userMessage,
+      history: history.map((m) => ({ role: m.role, text: m.text })),
+    }),
   });
+  if (!res.ok) throw new Error("Chat API error");
+  const data = await res.json();
+  return {
+    text: data.text || "Sorry, I couldn't find an answer.",
+    sources: data.sources || [],
+  };
 }
 
 function generateId() {
@@ -52,6 +57,11 @@ function getConversationTitle(messages) {
   const text = firstUser.text.trim();
   return text.length > 28 ? `${text.slice(0, 28)}...` : text;
 }
+
+const GREETING_MESSAGE = {
+  role: "assistant",
+  text: "Hi! I'm the DalBot 🐯 Ask me anything about programs, admissions, fees, housing, or campus life at Dalhousie!!",
+};
 
 export default function Chatbot({
   popupWidth = DEFAULT_WIDTH,
@@ -91,15 +101,24 @@ export default function Chatbot({
     setInputValue("");
 
     const conversationId = activeConversationId ?? generateId();
+    let updatedMessages = [];
 
     if (activeConversationId === null) {
-      setConversations((prev) => [...prev, { id: conversationId, messages: [newMsg] }]);
+      updatedMessages = [GREETING_MESSAGE, newMsg];
+      setConversations((prev) => [
+        ...prev,
+        { id: conversationId, messages: updatedMessages },
+      ]);
       setActiveConversationId(conversationId);
     } else {
       setConversations((prev) =>
-        prev.map((c) =>
-          c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
-        )
+        prev.map((c) => {
+          if (c.id === activeConversationId) {
+            updatedMessages = [...c.messages, newMsg];
+            return { ...c, messages: updatedMessages };
+          }
+          return c;
+        })
       );
     }
 
@@ -115,7 +134,12 @@ export default function Chatbot({
   };
 
   const handleNewChat = () => {
-    setActiveConversationId(null);
+    const newId = generateId();
+    setConversations((prev) => [
+      ...prev,
+      { id: newId, messages: [GREETING_MESSAGE] },
+    ]);
+    setActiveConversationId(newId);
     setInputValue("");
     if (isSmallScreen) setHistoryDrawerOpen(false);
   };
