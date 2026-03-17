@@ -1,16 +1,17 @@
 
 const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
 
-
-
-// POST - Trigger the scrape
 export async function POST(request) {
   try {
     const body = await request.json();
+    const adminKey = request.headers.get("X-Admin-Key") || "";
 
     const res = await fetch(`${FASTAPI_URL}/crawler/scrape`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Key": adminKey,
+      },
       body: JSON.stringify(body),
     });
 

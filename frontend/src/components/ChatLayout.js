@@ -147,8 +147,22 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [snack, setSnack] = useState({ open: false, message: "" });
   const [refreshLoading, setRefreshLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [nextScheduled, setNextScheduled] = useState(null);
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    fetch("/api/dal-info")
+      .then((res) => res.ok && res.json())
+      .then((data) => {
+        if (data) {
+          setLastUpdated(data.last_updated ?? null);
+          setNextScheduled(data.next_scheduled ?? null);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
@@ -286,7 +300,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   // SUPPORT BUTTON LOGIC
   try {
-    const res = await fetch("http://localhost:8000/support");
+    const res = await fetch("/api/support");
 
     if (!res.ok) {
       setSnack({ open: true, message: "Could not load support info." });
@@ -313,65 +327,63 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   }
 };
 
+  // Refresh handler kept for admin page (not shown to regular users)
+  const handleRefreshClick = async () => {
+    if (refreshLoading) return;
+    setRefreshLoading(true);
+    setSnack({ open: true, message: "Scraping started..." });
 
-const handleRefreshClick = async () => {
-  if (refreshLoading) return;
-  setRefreshLoading(true);
-  setSnack({ open: true, message: "Scraping started..." });
+    try {
+      const res = await fetch("/api/dal-info", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scope: "all",
+          max_pages: 1000,
+          incremental: true,
+          download_files: true,
+        }),
+      });
 
-  try {
-    // Step 1: Trigger scrape via existing dal-info route
-    const res = await fetch("/api/dal-info", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        scope: "all",
-        max_pages: 1000,
-        incremental: true,
-        download_files: true,
-      }),
-    });
-
-    if (!res.ok) {
-      setSnack({ open: true, message: "Failed to start scraping." });
-      setRefreshLoading(false);
-      return;
-    }
-
-    const job = await res.json();
-    const jobId = job.job_id;
-    setSnack({ open: true, message: "Scraping in progress..." });
-
-    // Step 2: Poll for completion
-    const interval = setInterval(async () => {
-      try {
-        const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
-        const status = await statusRes.json();
-
-        if (status.status === "completed") {
-          clearInterval(interval);
-          setRefreshLoading(false);
-          setSnack({
-            open: true,
-            message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
-          });
-        } else if (status.status === "failed") {
-          clearInterval(interval);
-          setRefreshLoading(false);
-          setSnack({ open: true, message: "Scraping failed. Check server logs." });
-        }
-      } catch {
-        clearInterval(interval);
+      if (!res.ok) {
+        setSnack({ open: true, message: "Failed to start scraping." });
         setRefreshLoading(false);
-        setSnack({ open: true, message: "Error checking scrape status." });
+        return;
       }
-    }, 5000);
 
-  } catch {
-    setSnack({ open: true, message: "Could not connect to scraper." });
-    setRefreshLoading(false);
-  }
-};
+      const job = await res.json();
+      const jobId = job.job_id;
+      setSnack({ open: true, message: "Scraping in progress..." });
+
+      const interval = setInterval(async () => {
+        try {
+          const statusRes = await fetch(`/api/dal-info?jobId=${jobId}`);
+          const status = await statusRes.json();
+
+          if (status.status === "completed") {
+            clearInterval(interval);
+            setRefreshLoading(false);
+            setSnack({
+              open: true,
+              message: `Done! ${status.pages_scraped} pages and ${status.files_processed} files updated.`,
+            });
+          } else if (status.status === "failed") {
+            clearInterval(interval);
+            setRefreshLoading(false);
+            setSnack({ open: true, message: "Scraping failed. Check server logs." });
+          }
+        } catch {
+          clearInterval(interval);
+          setRefreshLoading(false);
+          setSnack({ open: true, message: "Error checking scrape status." });
+        }
+      }, 5000);
+
+    } catch {
+      setSnack({ open: true, message: "Could not connect to scraper." });
+      setRefreshLoading(false);
+    }
+  };
 
   const leftSidebarContent = (
   <>
@@ -459,24 +471,17 @@ const handleRefreshClick = async () => {
         sx={{
           borderTop: 1,
           borderColor: "divider",
-          p: (theme) => theme.spacing(2),
+          px: 2,
+          py: 1.5,
           flexShrink: 0,
         }}
       >
-        <ListItemButton
-          onClick={handleRefreshClick}
-          disabled={refreshLoading}
-          sx={{
-            borderRadius: 1,
-            gap: 1,
-  
-          }}
-          aria-label="Refresh Dal website info"
-        >
-          <RefreshIcon sx={{ animation: refreshLoading ? "spin 0.2s linear infinite" : "none",
-            "@keyframes spin": { "0%": { transform: "rotate(0deg)" }, "100%": { transform: "rotate(360deg)" } }}} fontSize="small" />
-          <Typography variant="body2">Refresh website info</Typography>
-        </ListItemButton>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
+          Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleDateString() : "N/A"}
+        </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+          Next update: {nextScheduled ? new Date(nextScheduled).toLocaleDateString() : "N/A"}
+        </Typography>
       </Box>
     </Box>
   );
