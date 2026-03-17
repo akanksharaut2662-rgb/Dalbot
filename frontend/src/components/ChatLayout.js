@@ -742,6 +742,7 @@ const handleRefreshClick = async () => {
             <Button
               type="submit"
               variant="contained"
+              disabled={isTyping}
               endIcon={!isCompactSend ? <SendIcon /> : null}
               sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
               aria-label="Send message"
