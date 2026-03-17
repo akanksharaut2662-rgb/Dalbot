@@ -93,7 +93,7 @@ export default function Chatbot({
     if (currentMessages.length > 0 || isTyping) scrollToBottom();
   }, [currentMessages.length, isTyping]);
 
-  const handleSend = (e) => {
+  const handleSend = async (e) => {
     e.preventDefault();
     if (!inputValue.trim() || isTyping) return;
     const userText = inputValue.trim();
@@ -124,15 +124,38 @@ export default function Chatbot({
 
     setIsTyping(true);
 
-    getMockReply(userText).then((replyText) => {
-      setIsTyping(false);
-      const botMsg = { role: "assistant", text: replyText };
+    try {
+      // Pass conversation history (excluding greeting) so backend has context
+      const historyForApi = updatedMessages.filter((m) => m.role !== "assistant" || m.text !== GREETING_MESSAGE.text);
+      const reply = await getApiReply(userText, historyForApi);
+      const botMsg = {
+        role: "assistant",
+        text: reply.text,
+        sources: reply.sources,  // stored on message for future use
+      };
       setConversations((prev) =>
-        prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        prev.map((c) =>
+          c.id === conversationId
+            ? { ...c, messages: [...c.messages, botMsg] }
+            : c
+        )
       );
-    });
+    } catch (err) {
+      const errorMsg = {
+        role: "assistant",
+        text: "Sorry, I'm having trouble connecting. Please try again in a moment.",
+      };
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === conversationId
+            ? { ...c, messages: [...c.messages, errorMsg] }
+            : c
+        )
+      );
+    } finally {
+      setIsTyping(false);
+    }
   };
-
   const handleNewChat = () => {
     const newId = generateId();
     setConversations((prev) => [
