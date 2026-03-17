@@ -1,5 +1,7 @@
 from typing import List, Dict, Optional
 from agent.semantic_search import search
+from agent.llm_client import generate_answer
+from agent.prompt_builder import build_prompt
 
 
 def _format_sources(sources: List[Dict]) -> str:
@@ -77,6 +79,7 @@ def get_reply(
             "sources": []
         }
 
+    # Build Source list
     seen_urls = set()
     sources = []
     for r in results:
@@ -85,7 +88,17 @@ def get_reply(
             seen_urls.add(url)
             sources.append({"url": url, "title": r["title"], "category": r["category"]})
 
-    answer_text = _extract_answer_from_top_chunk(results, max_chars=550)
+
+    # LLM Generation (With FallBack)context = _build_context(results)
+
+    context = _build_context(results)
+    try:
+        prompt = build_prompt(query, [context])
+        answer_text = generate_answer(prompt)
+
+    except Exception:
+        # fallback if LLM not available
+        answer_text = _extract_answer_from_top_chunk(results, max_chars=550)
     text = (
         "Here's what I found from Dalhousie University:\n\n"
         + answer_text
