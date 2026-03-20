@@ -78,6 +78,27 @@ def _build_follow_up_options(results: List[Dict], max_options: int = 4) -> List[
     return options
 
 
+def _build_query_aware_follow_up_options(query: str, max_options: int = 3) -> List[str]:
+    words = [w.strip(".,!?;:()[]{}\"'").lower() for w in query.split()]
+    keywords = []
+    seen = set()
+
+    for w in words:
+        if len(w) < 4:
+            continue
+        if w in seen:
+            continue
+        seen.add(w)
+        keywords.append(w)
+        if len(keywords) >= max_options:
+            break
+
+    if not keywords:
+        return ["Could you share a bit more detail about your question?"]
+
+    return [f"More about {k}" for k in keywords]
+
+
 def get_reply(
     query: str,
     session_id: Optional[str] = None,
@@ -104,7 +125,7 @@ def get_reply(
             "text": "I couldn't find relevant information in the Dalhousie database. "
                     "Try rephrasing your question, or use the Refresh button to update content.",
             "sources": [],
-            "follow_up_options": [],
+            "follow_up_options": _build_query_aware_follow_up_options(refined_query),
         }
 
     # Build Source list
