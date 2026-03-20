@@ -167,6 +167,15 @@ class TestGetReply(unittest.TestCase):
         self.assertEqual(out["sources"], [])
 
     @patch("agent.chat_engine.search")
+    def test_no_results_still_returns_query_aware_follow_up_options(self, mock_search):
+        mock_search.return_value = []
+        out = get_reply("admissions deadlines")
+
+        self.assertIn("follow_up_options", out)
+        self.assertGreaterEqual(len(out["follow_up_options"]), 1)
+        self.assertTrue(any("admissions" in opt.lower() for opt in out["follow_up_options"]))
+
+    @patch("agent.chat_engine.search")
     def test_with_results_returns_top_chunk_answer(self, mock_search):
         mock_search.return_value = [
             {"chunk_text": "Dalhousie offers a CS program.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
