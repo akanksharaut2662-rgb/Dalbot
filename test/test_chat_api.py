@@ -93,6 +93,26 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["follow_up_selections"], ["Tuition", "Scholarships"])
             self.assertEqual(call_kw["follow_up_other"], "co-op options")
 
+    def test_skips_navigation_match_when_history_present(self):
+        with patch("api.chat_api.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("api.chat_api.get_reply") as mock_get_reply:
+            mock_get_reply.return_value = {"text": "Contextual answer", "sources": []}
+
+            response = client.post(
+                "/chat",
+                json={
+                    "message": "How about deadlines?",
+                    "history": [
+                        {"role": "user", "text": "I need admissions info"},
+                        {"role": "assistant", "text": "I can help with that."},
+                    ],
+                },
+            )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["text"], "Contextual answer")
+            mock_get_reply.assert_called_once()
+            mock_nav.assert_not_called()
+
 
 class TestRootEndpoint(unittest.TestCase):
     """Root and health."""
