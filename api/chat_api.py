@@ -64,8 +64,10 @@ def chat(request: ChatRequest):
     
     query = request.message.strip()
 
-    # Try DalOnline Navigation
-    nav_path = match_navigation(query)
+    # Only use navigation shortcut for standalone first-turn queries.
+    nav_path = None
+    if not request.history:
+        nav_path = match_navigation(query)
 
     if nav_path:
         formatted_path = " > ".join(nav_path)
