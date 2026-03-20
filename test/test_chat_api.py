@@ -74,6 +74,25 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["category_filter"], "Programs")
             self.assertEqual(len(call_kw["conversation_history"]), 2)
 
+    def test_passes_follow_up_selections_and_other(self):
+        with patch("api.chat_api.match_navigation", return_value=None), patch("api.chat_api.get_reply") as mock_get_reply:
+            mock_get_reply.return_value = {"text": "Ok.", "sources": []}
+            response = client.post(
+                "/chat",
+                json={
+                    "message": "Tell me more",
+                    "session_id": "s2",
+                    "history": [{"role": "user", "text": "I need help"}],
+                    "follow_up_selections": ["Tuition", "Scholarships"],
+                    "follow_up_other": "co-op options",
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            mock_get_reply.assert_called_once()
+            call_kw = mock_get_reply.call_args[1]
+            self.assertEqual(call_kw["follow_up_selections"], ["Tuition", "Scholarships"])
+            self.assertEqual(call_kw["follow_up_other"], "co-op options")
+
 
 class TestRootEndpoint(unittest.TestCase):
     """Root and health."""
