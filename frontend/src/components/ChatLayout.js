@@ -40,14 +40,22 @@ const typingBounce = keyframes`
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 
-async function getChatReply(userMessage, history = []) {
+async function getChatReply(userMessage, history = [], followUpSelections = [], followUpOther = "") {
+  const payload = {
+    message: userMessage,
+    history: history.map((m) => ({ role: m.role, text: m.text })),
+  };
+  if (Array.isArray(followUpSelections) && followUpSelections.length > 0) {
+    payload.follow_up_selections = followUpSelections;
+  }
+  if (typeof followUpOther === "string" && followUpOther.trim()) {
+    payload.follow_up_other = followUpOther.trim();
+  }
+
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: userMessage,
-      history: history.map((m) => ({ role: m.role, text: m.text })),
-    }),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) throw new Error("Chat failed");
   return res.json();
@@ -258,8 +266,13 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       : [];
     const fullHistory = [...historyForApi, newMsg];
     getChatReply(userText, fullHistory)
-      .then(({ text, sources }) => {
-        const botMsg = { role: "assistant", text, sources: sources || [] };
+      .then(({ text, sources, follow_up_options }) => {
+        const botMsg = {
+          role: "assistant",
+          text,
+          sources: sources || [],
+          follow_up_options: follow_up_options || [],
+        };
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
@@ -272,6 +285,54 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         };
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+      })
+      .finally(() => setIsTyping(false));
+  };
+
+  const handleFollowUpClick = (option) => {
+    if (!option || isTyping || !activeConversationId) return;
+
+    const userText = option.trim();
+    if (!userText) return;
+
+    const newMsg = { role: "user", text: userText };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
+      )
+    );
+
+    setIsTyping(true);
+    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
+    const fullHistory = [...historyForApi, newMsg];
+
+    getChatReply(userText, fullHistory, [userText])
+      .then(({ text, sources, follow_up_options }) => {
+        const botMsg = {
+          role: "assistant",
+          text,
+          sources: sources || [],
+          follow_up_options: follow_up_options || [],
+        };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
+          )
+        );
+      })
+      .catch(() => {
+        const botMsg = {
+          role: "assistant",
+          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
+          sources: [],
+          follow_up_options: [],
+        };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
+          )
         );
       })
       .finally(() => setIsTyping(false));
@@ -685,6 +746,27 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                               </Link>
                             </Typography>
                           ))}
+                        </Box>
+                      )}
+                      {msg.role === "assistant" && Array.isArray(msg.follow_up_options) && msg.follow_up_options.length > 0 && (
+                        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
+                          <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.75 }}>
+                            Related follow-up questions:
+                          </Typography>
+                          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                            {msg.follow_up_options.map((option, idx) => (
+                              <Button
+                                key={`${option}-${idx}`}
+                                size="small"
+                                variant="outlined"
+                                onClick={() => handleFollowUpClick(option)}
+                                disabled={isTyping}
+                                sx={{ textTransform: "none" }}
+                              >
+                                {option}
+                              </Button>
+                            ))}
+                          </Box>
                         </Box>
                       )}
                     </Box>

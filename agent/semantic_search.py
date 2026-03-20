@@ -4,6 +4,7 @@ Keyword search over Dalhousie content; vector search when embeddings are availab
 """
 
 import json
+import os
 from typing import List, Dict, Optional
 from database.connection import get_connection
 
@@ -82,6 +83,9 @@ def _vector_search(
     sources: Dict,
 ) -> List[Dict]:
     """Vector similarity search when embeddings exist in DB. Returns [] on failure or no embeddings."""
+    if os.getenv("ENABLE_VECTOR_SEARCH", "false").strip().lower() != "true":
+        return []
+
     try:
         from agent.embeddings import get_embedding, embeddings_available
     except ImportError:

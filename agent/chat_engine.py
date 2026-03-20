@@ -118,7 +118,10 @@ def get_reply(
     if refined_parts:
         refined_query = query + " | " + " | ".join(refined_parts)
 
-    results = search(refined_query, top_k=top_k, category_filter=category_filter)
+    try:
+        results = search(refined_query, top_k=top_k, category_filter=category_filter)
+    except Exception:
+        results = []
 
     if not results:
         return {
