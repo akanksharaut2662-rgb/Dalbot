@@ -119,6 +119,33 @@ class TestGetReply(unittest.TestCase):
     """Tests for get_reply: no results and top-chunk answer."""
 
     @patch("agent.chat_engine.search")
+    def test_returns_dynamic_follow_up_options_from_result_titles(self, mock_search):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Admissions overview.",
+                "url": "https://dal.ca/admissions",
+                "title": "Admissions Deadlines",
+                "category": "Admissions",
+                "source_type": "page",
+            },
+            {
+                "chunk_text": "Scholarship details.",
+                "url": "https://dal.ca/scholarships",
+                "title": "Scholarships and Funding",
+                "category": "Money",
+                "source_type": "page",
+            },
+        ]
+
+        out = get_reply("admissions")
+
+        self.assertIn("follow_up_options", out)
+        self.assertEqual(out["follow_up_options"], [
+            "Admissions Deadlines",
+            "Scholarships and Funding",
+        ])
+
+    @patch("agent.chat_engine.search")
     def test_follow_up_inputs_refine_search_query(self, mock_search):
         mock_search.return_value = []
 
