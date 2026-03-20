@@ -119,6 +119,20 @@ class TestGetReply(unittest.TestCase):
     """Tests for get_reply: no results and top-chunk answer."""
 
     @patch("agent.chat_engine.search")
+    def test_follow_up_inputs_refine_search_query(self, mock_search):
+        mock_search.return_value = []
+
+        get_reply(
+            "Tell me more",
+            follow_up_selections=["Tuition", "Scholarships"],
+            follow_up_other="co-op options",
+        )
+
+        args, kwargs = mock_search.call_args
+        self.assertEqual(args[0], "Tell me more | Tuition | Scholarships | co-op options")
+        self.assertEqual(kwargs["top_k"], 5)
+
+    @patch("agent.chat_engine.search")
     def test_no_results_returns_fallback_message_and_empty_sources(self, mock_search):
         mock_search.return_value = []
         out = get_reply("nonexistent query")
