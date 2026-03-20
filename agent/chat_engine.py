@@ -62,6 +62,22 @@ def _extract_answer_from_top_chunk(results: List[Dict], max_chars: int = 600) ->
     return excerpt
 
 
+def _build_follow_up_options(results: List[Dict], max_options: int = 4) -> List[str]:
+    options: List[str] = []
+    seen = set()
+
+    for r in results:
+        title = (r.get("title") or "").strip()
+        if not title or title in seen:
+            continue
+        seen.add(title)
+        options.append(title)
+        if len(options) >= max_options:
+            break
+
+    return options
+
+
 def get_reply(
     query: str,
     session_id: Optional[str] = None,
@@ -87,7 +103,8 @@ def get_reply(
         return {
             "text": "I couldn't find relevant information in the Dalhousie database. "
                     "Try rephrasing your question, or use the Refresh button to update content.",
-            "sources": []
+            "sources": [],
+            "follow_up_options": [],
         }
 
     # Build Source list
@@ -115,4 +132,8 @@ def get_reply(
         + answer_text
     )
 
-    return {"text": text, "sources": sources}
+    return {
+        "text": text,
+        "sources": sources,
+        "follow_up_options": _build_follow_up_options(results),
+    }
