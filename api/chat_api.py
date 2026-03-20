@@ -35,6 +35,8 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     history: Optional[List[ChatMessage]] = None
     category: Optional[str] = None
+    follow_up_selections: Optional[List[str]] = None
+    follow_up_other: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -81,6 +83,8 @@ def chat(request: ChatRequest):
         session_id=request.session_id,
         conversation_history=history,
         category_filter=request.category,
+        follow_up_selections=request.follow_up_selections,
+        follow_up_other=request.follow_up_other,
     )
 
     return ChatResponse(text=result["text"], sources=result["sources"])

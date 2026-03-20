@@ -67,10 +67,21 @@ def get_reply(
     session_id: Optional[str] = None,
     conversation_history: Optional[List[Dict]] = None,
     category_filter: Optional[str] = None,
+    follow_up_selections: Optional[List[str]] = None,
+    follow_up_other: Optional[str] = None,
     top_k: int = 5
 ) -> Dict:
+    refined_parts = []
+    if follow_up_selections:
+        refined_parts.extend([s.strip() for s in follow_up_selections if isinstance(s, str) and s.strip()])
+    if isinstance(follow_up_other, str) and follow_up_other.strip():
+        refined_parts.append(follow_up_other.strip())
 
-    results = search(query, top_k=top_k, category_filter=category_filter)
+    refined_query = query
+    if refined_parts:
+        refined_query = query + " | " + " | ".join(refined_parts)
+
+    results = search(refined_query, top_k=top_k, category_filter=category_filter)
 
     if not results:
         return {
