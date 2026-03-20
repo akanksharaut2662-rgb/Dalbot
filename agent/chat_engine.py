@@ -4,6 +4,11 @@ from agent.llm_client import generate_answer
 from agent.prompt_builder import build_prompt
 
 
+BROAD_QUERY_KEYWORDS = {
+    "about", "info", "information", "tell", "explain", "overview", "details"
+}
+
+
 def _format_sources(sources: List[Dict]) -> str:
     seen = set()
     lines = []
@@ -99,6 +104,48 @@ def _build_query_aware_follow_up_options(query: str, max_options: int = 3) -> Li
     return [f"More about {k}" for k in keywords]
 
 
+def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], follow_up_selections: Optional[List[str]]) -> bool:
+    if follow_up_selections:
+        return False
+    if conversation_history:
+        user_turns = [m for m in conversation_history if m.get("role") == "user"]
+        if len(user_turns) > 1:
+            return False
+
+    tokens = [t.strip(".,!?;:()[]{}\"'").lower() for t in query.split() if t.strip()]
+    if len(tokens) >= 9:
+        return False
+
+    has_generic_cue = any(t in BROAD_QUERY_KEYWORDS for t in tokens)
+    return has_generic_cue
+
+
+def _build_clarification_questions(query: str, max_options: int = 4) -> List[str]:
+    words = [w.strip(".,!?;:()[]{}\"'").lower() for w in query.split()]
+    keywords = []
+    seen = set()
+    for w in words:
+        if len(w) < 4:
+            continue
+        if w in BROAD_QUERY_KEYWORDS:
+            continue
+        if w in seen:
+            continue
+        seen.add(w)
+        keywords.append(w)
+        if len(keywords) >= 2:
+            break
+
+    topic = " ".join(keywords) if keywords else "this topic"
+    options = [
+        f"Are you looking for admission requirements for {topic}?",
+        f"Do you want tuition and funding details for {topic}?",
+        f"Should I focus on course structure and duration for {topic}?",
+        f"Are you interested in career outcomes after {topic}?",
+    ]
+    return options[:max_options]
+
+
 def get_reply(
     query: str,
     session_id: Optional[str] = None,
@@ -123,12 +170,21 @@ def get_reply(
     except Exception:
         results = []
 
+    if _is_broad_query(query, conversation_history, follow_up_selections):
+        return {
+            "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
+            "sources": [],
+            "follow_up_options": _build_clarification_questions(query),
+            "needs_clarification": True,
+        }
+
     if not results:
         return {
             "text": "I couldn't find relevant information in the Dalhousie database. "
                     "Try rephrasing your question, or use the Refresh button to update content.",
             "sources": [],
             "follow_up_options": _build_query_aware_follow_up_options(refined_query),
+            "needs_clarification": False,
         }
 
     # Build Source list
@@ -160,4 +216,5 @@ def get_reply(
         "text": text,
         "sources": sources,
         "follow_up_options": _build_follow_up_options(results),
+        "needs_clarification": False,
     }

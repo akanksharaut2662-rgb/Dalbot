@@ -43,6 +43,7 @@ class ChatResponse(BaseModel):
     text: str
     sources: List[dict]
     follow_up_options: Optional[List[str]] = None
+    needs_clarification: bool = False
 
 def match_navigation(query: str):
     query_lower = query.lower()
@@ -76,6 +77,7 @@ def chat(request: ChatRequest):
             text=formatted_path,
             sources=[],
             follow_up_options=[],
+            needs_clarification=False,
         )
 
     history = []
@@ -95,5 +97,6 @@ def chat(request: ChatRequest):
         text=result["text"],
         sources=result["sources"],
         follow_up_options=result.get("follow_up_options", []),
+        needs_clarification=result.get("needs_clarification", False),
     )
 
