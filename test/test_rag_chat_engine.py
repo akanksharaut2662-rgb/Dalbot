@@ -119,6 +119,27 @@ class TestGetReply(unittest.TestCase):
     """Tests for get_reply: no results and top-chunk answer."""
 
     @patch("agent.chat_engine.search")
+    def test_broad_query_returns_clarification_prompt_and_question_options(self, mock_search):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Some broad content.",
+                "url": "https://dal.ca/programs",
+                "title": "Programs",
+                "category": "Programs",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me about computer science at Dalhousie")
+
+        self.assertIn("needs_clarification", out)
+        self.assertTrue(out["needs_clarification"])
+        self.assertIn("follow_up_options", out)
+        self.assertGreaterEqual(len(out["follow_up_options"]), 3)
+        self.assertTrue(all(opt.strip().endswith("?") for opt in out["follow_up_options"]))
+        self.assertIn("narrow", out["text"].lower())
+
+    @patch("agent.chat_engine.search")
     def test_returns_dynamic_follow_up_options_from_result_titles(self, mock_search):
         mock_search.return_value = [
             {
