@@ -61,7 +61,16 @@ async function getChatReply(userMessage, history = [], followUpSelections = [], 
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Chat failed");
+  if (!res.ok) {
+    let message = "Chat request failed.";
+    try {
+      const payload = await res.json();
+      if (payload?.error) message = payload.error;
+    } catch {
+      // Keep default message when payload is not JSON.
+    }
+    throw new Error(message);
+  }
   return res.json();
 }
 
@@ -312,10 +321,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
       })
-      .catch(() => {
+      .catch((error) => {
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
         const botMsg = {
           role: "assistant",
-          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
+          text: error?.message || fallbackText,
           sources: [],
           follow_up_options: [],
           needs_clarification: false,
@@ -370,10 +380,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           )
         );
       })
-      .catch(() => {
+      .catch((error) => {
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
         const botMsg = {
           role: "assistant",
-          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
+          text: error?.message || fallbackText,
           sources: [],
           follow_up_options: [],
           needs_clarification: false,
