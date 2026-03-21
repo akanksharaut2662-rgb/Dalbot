@@ -118,8 +118,9 @@ class TestFormatSources(unittest.TestCase):
 class TestGetReply(unittest.TestCase):
     """Tests for get_reply: no results and top-chunk answer."""
 
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_broad_query_returns_clarification_prompt_and_question_options(self, mock_search):
+    def test_broad_query_returns_clarification_prompt_and_question_options(self, mock_search, _mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Some broad content.",
@@ -139,8 +140,9 @@ class TestGetReply(unittest.TestCase):
         self.assertTrue(all(opt.strip().endswith("?") for opt in out["follow_up_options"]))
         self.assertIn("narrow", out["text"].lower())
 
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_broad_query_clarification_uses_clean_topic_phrase(self, mock_search):
+    def test_broad_query_clarification_uses_clean_topic_phrase(self, mock_search, _mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Campus life content.",
@@ -156,6 +158,30 @@ class TestGetReply(unittest.TestCase):
         self.assertTrue(out["needs_clarification"])
         self.assertTrue(any("campus life" in opt.lower() for opt in out["follow_up_options"]))
         self.assertFalse(any("something campus" in opt.lower() for opt in out["follow_up_options"]))
+
+    @patch("agent.chat_engine.generate_answer")
+    @patch("agent.chat_engine.search")
+    def test_broad_query_uses_llm_generated_clarification_options_when_valid_json(self, mock_search, mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Broad content.",
+                "url": "https://dal.ca/programs",
+                "title": "Programs",
+                "category": "Programs",
+                "source_type": "page",
+            }
+        ]
+        mock_generate_answer.return_value = (
+            '["Do you want admission requirements for MSc Computer Science?",'
+            '"Are you asking about tuition and funding for MSc Computer Science?",'
+            '"Would you like course structure and duration details for MSc Computer Science?"]'
+        )
+
+        out = get_reply("Tell me about MSc Computer Science at Dalhousie")
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertIn("MSc Computer Science", out["follow_up_options"][0])
+        self.assertEqual(len(out["follow_up_options"]), 3)
 
     @patch("agent.chat_engine.search")
     def test_returns_dynamic_follow_up_options_from_result_titles(self, mock_search):
