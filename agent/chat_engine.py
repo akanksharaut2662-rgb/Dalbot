@@ -1,3 +1,4 @@
+import json
 import re
 from typing import List, Dict, Optional
 from agent.semantic_search import search
@@ -148,6 +149,59 @@ def _build_clarification_questions(query: str, max_options: int = 4) -> List[str
     return options[:max_options]
 
 
+def _parse_llm_question_list(raw: str, max_options: int = 4) -> List[str]:
+    if not raw or not raw.strip():
+        return []
+
+    text = raw.strip()
+    start = text.find("[")
+    end = text.rfind("]")
+    if start != -1 and end != -1 and end > start:
+        text = text[start:end + 1]
+
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        return []
+
+    if not isinstance(parsed, list):
+        return []
+
+    options: List[str] = []
+    seen = set()
+    for item in parsed:
+        if not isinstance(item, str):
+            continue
+        q = item.strip()
+        if not q:
+            continue
+        if not q.endswith("?"):
+            q = q + "?"
+        if q in seen:
+            continue
+        seen.add(q)
+        options.append(q)
+        if len(options) >= max_options:
+            break
+    return options
+
+
+def _build_clarification_questions_with_llm(query: str, max_options: int = 4) -> List[str]:
+    prompt = (
+        "Generate concise clarification questions for a broad student query about Dalhousie University. "
+        "Return ONLY a JSON array of strings. Each item must be a question ending with '?'. "
+        f"Limit to {max_options} items. Query: {query}"
+    )
+    try:
+        raw = generate_answer(prompt)
+        llm_options = _parse_llm_question_list(raw, max_options=max_options)
+        if llm_options:
+            return llm_options
+    except Exception:
+        pass
+    return _build_clarification_questions(query, max_options=max_options)
+
+
 def get_reply(
     query: str,
     session_id: Optional[str] = None,
@@ -176,7 +230,7 @@ def get_reply(
         return {
             "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
             "sources": [],
-            "follow_up_options": _build_clarification_questions(query),
+            "follow_up_options": _build_clarification_questions_with_llm(query),
             "needs_clarification": True,
         }
 
