@@ -159,6 +159,23 @@ class TestGetReply(unittest.TestCase):
         self.assertTrue(any("campus life" in opt.lower() for opt in out["follow_up_options"]))
         self.assertFalse(any("something campus" in opt.lower() for opt in out["follow_up_options"]))
 
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
+    def test_broad_query_can_clarify_again_in_later_turns(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = []
+
+        out = get_reply(
+            "Tell me about campus life",
+            conversation_history=[
+                {"role": "user", "text": "Tell me about campus life"},
+                {"role": "assistant", "text": "Could you narrow this down?"},
+                {"role": "user", "text": "Tell me more"},
+            ],
+        )
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertGreaterEqual(len(out["follow_up_options"]), 3)
+
     @patch("agent.chat_engine.generate_answer")
     @patch("agent.chat_engine.search")
     def test_broad_query_uses_llm_generated_clarification_options_when_valid_json(self, mock_search, mock_generate_answer):
