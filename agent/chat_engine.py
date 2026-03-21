@@ -1,3 +1,4 @@
+import re
 from typing import List, Dict, Optional
 from agent.semantic_search import search
 from agent.llm_client import generate_answer
@@ -6,6 +7,12 @@ from agent.prompt_builder import build_prompt
 
 BROAD_QUERY_KEYWORDS = {
     "about", "info", "information", "tell", "explain", "overview", "details"
+}
+
+CLARIFICATION_STOPWORDS = {
+    "tell", "me", "something", "about", "at", "for", "the", "a", "an", "in",
+    "on", "of", "to", "and", "dalhousie", "university", "please", "regarding",
+    "info", "information", "details", "more", "anything",
 }
 
 
@@ -121,22 +128,17 @@ def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], foll
 
 
 def _build_clarification_questions(query: str, max_options: int = 4) -> List[str]:
-    words = [w.strip(".,!?;:()[]{}\"'").lower() for w in query.split()]
-    keywords = []
-    seen = set()
+    words = re.findall(r"[a-zA-Z0-9']+", query.lower())
+    topic_tokens = []
     for w in words:
-        if len(w) < 4:
+        if len(w) < 3:
             continue
-        if w in BROAD_QUERY_KEYWORDS:
+        if w in BROAD_QUERY_KEYWORDS or w in CLARIFICATION_STOPWORDS:
             continue
-        if w in seen:
-            continue
-        seen.add(w)
-        keywords.append(w)
-        if len(keywords) >= 2:
-            break
+        topic_tokens.append(w)
 
-    topic = " ".join(keywords) if keywords else "this topic"
+    topic_tokens = topic_tokens[:3]
+    topic = " ".join(topic_tokens) if topic_tokens else "this topic"
     options = [
         f"Are you looking for admission requirements for {topic}?",
         f"Do you want tuition and funding details for {topic}?",

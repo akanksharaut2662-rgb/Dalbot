@@ -327,56 +327,6 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       .finally(() => setIsTyping(false));
   };
 
-  const handleFollowUpClick = (option) => {
-    if (!option || isTyping || !activeConversationId) return;
-
-    const userText = option.trim();
-    if (!userText) return;
-
-    const newMsg = { role: "user", text: userText };
-
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
-      )
-    );
-
-    setIsTyping(true);
-    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
-    const fullHistory = [...historyForApi, newMsg];
-
-    getChatReply(userText, fullHistory, [userText])
-      .then(({ text, sources, follow_up_options, needs_clarification }) => {
-        const botMsg = {
-          role: "assistant",
-          text,
-          sources: sources || [],
-          follow_up_options: follow_up_options || [],
-          needs_clarification: Boolean(needs_clarification),
-        };
-        setConversations((prev) =>
-          prev.map((c) =>
-            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
-          )
-        );
-      })
-      .catch(() => {
-        const botMsg = {
-          role: "assistant",
-          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
-          sources: [],
-          follow_up_options: [],
-          needs_clarification: false,
-        };
-        setConversations((prev) =>
-          prev.map((c) =>
-            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
-          )
-        );
-      })
-      .finally(() => setIsTyping(false));
-  };
-
   const handleClarificationSubmit = () => {
     if (isTyping || !activeConversationId) return;
 
@@ -845,27 +795,6 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                               </Link>
                             </Typography>
                           ))}
-                        </Box>
-                      )}
-                      {msg.role === "assistant" && !msg.needs_clarification && Array.isArray(msg.follow_up_options) && msg.follow_up_options.length > 0 && (
-                        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
-                          <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.75 }}>
-                            Related follow-up questions:
-                          </Typography>
-                          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-                            {msg.follow_up_options.map((option, idx) => (
-                              <Button
-                                key={`${option}-${idx}`}
-                                size="small"
-                                variant="outlined"
-                                onClick={() => handleFollowUpClick(option)}
-                                disabled={isTyping}
-                                sx={{ textTransform: "none" }}
-                              >
-                                {option}
-                              </Button>
-                            ))}
-                          </Box>
                         </Box>
                       )}
                     </Box>
