@@ -161,6 +161,30 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
+    def test_campus_life_fallback_questions_are_student_life_relevant(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Campus life content.",
+                "url": "https://dal.ca/campus",
+                "title": "Campus",
+                "category": "Campus",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me about campus life")
+        opts = [o.lower() for o in out["follow_up_options"]]
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertTrue(any(
+            any(k in opt for k in ["housing", "residence", "clubs", "facilities", "wellness", "safety"])
+            for opt in opts
+        ))
+        self.assertFalse(any("admission" in opt for opt in opts))
+        self.assertFalse(any("tuition" in opt for opt in opts))
+
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
     def test_broad_query_can_clarify_again_in_later_turns(self, mock_search, _mock_generate_answer):
         mock_search.return_value = []
 
