@@ -7,7 +7,9 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-import MenuItem from "@mui/material/MenuItem";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
 import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
@@ -163,7 +165,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [isListening, setIsListening] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [nextScheduled, setNextScheduled] = useState(null);
-  const [selectedClarifyOption, setSelectedClarifyOption] = useState("");
+  const [selectedClarifyOptions, setSelectedClarifyOptions] = useState([]);
   const [clarifyOtherText, setClarifyOtherText] = useState("");
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
@@ -196,6 +198,16 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const showClarificationDropup = Boolean(
     latestAssistantMessage?.needs_clarification && clarificationDropupOptions.length > 0
   );
+  const canSubmitClarification = Boolean(
+    selectedClarifyOptions.length > 0 &&
+      (!selectedClarifyOptions.includes("__other__") || clarifyOtherText.trim())
+  );
+
+  const toggleClarifyOption = (option) => {
+    setSelectedClarifyOptions((prev) =>
+      prev.includes(option) ? prev.filter((v) => v !== option) : [...prev, option]
+    );
+  };
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -257,6 +269,13 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
 
   const handleSend = (e) => {
     e.preventDefault();
+
+    if (showClarificationDropup) {
+      if (!canSubmitClarification || isTyping) return;
+      handleClarificationSubmit();
+      return;
+    }
+
     if (!inputValue.trim() || isTyping) return;
     const userText = inputValue.trim();
     const newMsg = { role: "user", text: userText };
@@ -361,9 +380,14 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const handleClarificationSubmit = () => {
     if (isTyping || !activeConversationId) return;
 
-    const usingOther = selectedClarifyOption === "__other__";
-    const chosen = usingOther ? clarifyOtherText.trim() : selectedClarifyOption.trim();
-    if (!chosen) return;
+    const usingOther = selectedClarifyOptions.includes("__other__");
+    const selectedQuestions = selectedClarifyOptions.filter((opt) => opt !== "__other__");
+    const otherText = usingOther ? clarifyOtherText.trim() : "";
+    if (selectedQuestions.length === 0 && !otherText) return;
+
+    const allParts = [...selectedQuestions];
+    if (otherText) allParts.push(otherText);
+    const chosen = allParts.join(" | ");
 
     const newMsg = { role: "user", text: chosen };
     setConversations((prev) =>
@@ -372,14 +396,14 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       )
     );
 
-    setSelectedClarifyOption("");
+    setSelectedClarifyOptions([]);
     setClarifyOtherText("");
     setIsTyping(true);
 
     const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
     const fullHistory = [...historyForApi, newMsg];
-    const followUpSelections = usingOther ? [] : [chosen];
-    const followUpOther = usingOther ? chosen : "";
+    const followUpSelections = selectedQuestions;
+    const followUpOther = otherText;
 
     getChatReply(chosen, fullHistory, followUpSelections, followUpOther)
       .then(({ text, sources, follow_up_options, needs_clarification }) => {
@@ -919,33 +943,32 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                 <Typography variant="caption" sx={{ display: "block", mb: 1, fontWeight: 600 }}>
                   Clarify your question
                 </Typography>
-                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                  <TextField
-                    select
-                    size="small"
-                    label="Choose follow-up"
-                    value={selectedClarifyOption}
-                    onChange={(e) => setSelectedClarifyOption(e.target.value)}
-                    sx={{ minWidth: { xs: "100%", sm: 320 }, flex: 1 }}
-                  >
-                    {clarificationDropupOptions.map((option) => (
-                      <MenuItem key={option} value={option}>
-                        {option}
-                      </MenuItem>
-                    ))}
-                    <MenuItem value="__other__">Other question...</MenuItem>
-                  </TextField>
-                  <Button
-                    type="button"
-                    variant="contained"
-                    onClick={handleClarificationSubmit}
-                    disabled={isTyping || !selectedClarifyOption || (selectedClarifyOption === "__other__" && !clarifyOtherText.trim())}
-                    sx={{ minWidth: 120 }}
-                  >
-                    Ask
-                  </Button>
-                </Box>
-                {selectedClarifyOption === "__other__" && (
+                <FormGroup sx={{ mb: 1 }}>
+                  {clarificationDropupOptions.map((option) => (
+                    <FormControlLabel
+                      key={option}
+                      control={
+                        <Checkbox
+                          size="small"
+                          checked={selectedClarifyOptions.includes(option)}
+                          onChange={() => toggleClarifyOption(option)}
+                        />
+                      }
+                      label={option}
+                    />
+                  ))}
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={selectedClarifyOptions.includes("__other__")}
+                        onChange={() => toggleClarifyOption("__other__")}
+                      />
+                    }
+                    label="Other question"
+                  />
+                </FormGroup>
+                {selectedClarifyOptions.includes("__other__") && (
                   <TextField
                     size="small"
                     placeholder="Type your specific follow-up question"
@@ -961,7 +984,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Type a message..."
+                placeholder={showClarificationDropup ? "Select clarification options, then press Send..." : "Type a message..."}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 variant="outlined"
@@ -978,7 +1001,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={isTyping}
+                disabled={isTyping || (showClarificationDropup ? !canSubmitClarification : !inputValue.trim())}
                 endIcon={!isCompactSend ? <SendIcon /> : null}
                 sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
                 aria-label="Send message"
