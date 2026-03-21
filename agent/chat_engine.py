@@ -16,6 +16,13 @@ CLARIFICATION_STOPWORDS = {
     "info", "information", "details", "more", "anything",
 }
 
+CAMPUS_LIFE_KEYWORDS = {
+    "campus", "life", "student", "students", "club", "clubs", "society",
+    "societies", "residence", "residences", "housing", "accommodation",
+    "event", "events", "community", "wellness", "support", "services",
+    "recreation", "athletics", "gym", "library", "safety", "food", "dining",
+}
+
 
 def _format_sources(sources: List[Dict]) -> str:
     seen = set()
@@ -115,10 +122,6 @@ def _build_query_aware_follow_up_options(query: str, max_options: int = 3) -> Li
 def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], follow_up_selections: Optional[List[str]]) -> bool:
     if follow_up_selections:
         return False
-    if conversation_history:
-        user_turns = [m for m in conversation_history if m.get("role") == "user"]
-        if len(user_turns) > 1:
-            return False
 
     tokens = [t.strip(".,!?;:()[]{}\"'").lower() for t in query.split() if t.strip()]
     if len(tokens) >= 9:
@@ -140,12 +143,24 @@ def _build_clarification_questions(query: str, max_options: int = 4) -> List[str
 
     topic_tokens = topic_tokens[:3]
     topic = " ".join(topic_tokens) if topic_tokens else "this topic"
-    options = [
-        f"Are you looking for admission requirements for {topic}?",
-        f"Do you want tuition and funding details for {topic}?",
-        f"Should I focus on course structure and duration for {topic}?",
-        f"Are you interested in career outcomes after {topic}?",
-    ]
+
+    token_set = set(topic_tokens)
+    is_campus_life = bool(token_set & CAMPUS_LIFE_KEYWORDS) or "campus life" in query.lower()
+
+    if is_campus_life:
+        options = [
+            f"Do you want information about housing and residence options for {topic}?",
+            f"Are you asking about clubs, societies, and student activities for {topic}?",
+            f"Should I focus on campus facilities, recreation, and daily student services for {topic}?",
+            f"Are you interested in student support, wellness, and campus safety for {topic}?",
+        ]
+    else:
+        options = [
+            f"Are you looking for admission requirements for {topic}?",
+            f"Do you want tuition and funding details for {topic}?",
+            f"Should I focus on course structure and duration for {topic}?",
+            f"Are you interested in career outcomes after {topic}?",
+        ]
     return options[:max_options]
 
 
@@ -188,7 +203,9 @@ def _parse_llm_question_list(raw: str, max_options: int = 4) -> List[str]:
 
 def _build_clarification_questions_with_llm(query: str, max_options: int = 4) -> List[str]:
     prompt = (
-        "Generate concise clarification questions for a broad student query about Dalhousie University. "
+        "Generate concise and query-relevant clarification questions for a broad student query about Dalhousie University. "
+        "Keep the questions in the same topical domain as the user's query (for example, campus life should stay about housing, clubs, facilities, wellness, services, or safety). "
+        "Do not switch to unrelated domains like admissions or tuition unless the query is about them. "
         "Return ONLY a JSON array of strings. Each item must be a question ending with '?'. "
         f"Limit to {max_options} items. Query: {query}"
     )
