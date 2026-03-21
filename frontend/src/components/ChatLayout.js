@@ -196,10 +196,8 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     [conversations, activeConversationId]
   );
   const currentMessages = activeConversation?.messages ?? [];
-  const latestAssistantMessage = useMemo(
-    () => [...currentMessages].reverse().find((m) => m.role === "assistant") ?? null,
-    [currentMessages]
-  );
+  const latestMessage = currentMessages.length > 0 ? currentMessages[currentMessages.length - 1] : null;
+  const latestAssistantMessage = latestMessage?.role === "assistant" ? latestMessage : null;
   const clarificationDropupOptions = useMemo(
     () => normalizeQuestionOptions(latestAssistantMessage?.follow_up_options ?? []),
     [latestAssistantMessage]
