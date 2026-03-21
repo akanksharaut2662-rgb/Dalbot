@@ -140,6 +140,24 @@ class TestGetReply(unittest.TestCase):
         self.assertIn("narrow", out["text"].lower())
 
     @patch("agent.chat_engine.search")
+    def test_broad_query_clarification_uses_clean_topic_phrase(self, mock_search):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Campus life content.",
+                "url": "https://dal.ca/campus",
+                "title": "Campus",
+                "category": "Campus",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me something about campus life")
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertTrue(any("campus life" in opt.lower() for opt in out["follow_up_options"]))
+        self.assertFalse(any("something campus" in opt.lower() for opt in out["follow_up_options"]))
+
+    @patch("agent.chat_engine.search")
     def test_returns_dynamic_follow_up_options_from_result_titles(self, mock_search):
         mock_search.return_value = [
             {
