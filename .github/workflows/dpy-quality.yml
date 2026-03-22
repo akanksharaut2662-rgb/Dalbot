@@ -15,6 +15,6 @@ jobs:
       - name: DPy Action
         uses: DesigniteTools/DPyAction@v1.2.1
         with:
-          PAT: ${{ REDACTED }}
-          PROJECT_ID: ${{ REDACTED }}
-          API_KEY: ${{ REDACTED }}
+          PAT: ${{ secrets.PAT }}
+          PROJECT_ID: ${{ secrets.PROJECT_ID }}
+          API_KEY: ${{ secrets.API_KEY }}
