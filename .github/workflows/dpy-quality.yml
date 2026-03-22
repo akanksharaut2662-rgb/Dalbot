@@ -1,0 +1,20 @@
+name: DPy Code Quality
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: DPy Action
+        uses: DesigniteTools/DPyAction@v1.2.1
+        with:
+          PAT: ${{ REDACTED }}
+          PROJECT_ID: ${{ REDACTED }}
+          API_KEY: ${{ REDACTED }}
