@@ -3,9 +3,11 @@ Main FastAPI Application
 Combines file upload API and web crawler API
 """
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.models import FileData
+from api.models import FileData, FileChunk
 from api.utils import save_file_to_db, chunk_text
 from api.crawler_api import router as crawler_router
 from api.support_api import router as support_router
@@ -20,10 +22,31 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    start_scheduler()
+    print("="*60)
+    print("Dalhousie Content Management API Started")
+    print("="*60)
+    print("Available endpoints:")
+    print("  - File Upload: POST /files/save")
+    print("  - Web Crawler: POST /crawler/scrape")
+    print("  - Job Status: GET /crawler/jobs/{job_id}")
+    print("  - Statistics: GET /crawler/stats")
+    print("  - Chat: POST /chat")
+    print("  - API Docs: http://localhost:8000/docs")
+    print("="*60)
+    try:
+        yield
+    finally:
+        print("API shutting down...")
+
 app = FastAPI(
     title="Dalhousie Content Management API",
     description="API for file uploads and web scraping",
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=lifespan,
 )
 
 # Web and Support service crawler API
@@ -65,31 +88,10 @@ def save_file(file: FileData):
     """
     # Generate chunks if not provided
     if not file.chunks and file.extracted_text:
-        file.chunks = chunk_text(file.extracted_text)
-    success = save_file_to_db(file.dict())
+        file.chunks = [FileChunk(**c) for c in chunk_text(file.extracted_text)]
+
+    success = save_file_to_db(file.model_dump())
     return {"success": success, "url": file.url}
-
-
-# ============ STARTUP/SHUTDOWN EVENTS ============
-
-@app.on_event("startup")
-async def startup_event():
-    start_scheduler()
-    print("="*60)
-    print("Dalhousie Content Management API Started")
-    print("="*60)
-    print("Available endpoints:")
-    print("  - File Upload: POST /files/save")
-    print("  - Web Crawler: POST /crawler/scrape")
-    print("  - Job Status: GET /crawler/jobs/{job_id}")
-    print("  - Statistics: GET /crawler/stats")
-    print("  - Chat: POST /chat")
-    print("  - API Docs: http://localhost:8000/docs")
-    print("="*60)
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    print("API shutting down...")
 
 if __name__ == "__main__":
     import uvicorn
