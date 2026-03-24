@@ -17,12 +17,22 @@ def get_suggestions(request: SuggestionRequest):
 User asked: {request.user_query}
 Assistant answered: {request.bot_response}
 
-Generate exactly 3 short follow-up questions a student might ask next.
+You are helping a university chatbot.
+
+Context:
+User asked: {request.user_query}
+Assistant answered: {request.bot_response}
+
+Task:
+Suggest 3 relevant follow-up questions a student would realistically ask next.
+
 Rules:
+- Questions must be directly related to the assistant’s answer
+- Avoid generic questions
 - Each question must be under 10 words
 - One question per line
-- No numbering, no bullets, no extra text
-- Only output the 3 questions, nothing else"""
+- No numbering or bullets
+- Output ONLY the questions"""
 
     try:
         raw = generate_answer(prompt)
