@@ -317,6 +317,51 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setHistoryDrawerOpen(false);
   };
 
+  const handleSuggestionClick = (question) => {
+    if (isTyping) return;
+    const newMsg = { role: "user", text: question };
+    const conversationId = activeConversationId ?? generateId();
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId
+          ? { ...c, messages: [...c.messages, newMsg] }
+          : c
+      )
+    );
+
+    setIsTyping(true);
+    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
+    getChatReply(question, [...historyForApi, newMsg])
+      .then(async ({ text, sources }) => {
+        const suggestions = await getSuggestions(question, text);
+        const botMsg = { role: "assistant", text, sources: sources || [], suggestions };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? { ...c, messages: [...c.messages, botMsg] }
+              : c
+          )
+        );
+      })
+      .catch(() => {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? {
+                  ...c,
+                  messages: [
+                    ...c.messages,
+                    { role: "assistant", text: "Sorry, I couldn't connect.", sources: [], suggestions: [] },
+                  ],
+                }
+              : c
+          )
+        );
+      })
+      .finally(() => setIsTyping(false));
+  };
+
   const handleReaction = async (messageKey, type) => {
   setReactions((prev) => ({ ...prev, [messageKey]: type }));
 
