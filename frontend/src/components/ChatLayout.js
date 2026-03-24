@@ -281,10 +281,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     getChatReply(userText, fullHistory)
       .then(async ({ text, sources }) => {
         const suggestions = await getSuggestions(userText, text);
-        const botMsg = { role: "assistant", text, sources: sources || [], suggestions };
+        const botMsg = { role: "assistant", text, sources: sources || [] };
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
+        setSuggestions(suggestions);
       })
       .catch(() => {
         const botMsg = {
