@@ -37,7 +37,6 @@ const typingBounce = keyframes`
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(-4px); }
 `;
-const [suggestions, setSuggestions] = useState([]);
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 
@@ -174,6 +173,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [isListening, setIsListening] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [nextScheduled, setNextScheduled] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -326,6 +326,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleSuggestionClick = (question) => {
+    setSuggestions([]);
     if (isTyping) return;
     const newMsg = { role: "user", text: question };
     const conversationId = activeConversationId ?? generateId();
@@ -343,7 +344,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     getChatReply(question, [...historyForApi, newMsg])
       .then(async ({ text, sources }) => {
         const suggestions = await getSuggestions(question, text);
-        const botMsg = { role: "assistant", text, sources: sources || [], suggestions };
+        const botMsg = { role: "assistant", text, sources: sources || [] };
         setConversations((prev) =>
           prev.map((c) =>
             c.id === conversationId
@@ -758,44 +759,6 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                         </Box>
                       )}
                     </Box>
-                    {msg.role === "assistant" &&
-                      (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: 1,
-                            mt: 1,
-                            maxWidth: { xs: "92%", sm: "85%" },
-                          }}
-                        >
-                          {msg.suggestions.map((q, si) => (
-                            <Button
-                              key={si}
-                              size="small"
-                              variant="outlined"
-                              onClick={() => handleSuggestionClick(q)}
-                              disabled={isTyping}
-                              sx={{
-                                borderRadius: 4,
-                                textTransform: "none",
-                                fontSize: "0.75rem",
-                                py: 0.5,
-                                px: 1.5,
-                                borderColor: "divider",
-                                color: "text.secondary",
-                                "&:hover": {
-                                  borderColor: "primary.main",
-                                  color: "primary.main",
-                                  bgcolor: "transparent",
-                                },
-                              }}
-                            >
-                              {q}
-                            </Button>
-                          ))}
-                        </Box>
-                      )}
                     {msg.role === "assistant" && (
                       <ReactionRow
                         messageKey={`${activeConversationId}-${i}`}
@@ -844,7 +807,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             )}
           </List>
 
-            {suggestions.length > 0 && (
+            {!isTyping && suggestions.length > 0 && (
               <Box
                 sx={{
                   px: 2,
