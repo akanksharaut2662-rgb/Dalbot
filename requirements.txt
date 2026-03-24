@@ -12,3 +12,4 @@ sentence-transformers # Local embeddings for RAG (free, no API key)
 apscheduler           # Background job scheduler (weekly data refresh)
 pytest
 pytest-cov
+httpx
