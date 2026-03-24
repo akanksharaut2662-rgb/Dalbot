@@ -759,8 +759,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                       )}
                     </Box>
                     {msg.role === "assistant" &&
-                      msg.suggestions &&
-                      msg.suggestions.length > 0 && (
+                      (
                         <Box
                           sx={{
                             display: "flex",
@@ -845,6 +844,37 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             )}
           </List>
 
+            {suggestions.length > 0 && (
+              <Box
+                sx={{
+                  px: 2,
+                  pb: 1,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 1,
+                  justifyContent: "center",
+                }}
+              >
+                {suggestions.map((q, i) => (
+                  <Button
+                    key={i}
+                    size="small"
+                    variant="outlined"
+                    onClick={() => handleSuggestionClick(q)}
+                    disabled={isTyping}
+                    sx={{
+                      borderRadius: 4,
+                      textTransform: "none",
+                      fontSize: "0.75rem",
+                      px: 1.5,
+                      py: 0.5,
+                    }}
+                  >
+                    {q}
+                  </Button>
+                ))}
+              </Box>
+            )}
           <Box
             component="form"
             onSubmit={handleSend}
