@@ -37,8 +37,10 @@ const typingBounce = keyframes`
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(-4px); }
 `;
+const [suggestions, setSuggestions] = useState([]);
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
+
 
 async function getSuggestions(userQuery, botResponse) {
   try {
@@ -47,10 +49,14 @@ async function getSuggestions(userQuery, botResponse) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user_query: userQuery, bot_response: botResponse }),
     });
-    if (!res.ok) return [];
+
     const data = await res.json();
+    console.log("SUGGESTIONS API RESPONSE:", data);
+
+    if (!res.ok) return [];
     return data.suggestions || [];
-  } catch {
+  } catch (err){
+    console.error("SUGGESTIONS ERROR:", err);
     return [];
   }
 }

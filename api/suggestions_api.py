@@ -27,9 +27,12 @@ Rules:
     try:
         raw = generate_answer(prompt)
         lines = [l.strip() for l in raw.strip().split("\n") if l.strip()]
-        questions = [l for l in lines if "?" in l][:3]
-        if not questions:
-            return SuggestionResponse(suggestions=[])
-        return SuggestionResponse(suggestions=questions)
+        questions = []
+
+        for l in lines:
+            if "?" in l:
+                questions.append(l)
+            if len(questions) == 3:
+                break
     except Exception:
-        return SuggestionResponse(suggestions=[])
+        return SuggestionResponse(suggestions=questions)
