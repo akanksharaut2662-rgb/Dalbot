@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from agent.llm_client import generate_answer
+import logging
 
 router = APIRouter(prefix="/suggestions", tags=["suggestions"])
 
@@ -13,18 +14,13 @@ class SuggestionResponse(BaseModel):
 
 @router.post("", response_model=SuggestionResponse)
 def get_suggestions(request: SuggestionRequest):
+    questions = []
     prompt = f"""Based on this conversation:
 User asked: {request.user_query}
 Assistant answered: {request.bot_response}
 
-You are helping a university chatbot.
-
-Context:
-User asked: {request.user_query}
-Assistant answered: {request.bot_response}
-
 Task:
-Suggest 3 relevant follow-up questions a student would realistically ask next.
+You are helping a university chatbot. Suggest 3 relevant follow-up questions a student would realistically ask next.
 
 Rules:
 - Questions must be directly related to the assistant’s answer
@@ -36,13 +32,18 @@ Rules:
 
     try:
         raw = generate_answer(prompt)
+        print("=== RAW AI OUTPUT ===")
+        print(raw) 
+        print("====================")
+
         lines = [l.strip() for l in raw.strip().split("\n") if l.strip()]
         questions = []
-
         for l in lines:
-            if "?" in l:
                 questions.append(l)
-            if len(questions) == 3:
-                break
-    except Exception:
-        return SuggestionResponse(suggestions=questions)
+                if len(questions) == 3:
+                    break
+        print("Suggestions generated:", questions) 
+    except Exception as e:
+        logging.error("Suggestions generation failed: %s", e)
+        
+    return SuggestionResponse(suggestions=questions)
