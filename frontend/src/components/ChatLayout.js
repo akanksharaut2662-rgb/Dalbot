@@ -273,8 +273,9 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       : [];
     const fullHistory = [...historyForApi, newMsg];
     getChatReply(userText, fullHistory)
-      .then(({ text, sources }) => {
-        const botMsg = { role: "assistant", text, sources: sources || [] };
+      .then(async ({ text, sources }) => {
+        const suggestions = await getSuggestions(userText, text);
+        const botMsg = { role: "assistant", text, sources: sources || [], suggestions };
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
