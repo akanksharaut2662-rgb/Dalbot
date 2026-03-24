@@ -118,12 +118,168 @@ class TestFormatSources(unittest.TestCase):
 class TestGetReply(unittest.TestCase):
     """Tests for get_reply: no results and top-chunk answer."""
 
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
+    def test_broad_query_returns_clarification_prompt_and_question_options(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Some broad content.",
+                "url": "https://dal.ca/programs",
+                "title": "Programs",
+                "category": "Programs",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me about computer science at Dalhousie")
+
+        self.assertIn("needs_clarification", out)
+        self.assertTrue(out["needs_clarification"])
+        self.assertIn("follow_up_options", out)
+        self.assertGreaterEqual(len(out["follow_up_options"]), 3)
+        self.assertTrue(all(opt.strip().endswith("?") for opt in out["follow_up_options"]))
+        self.assertIn("narrow", out["text"].lower())
+
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
+    def test_broad_query_clarification_uses_clean_topic_phrase(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Campus life content.",
+                "url": "https://dal.ca/campus",
+                "title": "Campus",
+                "category": "Campus",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me something about campus life")
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertTrue(any("campus life" in opt.lower() for opt in out["follow_up_options"]))
+        self.assertFalse(any("something campus" in opt.lower() for opt in out["follow_up_options"]))
+
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
+    def test_campus_life_fallback_questions_are_student_life_relevant(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Campus life content.",
+                "url": "https://dal.ca/campus",
+                "title": "Campus",
+                "category": "Campus",
+                "source_type": "page",
+            }
+        ]
+
+        out = get_reply("Tell me about campus life")
+        opts = [o.lower() for o in out["follow_up_options"]]
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertTrue(any(
+            any(k in opt for k in ["housing", "residence", "clubs", "facilities", "wellness", "safety"])
+            for opt in opts
+        ))
+        self.assertFalse(any("admission" in opt for opt in opts))
+        self.assertFalse(any("tuition" in opt for opt in opts))
+
+    @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
+    @patch("agent.chat_engine.search")
+    def test_broad_query_can_clarify_again_in_later_turns(self, mock_search, _mock_generate_answer):
+        mock_search.return_value = []
+
+        out = get_reply(
+            "Tell me about campus life",
+            conversation_history=[
+                {"role": "user", "text": "Tell me about campus life"},
+                {"role": "assistant", "text": "Could you narrow this down?"},
+                {"role": "user", "text": "Tell me more"},
+            ],
+        )
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertGreaterEqual(len(out["follow_up_options"]), 3)
+
+    @patch("agent.chat_engine.generate_answer")
+    @patch("agent.chat_engine.search")
+    def test_broad_query_uses_llm_generated_clarification_options_when_valid_json(self, mock_search, mock_generate_answer):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Broad content.",
+                "url": "https://dal.ca/programs",
+                "title": "Programs",
+                "category": "Programs",
+                "source_type": "page",
+            }
+        ]
+        mock_generate_answer.return_value = (
+            '["Do you want admission requirements for MSc Computer Science?",'
+            '"Are you asking about tuition and funding for MSc Computer Science?",'
+            '"Would you like course structure and duration details for MSc Computer Science?"]'
+        )
+
+        out = get_reply("Tell me about MSc Computer Science at Dalhousie")
+
+        self.assertTrue(out["needs_clarification"])
+        self.assertIn("MSc Computer Science", out["follow_up_options"][0])
+        self.assertEqual(len(out["follow_up_options"]), 3)
+
+    @patch("agent.chat_engine.search")
+    def test_returns_dynamic_follow_up_options_from_result_titles(self, mock_search):
+        mock_search.return_value = [
+            {
+                "chunk_text": "Admissions overview.",
+                "url": "https://dal.ca/admissions",
+                "title": "Admissions Deadlines",
+                "category": "Admissions",
+                "source_type": "page",
+            },
+            {
+                "chunk_text": "Scholarship details.",
+                "url": "https://dal.ca/scholarships",
+                "title": "Scholarships and Funding",
+                "category": "Money",
+                "source_type": "page",
+            },
+        ]
+
+        out = get_reply("admissions")
+
+        self.assertIn("follow_up_options", out)
+        self.assertEqual(out["follow_up_options"], [
+            "Admissions Deadlines",
+            "Scholarships and Funding",
+        ])
+
+    @patch("agent.chat_engine.search")
+    def test_follow_up_inputs_refine_search_query(self, mock_search):
+        mock_search.return_value = []
+
+        get_reply(
+            "Tell me more",
+            follow_up_selections=["Tuition", "Scholarships"],
+            follow_up_other="co-op options",
+        )
+
+        args, kwargs = mock_search.call_args
+        self.assertEqual(args[0], "Tell me more | Tuition | Scholarships | co-op options")
+        self.assertEqual(kwargs["top_k"], 5)
+
     @patch("agent.chat_engine.search")
     def test_no_results_returns_fallback_message_and_empty_sources(self, mock_search):
         mock_search.return_value = []
         out = get_reply("nonexistent query")
         self.assertIn("couldn't find relevant", out["text"])
         self.assertEqual(out["sources"], [])
+
+    @patch("agent.chat_engine.search")
+    def test_no_results_still_returns_query_aware_follow_up_options(self, mock_search):
+        mock_search.return_value = []
+        out = get_reply("admissions deadlines")
+
+        self.assertIn("follow_up_options", out)
+        self.assertGreaterEqual(len(out["follow_up_options"]), 1)
+        self.assertTrue(any("admissions" in opt.lower() for opt in out["follow_up_options"]))
 
     @patch("agent.chat_engine.search")
     def test_with_results_returns_top_chunk_answer(self, mock_search):
