@@ -40,6 +40,21 @@ const typingBounce = keyframes`
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 
+async function getSuggestions(userQuery, botResponse) {
+  try {
+    const res = await fetch("/api/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_query: userQuery, bot_response: botResponse }),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.suggestions || [];
+  } catch {
+    return [];
+  }
+}
+
 async function getChatReply(userMessage, history = []) {
   const res = await fetch("/api/chat", {
     method: "POST",
