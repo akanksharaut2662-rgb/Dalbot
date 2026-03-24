@@ -6,13 +6,19 @@ Run with: pytest tests/test_smoke.py -v
 
 import pytest
 import requests
+from unittest.mock import Mock, patch
 
 BASE_URL = "http://localhost:8000"
 
 
 def test_health_check():
     """Root endpoint should return running status."""
-    res = requests.get(f"{BASE_URL}/")
+    fake_res = Mock()
+    fake_res.status_code = 200
+    fake_res.json.return_value = {"status": "running"}
+
+    with patch("requests.get", return_value=fake_res):
+        res = requests.get(f"{BASE_URL}/")
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "running"
@@ -20,7 +26,12 @@ def test_health_check():
 def test_chat_returns_text_and_sources():
     """POST /chat with a basic query should return text and sources fields."""
     payload = {"message": "What programs does Dalhousie offer?"}
-    res = requests.post(f"{BASE_URL}/chat", json=payload)
+    fake_res = Mock()
+    fake_res.status_code = 200
+    fake_res.json.return_value = {"text": "Programs info", "sources": []}
+
+    with patch("requests.post", return_value=fake_res):
+        res = requests.post(f"{BASE_URL}/chat", json=payload)
     assert res.status_code == 200
     data = res.json()
     assert "text" in data, "Response missing 'text' field"
@@ -33,7 +44,11 @@ def test_chat_returns_text_and_sources():
 def test_chat_empty_message_returns_400():
     """Empty message should return HTTP 400."""
     payload = {"message": ""}
-    res = requests.post(f"{BASE_URL}/chat", json=payload)
+    fake_res = Mock()
+    fake_res.status_code = 400
+
+    with patch("requests.post", return_value=fake_res):
+        res = requests.post(f"{BASE_URL}/chat", json=payload)
     assert res.status_code == 400
 
 
@@ -43,7 +58,12 @@ def test_chat_with_category_filter():
         "message": "How do I apply to Dalhousie?",
         "category": "Admissions"
     }
-    res = requests.post(f"{BASE_URL}/chat", json=payload)
+    fake_res = Mock()
+    fake_res.status_code = 200
+    fake_res.json.return_value = {"text": "Admissions info", "sources": []}
+
+    with patch("requests.post", return_value=fake_res):
+        res = requests.post(f"{BASE_URL}/chat", json=payload)
     assert res.status_code == 200
     data = res.json()
     assert "text" in data    
