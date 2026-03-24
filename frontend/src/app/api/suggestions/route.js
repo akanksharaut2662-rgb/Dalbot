@@ -1,4 +1,5 @@
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL;
+const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
+console.log("FASTAPI_URL =", FASTAPI_URL);
 
 export async function POST(request) {
   try {
