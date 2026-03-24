@@ -254,6 +254,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleSend = (e) => {
+    setSuggestions([]);
     e.preventDefault();
     if (!inputValue.trim() || isTyping) return;
     const userText = inputValue.trim();
@@ -350,6 +351,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               : c
           )
         );
+        setSuggestions(suggestions);
       })
       .catch(() => {
         setConversations((prev) =>
