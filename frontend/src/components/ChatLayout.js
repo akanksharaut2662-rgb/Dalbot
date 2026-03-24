@@ -749,6 +749,45 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                         </Box>
                       )}
                     </Box>
+                    {msg.role === "assistant" &&
+                      msg.suggestions &&
+                      msg.suggestions.length > 0 && (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 1,
+                            mt: 1,
+                            maxWidth: { xs: "92%", sm: "85%" },
+                          }}
+                        >
+                          {msg.suggestions.map((q, si) => (
+                            <Button
+                              key={si}
+                              size="small"
+                              variant="outlined"
+                              onClick={() => handleSuggestionClick(q)}
+                              disabled={isTyping}
+                              sx={{
+                                borderRadius: 4,
+                                textTransform: "none",
+                                fontSize: "0.75rem",
+                                py: 0.5,
+                                px: 1.5,
+                                borderColor: "divider",
+                                color: "text.secondary",
+                                "&:hover": {
+                                  borderColor: "primary.main",
+                                  color: "primary.main",
+                                  bgcolor: "transparent",
+                                },
+                              }}
+                            >
+                              {q}
+                            </Button>
+                          ))}
+                        </Box>
+                      )}
                     {msg.role === "assistant" && (
                       <ReactionRow
                         messageKey={`${activeConversationId}-${i}`}
