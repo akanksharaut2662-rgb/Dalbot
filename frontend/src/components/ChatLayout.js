@@ -216,7 +216,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     };
     recognition.onend = () => setIsListening(false);
     recognition.onerror = (e) => {
-      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Try again." });
+      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Please Try again." });
       setIsListening(false);
     };
     recognitionRef.current = recognition;
