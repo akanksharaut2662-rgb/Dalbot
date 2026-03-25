@@ -1,7 +1,27 @@
+import json
+import re
 from typing import List, Dict, Optional
 from agent.semantic_search import search
 from agent.llm_client import generate_answer
 from agent.prompt_builder import build_prompt
+
+
+BROAD_QUERY_KEYWORDS = {
+    "about", "info", "information", "tell", "explain", "overview", "details"
+}
+
+CLARIFICATION_STOPWORDS = {
+    "tell", "me", "something", "about", "at", "for", "the", "a", "an", "in",
+    "on", "of", "to", "and", "dalhousie", "university", "please", "regarding",
+    "info", "information", "details", "more", "anything",
+}
+
+CAMPUS_LIFE_KEYWORDS = {
+    "campus", "life", "student", "students", "club", "clubs", "society",
+    "societies", "residence", "residences", "housing", "accommodation",
+    "event", "events", "community", "wellness", "support", "services",
+    "recreation", "athletics", "gym", "library", "safety", "food", "dining",
+}
 
 
 def _format_sources(sources: List[Dict]) -> str:
@@ -62,21 +82,182 @@ def _extract_answer_from_top_chunk(results: List[Dict], max_chars: int = 600) ->
     return excerpt
 
 
+def _build_follow_up_options(results: List[Dict], max_options: int = 4) -> List[str]:
+    options: List[str] = []
+    seen = set()
+
+    for r in results:
+        title = (r.get("title") or "").strip()
+        if not title or title in seen:
+            continue
+        seen.add(title)
+        options.append(title)
+        if len(options) >= max_options:
+            break
+
+    return options
+
+
+def _build_query_aware_follow_up_options(query: str, max_options: int = 3) -> List[str]:
+    words = [w.strip(".,!?;:()[]{}\"'").lower() for w in query.split()]
+    keywords = []
+    seen = set()
+
+    for w in words:
+        if len(w) < 4:
+            continue
+        if w in seen:
+            continue
+        seen.add(w)
+        keywords.append(w)
+        if len(keywords) >= max_options:
+            break
+
+    if not keywords:
+        return ["Could you share a bit more detail about your question?"]
+
+    return [f"More about {k}" for k in keywords]
+
+
+def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], follow_up_selections: Optional[List[str]]) -> bool:
+    if follow_up_selections:
+        return False
+
+    tokens = [t.strip(".,!?;:()[]{}\"'").lower() for t in query.split() if t.strip()]
+    if len(tokens) >= 9:
+        return False
+
+    has_generic_cue = any(t in BROAD_QUERY_KEYWORDS for t in tokens)
+    return has_generic_cue
+
+
+def _build_clarification_questions(query: str, max_options: int = 4) -> List[str]:
+    words = re.findall(r"[a-zA-Z0-9']+", query.lower())
+    topic_tokens = []
+    for w in words:
+        if len(w) < 3:
+            continue
+        if w in BROAD_QUERY_KEYWORDS or w in CLARIFICATION_STOPWORDS:
+            continue
+        topic_tokens.append(w)
+
+    topic_tokens = topic_tokens[:3]
+    topic = " ".join(topic_tokens) if topic_tokens else "this topic"
+
+    token_set = set(topic_tokens)
+    is_campus_life = bool(token_set & CAMPUS_LIFE_KEYWORDS) or "campus life" in query.lower()
+
+    if is_campus_life:
+        options = [
+            f"Do you want information about housing and residence options for {topic}?",
+            f"Are you asking about clubs, societies, and student activities for {topic}?",
+            f"Should I focus on campus facilities, recreation, and daily student services for {topic}?",
+            f"Are you interested in student support, wellness, and campus safety for {topic}?",
+        ]
+    else:
+        options = [
+            f"Are you looking for admission requirements for {topic}?",
+            f"Do you want tuition and funding details for {topic}?",
+            f"Should I focus on course structure and duration for {topic}?",
+            f"Are you interested in career outcomes after {topic}?",
+        ]
+    return options[:max_options]
+
+
+def _parse_llm_question_list(raw: str, max_options: int = 4) -> List[str]:
+    if not raw or not raw.strip():
+        return []
+
+    text = raw.strip()
+    start = text.find("[")
+    end = text.rfind("]")
+    if start != -1 and end != -1 and end > start:
+        text = text[start:end + 1]
+
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        return []
+
+    if not isinstance(parsed, list):
+        return []
+
+    options: List[str] = []
+    seen = set()
+    for item in parsed:
+        if not isinstance(item, str):
+            continue
+        q = item.strip()
+        if not q:
+            continue
+        if not q.endswith("?"):
+            q = q + "?"
+        if q in seen:
+            continue
+        seen.add(q)
+        options.append(q)
+        if len(options) >= max_options:
+            break
+    return options
+
+
+def _build_clarification_questions_with_llm(query: str, max_options: int = 4) -> List[str]:
+    prompt = (
+        "Generate concise and query-relevant clarification questions for a broad student query about Dalhousie University. "
+        "Keep the questions in the same topical domain as the user's query (for example, campus life should stay about housing, clubs, facilities, wellness, services, or safety). "
+        "Do not switch to unrelated domains like admissions or tuition unless the query is about them. "
+        "Return ONLY a JSON array of strings. Each item must be a question ending with '?'. "
+        f"Limit to {max_options} items. Query: {query}"
+    )
+    try:
+        raw = generate_answer(prompt)
+        llm_options = _parse_llm_question_list(raw, max_options=max_options)
+        if llm_options:
+            return llm_options
+    except Exception:
+        pass
+    return _build_clarification_questions(query, max_options=max_options)
+
+
 def get_reply(
     query: str,
     session_id: Optional[str] = None,
     conversation_history: Optional[List[Dict]] = None,
     category_filter: Optional[str] = None,
+    follow_up_selections: Optional[List[str]] = None,
+    follow_up_other: Optional[str] = None,
     top_k: int = 5
 ) -> Dict:
+    refined_parts = []
+    if follow_up_selections:
+        refined_parts.extend([s.strip() for s in follow_up_selections if isinstance(s, str) and s.strip()])
+    if isinstance(follow_up_other, str) and follow_up_other.strip():
+        refined_parts.append(follow_up_other.strip())
 
-    results = search(query, top_k=top_k, category_filter=category_filter)
+    refined_query = query
+    if refined_parts:
+        refined_query = query + " | " + " | ".join(refined_parts)
+
+    try:
+        results = search(refined_query, top_k=top_k, category_filter=category_filter)
+    except Exception:
+        results = []
+
+    if _is_broad_query(query, conversation_history, follow_up_selections):
+        return {
+            "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
+            "sources": [],
+            "follow_up_options": _build_clarification_questions_with_llm(query),
+            "needs_clarification": True,
+        }
 
     if not results:
         return {
             "text": "I couldn't find relevant information in the Dalhousie database. "
                     "Try rephrasing your question, or use the Refresh button to update content.",
-            "sources": []
+            "sources": [],
+            "follow_up_options": _build_query_aware_follow_up_options(refined_query),
+            "needs_clarification": False,
         }
 
     # Build Source list
@@ -104,4 +285,9 @@ def get_reply(
         + answer_text
     )
 
-    return {"text": text, "sources": sources}
+    return {
+        "text": text,
+        "sources": sources,
+        "follow_up_options": _build_follow_up_options(results),
+        "needs_clarification": False,
+    }

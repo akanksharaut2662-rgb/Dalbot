@@ -1,0 +1,55 @@
+import json
+from unittest.mock import mock_open, patch
+
+from api.support_api import get_support_contacts
+
+
+def test_get_support_contacts_formats_content():
+    fake_data = {
+        "student_services": {
+            "admissions": {
+                "description": "Contact admissions office",
+                "email": ["admissions@dal.ca"],
+                "phone": ["902-111-2222"],
+            },
+            "registrar": {
+                "description": "Contact registrar",
+                "email": [],
+                "phone": [],
+            },
+        }
+    }
+
+    with patch("builtins.open", mock_open(read_data="{}")):
+        with patch("json.load", return_value=fake_data):
+            response = get_support_contacts()
+
+    content = response["content"]
+    assert "DALHOUSIE SUPPORT DIRECTORY" in content
+    assert "Student Services" in content
+    assert "Admissions" in content
+    assert "Contact admissions office" in content
+    assert "admissions@dal.ca" in content
+    assert "902-111-2222" in content
+    assert "Registrar" in content
+    assert "Contact registrar" in content
+
+
+def test_get_support_contacts_uses_database_json_path():
+    fake_data = {
+        "student_services": {
+            "admissions": {
+                "description": "x",
+                "email": [],
+                "phone": [],
+            }
+        }
+    }
+
+    mocked_open = mock_open(read_data=json.dumps(fake_data))
+
+    with patch("builtins.open", mocked_open):
+        with patch("json.load", return_value=fake_data):
+            get_support_contacts()
+
+    mocked_open.assert_called_once_with("database\\support_contacts.json", "r", encoding="utf-8")

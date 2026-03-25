@@ -1,0 +1,72 @@
+from unittest.mock import MagicMock, patch
+
+from api import utils
+
+
+def test_chunk_text_empty_and_small_input():
+    assert utils.chunk_text("") == []
+    assert utils.chunk_text("a b c", chunk_size=10) == [
+        {"chunk_index": 0, "chunk_text": "a b c", "token_count": 3}
+    ]
+
+
+def test_chunk_text_multiple_chunks():
+    text = "one two three four five six"
+    chunks = utils.chunk_text(text, chunk_size=8)
+
+    assert len(chunks) == 4
+    assert chunks[0]["chunk_index"] == 0
+    assert chunks[1]["chunk_index"] == 1
+    assert chunks[2]["chunk_index"] == 2
+
+
+def test_save_file_to_db_success_commits():
+    file_data = {
+        "url": "https://example.com/file.pdf",
+        "file_name": "file.pdf",
+        "file_type": ".pdf",
+        "file_size": 123,
+        "extracted_text": "alpha beta gamma",
+        "chunks": [
+            {"chunk_text": "alpha", "chunk_index": 0, "token_count": 1},
+            {"chunk_text": "beta gamma", "chunk_index": 1, "token_count": 2},
+        ],
+    }
+
+    mock_cursor = MagicMock()
+    mock_cursor.fetchone.side_effect = [(11,), (22,)]
+    mock_conn = MagicMock()
+    mock_conn.cursor.return_value = mock_cursor
+
+    with patch("api.utils.get_connection", return_value=mock_conn):
+        result = utils.save_file_to_db(file_data)
+
+    assert result is True
+    assert mock_conn.commit.called
+    assert not mock_conn.rollback.called
+    assert mock_cursor.close.called
+    assert mock_conn.close.called
+
+
+def test_save_file_to_db_failure_rolls_back():
+    file_data = {
+        "url": "https://example.com/file.pdf",
+        "file_name": "file.pdf",
+        "file_type": ".pdf",
+        "file_size": 123,
+        "extracted_text": "alpha",
+        "chunks": [],
+    }
+
+    mock_cursor = MagicMock()
+    mock_cursor.execute.side_effect = Exception("db failure")
+    mock_conn = MagicMock()
+    mock_conn.cursor.return_value = mock_cursor
+
+    with patch("api.utils.get_connection", return_value=mock_conn):
+        result = utils.save_file_to_db(file_data)
+
+    assert result is False
+    assert mock_conn.rollback.called
+    assert mock_cursor.close.called
+    assert mock_conn.close.called
