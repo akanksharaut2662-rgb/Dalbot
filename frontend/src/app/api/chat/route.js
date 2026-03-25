@@ -1,4 +1,6 @@
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
+console.log("FASTAPI_URL =", FASTAPI_URL);
+
 const CHAT_API_TIMEOUT_MS = Number(process.env.CHAT_API_TIMEOUT_MS || 120000);
 
 function getBackendCandidates() {
@@ -31,6 +33,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = CHAT_API_TIMEOUT_
   }
 }
 
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -61,6 +64,8 @@ export async function POST(request) {
 
     throw lastError || new Error("No backend candidates available");
   } catch (error) {
+    console.error("CHAT ERROR:", error);
+
     if (error.name === "AbortError") {
       return Response.json(
         { error: "Chat request timed out. Please try again." },
@@ -68,7 +73,7 @@ export async function POST(request) {
       );
     }
     return Response.json(
-      { error: "Could not connect to chat API. Is the backend running?" },
+      { error: error.message || "Could not connect to chat API. Is the backend running?" },
       { status: 500 }
     );
   }

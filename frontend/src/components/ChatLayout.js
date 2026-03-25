@@ -44,6 +44,25 @@ const typingBounce = keyframes`
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 import { normalizeQuestionOptions } from "../lib/followUp.mjs";
 
+async function getSuggestions(userQuery, botResponse) {
+  try {
+    const res = await fetch("/api/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_query: userQuery, bot_response: botResponse }),
+    });
+
+    const data = await res.json();
+    console.log("SUGGESTIONS API RESPONSE:", data);
+
+    if (!res.ok) return [];
+    return data.suggestions || [];
+  } catch (err){
+    console.error("SUGGESTIONS ERROR:", err);
+    return [];
+  }
+}
+
 async function getChatReply(userMessage, history = [], followUpSelections = [], followUpOther = "") {
   const payload = {
     message: userMessage,
@@ -55,7 +74,6 @@ async function getChatReply(userMessage, history = [], followUpSelections = [], 
   if (typeof followUpOther === "string" && followUpOther.trim()) {
     payload.follow_up_other = followUpOther.trim();
   }
-
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -174,6 +192,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [isListening, setIsListening] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [nextScheduled, setNextScheduled] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
   const [selectedClarifyOptions, setSelectedClarifyOptions] = useState([]);
   const [clarifyOtherText, setClarifyOtherText] = useState("");
   const messagesEndRef = useRef(null);
@@ -243,7 +262,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     };
     recognition.onend = () => setIsListening(false);
     recognition.onerror = (e) => {
-      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Try again." });
+      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Please Try again." });
       setIsListening(false);
     };
     recognitionRef.current = recognition;
@@ -275,6 +294,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleSend = (e) => {
+    setSuggestions([]);
     e.preventDefault();
 
     if (showClarificationDropup) {
@@ -318,6 +338,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
+
+        return getSuggestions(userText, text);
+       })
+      .then((suggestions) => {
+        setSuggestions(suggestions);
       })
       .catch((error) => {
         const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
@@ -418,6 +443,53 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setActiveConversationId(id);
     setInputValue("");
     setHistoryDrawerOpen(false);
+  };
+
+  const handleSuggestionClick = (question) => {
+    setSuggestions([]);
+    if (isTyping) return;
+    const newMsg = { role: "user", text: question };
+    const conversationId = activeConversationId ?? generateId();
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId
+          ? { ...c, messages: [...c.messages, newMsg] }
+          : c
+      )
+    );
+
+    setIsTyping(true);
+    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
+    getChatReply(question, [...historyForApi, newMsg])
+      .then(async ({ text, sources }) => {
+        const suggestions = await getSuggestions(question, text);
+        const botMsg = { role: "assistant", text, sources: sources || [] };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? { ...c, messages: [...c.messages, botMsg] }
+              : c
+          )
+        );
+        setSuggestions(suggestions);
+      })
+      .catch(() => {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? {
+                  ...c,
+                  messages: [
+                    ...c.messages,
+                    { role: "assistant", text: "Sorry, I couldn't connect.", sources: [], suggestions: [] },
+                  ],
+                }
+              : c
+          )
+        );
+      })
+      .finally(() => setIsTyping(false));
   };
 
   const handleReaction = async (messageKey, type) => {
@@ -855,6 +927,37 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             )}
           </List>
 
+            {!isTyping && suggestions.length > 0 && (
+              <Box
+                sx={{
+                  px: 2,
+                  pb: 1,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 1,
+                  justifyContent: "center",
+                }}
+              >
+                {suggestions.map((q, i) => (
+                  <Button
+                    key={i}
+                    size="small"
+                    variant="outlined"
+                    onClick={() => handleSuggestionClick(q)}
+                    disabled={isTyping}
+                    sx={{
+                      borderRadius: 4,
+                      textTransform: "none",
+                      fontSize: "0.75rem",
+                      px: 1.5,
+                      py: 0.5,
+                    }}
+                  >
+                    {q}
+                  </Button>
+                ))}
+              </Box>
+            )}
           <Box
             component="form"
             onSubmit={handleSend}
@@ -989,3 +1092,4 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     </Box>
   );
 }
+

@@ -14,6 +14,8 @@ from api.support_api import router as support_router
 from api.chat_api import router as chat_router
 from api.scheduler import start_scheduler
 import logging
+from api.suggestions_api import router as suggestions_router 
+
 
 
 # Configure logging
@@ -54,6 +56,7 @@ app = FastAPI(
 app.include_router(crawler_router)
 app.include_router(support_router)
 app.include_router(chat_router)
+app.include_router(suggestions_router)
 
 # Add CORS middleware (configure origins as needed)
 app.add_middleware(

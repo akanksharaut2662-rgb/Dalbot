@@ -1,12 +1,13 @@
 
 const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
+console.log("FASTAPI_URL =", FASTAPI_URL);
 
 export async function POST(request) {
   try {
     const body = await request.json();
     const adminKey = request.headers.get("X-Admin-Key") || "";
 
-    const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/scrape`, {
+    const res = await fetch(`${FASTAPI_URL}/crawler/scrape`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -50,7 +51,7 @@ export async function GET(request) {
 
     // If jobId provided, check specific job status
     if (jobId) {
-      const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/jobs/${jobId}`);
+      const res = await fetch(`${FASTAPI_URL}/crawler/jobs/${jobId}`);
       if (!res.ok) {
         const payload = await safeJson(res);
         return Response.json(
@@ -63,7 +64,7 @@ export async function GET(request) {
     }
 
     // Otherwise return stats
-    const res = await fetchWithTimeout(`${FASTAPI_URL}/crawler/stats`);
+    const res = await fetch(`${FASTAPI_URL}/crawler/stats`);
     if (!res.ok) {
       const payload = await safeJson(res);
       return Response.json(
