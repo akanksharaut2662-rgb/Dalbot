@@ -223,6 +223,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     [conversations, activeConversationId]
   );
   const currentMessages = activeConversation?.messages ?? [];
+  const activePinnedMessages = useMemo(() => {
+    if (!activeConversationId) return [];
+    const prefix = `${activeConversationId}-`;
+    return pinnedMessages.filter((msg) => typeof msg?.id === "string" && msg.id.startsWith(prefix));
+  }, [pinnedMessages, activeConversationId]);
   const latestMessage = currentMessages.length > 0 ? currentMessages[currentMessages.length - 1] : null;
   const latestAssistantMessage = latestMessage?.role === "assistant" ? latestMessage : null;
   const clarificationDropupOptions = useMemo(
@@ -542,8 +547,14 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleClearAllPins = () => {
-    pinManager.clearAll();
-    setPinnedMessages([]);
+    if (!activeConversationId) return;
+    const prefix = `${activeConversationId}-`;
+    pinnedMessages.forEach((msg) => {
+      if (typeof msg?.id === "string" && msg.id.startsWith(prefix)) {
+        pinManager.unpin(msg.id);
+      }
+    });
+    setPinnedMessages(pinManager.getPinnedMessages());
   };
 
   const scrollToMessage = useCallback((messageId) => {
@@ -885,10 +896,10 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             bgcolor: "background.default",
           }}
         >
-          {pinnedMessages.length > 0 && (
+          {activePinnedMessages.length > 0 && (
             <Box sx={{ px: 2, pt: 2, pb: 0 }}>
               <PinnedMessagesPanel
-                pinnedMessages={pinnedMessages}
+                pinnedMessages={activePinnedMessages}
                 onUnpin={handleUnpinMessage}
                 onClearAll={handleClearAllPins}
                 onMessageClick={handlePinnedMessageClick}
