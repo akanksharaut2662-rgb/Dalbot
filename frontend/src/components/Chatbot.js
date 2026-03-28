@@ -537,7 +537,8 @@ export default function Chatbot({
                               borderRadius: 2,
                               bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
                               color: msg.role === "user" ? "primary.contrastText" : "text.primary",
-                              maxWidth: { xs: "92%", sm: "88%", md: "85%" },
+                              // Keep room for the pin button so it stays visible on narrow layouts.
+                              maxWidth: "calc(100% - 56px)",
                               minWidth: 0,
                             }}
                             data-testid="pinned-message-item"

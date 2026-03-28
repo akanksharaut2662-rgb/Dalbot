@@ -9,7 +9,6 @@ import Button from "@mui/material/Button";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import Chip from "@mui/material/Chip";
-import Alert from "@mui/material/Alert";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -17,60 +16,55 @@ import DialogActions from "@mui/material/DialogActions";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinIcon from "@mui/icons-material/PushPin";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { css } from "@emotion/react";
 
 const pinnedPanelStyles = css`
-  background: linear-gradient(135deg, #fef5e7 0%, #fff9e6 100%);
-  border: 2px solid #f39c12;
-  border-radius: 8px;
-  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 18px 12px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(243, 156, 18, 0.15);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 5;
 
   &:hover {
-    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.25);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
   }
 `;
 
 const pinnedMessageItemStyles = css`
-  background-color: #fffaf0;
-  border-left: 4px solid #f39c12;
-  margin-bottom: 8px;
-  padding: 8px;
-  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 10px;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  transition: all 0.2s ease-in-out;
+  gap: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    background-color: #fff8e7;
-    box-shadow: 0 2px 6px rgba(243, 156, 18, 0.2);
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
   }
-`;
-
-const emptyStateStyles = css`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  text-align: center;
-  color: #7f8c8d;
 `;
 
 export default function PinnedMessagesPanel({
   pinnedMessages = [],
   onUnpin = () => {},
   onClearAll = () => {},
+  onMessageClick = () => {},
   maxMessageLength = 150,
   compact = false,
   maxHeight = "300px",
 }) {
   const [openClearDialog, setOpenClearDialog] = React.useState(false);
+  const [isExpanded, setIsExpanded] = React.useState(true);
 
   if (!pinnedMessages || pinnedMessages.length === 0) {
     return null;
@@ -89,6 +83,10 @@ export default function PinnedMessagesPanel({
     setOpenClearDialog(false);
   };
 
+  const toggleExpanded = () => {
+    setIsExpanded((prev) => !prev);
+  };
+
   const truncateText = (text, maxLength) => {
     if (!text) return "";
     if (text.length > maxLength) {
@@ -97,12 +95,9 @@ export default function PinnedMessagesPanel({
     return text;
   };
 
-  const getRoleColor = (role) => {
-    return role === "user" ? "#3498db" : "#27ae60";
-  };
-
-  const getRoleLabel = (role) => {
-    return role === "user" ? "You" : "Assistant";
+  const getQuestionPreview = (message) => {
+    if (!message?.relatedQuestion) return "";
+    return truncateText(message.relatedQuestion, Math.min(maxMessageLength, 120));
   };
 
   return (
@@ -119,152 +114,232 @@ export default function PinnedMessagesPanel({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 1,
+            px: 1,
+            marginBottom: 1.25,
+            pb: 1,
+            borderBottom: "1px solid #e2e8f0",
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <PushPinIcon sx={{ color: "#f39c12", fontSize: "1.2rem" }} />
+            <PushPinIcon sx={{ color: "#b45309", fontSize: "1.05rem" }} />
             <Typography
               variant="subtitle2"
               sx={{
                 fontWeight: 600,
-                color: "#d68910",
+                color: "#0f172a",
+                letterSpacing: "0.01em",
               }}
             >
-              Pinned Messages ({pinnedMessages.length})
+              Pinned Messages
             </Typography>
+            <Chip
+              label={pinnedMessages.length}
+              size="small"
+              sx={{
+                height: 20,
+                fontSize: "0.7rem",
+                fontWeight: 700,
+                bgcolor: "#fff7ed",
+                color: "#9a3412",
+                border: "1px solid #fdba74",
+              }}
+            />
           </Box>
-          {pinnedMessages.length > 0 && (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             <IconButton
               size="small"
-              onClick={handleClearAllClick}
-              data-testid="clear-all-button"
-              title="Clear all pinned messages"
-              aria-label="Clear all pinned messages"
+              onClick={toggleExpanded}
+              data-testid="toggle-pinned-messages-button"
+              title={isExpanded ? "Hide pinned messages" : "Show pinned messages"}
+              aria-label={isExpanded ? "Hide pinned messages" : "Show pinned messages"}
+              aria-expanded={isExpanded}
               sx={{
-                color: "#e74c3c",
+                color: "#475569",
                 "&:hover": {
-                  backgroundColor: "#fadbd8",
+                  backgroundColor: "#e2e8f0",
+                  color: "#1e293b",
                 },
               }}
             >
-              <ClearAllIcon fontSize="small" />
+              {isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
             </IconButton>
-          )}
-        </Box>
-
-        <Box
-          data-testid="pinned-messages-scroll-container"
-          sx={{
-            maxHeight: maxHeight,
-            overflowY: "auto",
-            paddingRight: "4px",
-            "&::-webkit-scrollbar": {
-              width: "6px",
-            },
-            "&::-webkit-scrollbar-track": {
-              backgroundColor: "#f5f5f5",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "#d5d5d5",
-              borderRadius: "3px",
-              "&:hover": {
-                backgroundColor: "#a8a8a8",
-              },
-            },
-          }}
-        >
-          <List
-            sx={{
-              padding: 0,
-              margin: 0,
-            }}
-          >
-            {pinnedMessages.map((message, index) => (
-              <ListItem
-                key={`${message.id}-${index}`}
-                disableGutters
-                css={pinnedMessageItemStyles}
-                data-testid="pinned-message-item"
+            {pinnedMessages.length > 0 && (
+              <IconButton
+                size="small"
+                onClick={handleClearAllClick}
+                data-testid="clear-all-button"
+                title="Clear all pinned messages"
+                aria-label="Clear all pinned messages"
                 sx={{
-                  ...(compact && {
-                    padding: "4px 6px",
-                  }),
+                  color: "#475569",
+                  "&:hover": {
+                    backgroundColor: "#fee2e2",
+                    color: "#b91c1c",
+                  },
                 }}
               >
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 1,
-                    flex: 1,
-                    minWidth: 0,
-                  }}
-                >
-                  <PushPinIcon
-                    data-testid="pin-icon"
-                    sx={{
-                      fontSize: "1rem",
-                      color: "#f39c12",
-                      marginTop: "2px",
-                      flexShrink: 0,
-                    }}
-                  />
-
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-                      <Chip
-                        data-testid="role-badge"
-                        label={getRoleLabel(message.role)}
-                        size="small"
-                        sx={{
-                          backgroundColor: getRoleColor(message.role),
-                          color: "white",
-                          height: "20px",
-                          fontSize: "0.7rem",
-                          fontWeight: 600,
-                          flexShrink: 0,
-                        }}
-                      />
-                    </Box>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: "#2c3e50",
-                        wordBreak: "break-word",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        display: "-webkit-box",
-                        WebkitLineClamp: compact ? 1 : 2,
-                        WebkitBoxOrient: "vertical",
-                      }}
-                    >
-                      {truncateText(message.text, maxMessageLength)}
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <IconButton
-                  size="small"
-                  onClick={() => onUnpin(message.id)}
-                  data-testid="unpin-button"
-                  title={`Unpin message from ${getRoleLabel(message.role)}`}
-                  aria-label={`Unpin message: ${message.text.substring(0, 30)}...`}
-                  sx={{
-                    color: "#e74c3c",
-                    marginLeft: "auto",
-                    flexShrink: 0,
-                    "&:hover": {
-                      backgroundColor: "#fadbd8",
-                    },
-                  }}
-                >
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </ListItem>
-            ))}
-          </List>
+                <ClearAllIcon fontSize="small" />
+              </IconButton>
+            )}
+          </Box>
         </Box>
+
+        {isExpanded ? (
+          <Box
+            data-testid="pinned-messages-scroll-container"
+            sx={{
+              maxHeight: maxHeight,
+              overflowY: "auto",
+              padding: "2px 10px",
+              "&::-webkit-scrollbar": {
+                width: "8px",
+              },
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "#f1f5f9",
+                borderRadius: "8px",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#cbd5e1",
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#94a3b8",
+                },
+              },
+            }}
+          >
+            <List
+              sx={{
+                padding: "6px 2px",
+                margin: 0,
+              }}
+            >
+              {pinnedMessages.map((message, index) => (
+                <ListItem
+                  key={`${message.id}-${index}`}
+                  disableGutters
+                  css={pinnedMessageItemStyles}
+                  data-testid="pinned-message-item"
+                  sx={{
+                    ...(compact && {
+                      padding: "10px",
+                    }),
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 1,
+                      flex: 1,
+                      minWidth: 0,
+                      cursor: "pointer",
+                    }}
+                    onClick={() => onMessageClick(message.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onMessageClick(message.id);
+                      }
+                    }}
+                  >
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      {getQuestionPreview(message) ? (
+                        <Box sx={{ mb: 0.8 }}>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              color: "#475569",
+                              fontWeight: 700,
+                              letterSpacing: "0.01em",
+                              display: "block",
+                              mb: 0.2,
+                            }}
+                          >
+                            Question
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: "#0f172a",
+                              lineHeight: 1.45,
+                              fontWeight: 500,
+                              wordBreak: "break-word",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              display: "-webkit-box",
+                              WebkitLineClamp: compact ? 1 : 2,
+                              WebkitBoxOrient: "vertical",
+                            }}
+                          >
+                            {getQuestionPreview(message)}
+                          </Typography>
+                        </Box>
+                      ) : null}
+
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "#64748b",
+                          fontWeight: 700,
+                          letterSpacing: "0.01em",
+                          display: "block",
+                          mb: 0.2,
+                        }}
+                      >
+                        Answer
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "#1e293b",
+                          lineHeight: 1.55,
+                          wordBreak: "break-word",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          display: "-webkit-box",
+                          WebkitLineClamp: compact ? 1 : 2,
+                          WebkitBoxOrient: "vertical",
+                        }}
+                      >
+                        {truncateText(message.text, maxMessageLength)}
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <IconButton
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onUnpin(message.id);
+                    }}
+                    data-testid="unpin-button"
+                    title="Unpin message"
+                    aria-label={`Unpin message: ${message.text.substring(0, 30)}...`}
+                    sx={{
+                      color: "#64748b",
+                      marginLeft: "auto",
+                      flexShrink: 0,
+                      "&:hover": {
+                        backgroundColor: "#fee2e2",
+                        color: "#b91c1c",
+                      },
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        ) : (
+          <Box sx={{ px: 1, py: 0.5 }}>
+            <Typography variant="caption" sx={{ color: "#64748b" }}>
+              {pinnedMessages.length} pinned {pinnedMessages.length === 1 ? "message" : "messages"} hidden.
+            </Typography>
+          </Box>
+        )}
       </Paper>
 
       {/* Clear All Confirmation Dialog */}
