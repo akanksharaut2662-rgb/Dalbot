@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dalbot Quick Chat</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app" aria-label="Dalbot browser extension chat">
+      <header class="app__header">
+        <h1>Dalbot</h1>
+      </header>
+
+      <details class="settings">
+        <summary>API Settings</summary>
+        <label for="apiBaseUrl">API Base URL</label>
+        <input id="apiBaseUrl" type="url" placeholder="https://your-domain.com" />
+        <button id="saveSettings" type="button">Save</button>
+      </details>
+
+      <section id="chatMessages" class="messages" aria-live="polite"></section>
+
+      <form id="chatForm" class="composer">
+        <textarea
+          id="chatInput"
+          rows="2"
+          placeholder="Ask Dalbot a question..."
+          aria-label="Message Dalbot"
+          required
+        ></textarea>
+        <button id="sendButton" type="submit">Send</button>
+      </form>
+
+      <p id="statusText" class="status" role="status"></p>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

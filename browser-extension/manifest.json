@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Dalbot Quick Chat",
+  "version": "1.0.0",
+  "description": "Ask Dalbot from your browser toolbar without opening the main website.",
+  "action": {
+    "default_title": "Dalbot",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://*.dal.ca/*",
+    "https://*.dalhousie.ca/*",
+    "https://*/*",
+    "http://localhost:3000/*"
+  ]
+}
