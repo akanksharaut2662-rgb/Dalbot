@@ -511,67 +511,64 @@ export default function Chatbot({
                           justifyContent: msg.role === "user" ? "flex-end" : "flex-start",
                           mb: 1.5,
                           alignItems: "flex-start",
+                          display: "flex",
+                          gap: 1,
+                          ...(msg.role === "user" && {
+                            flexDirection: "row-reverse",
+                          }),
                         }}
                       >
                         <Box
                           sx={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            gap: 1,
+                            px: { xs: 1.5, sm: 2 },
+                            py: 1.25,
+                            borderRadius: 2,
+                            bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
+                            color: msg.role === "user" ? "primary.contrastText" : "text.primary",
                             maxWidth: { xs: "92%", sm: "88%", md: "85%" },
-                            ...(msg.role === "user" && {
-                              flexDirection: "row-reverse",
-                            }),
+                            minWidth: 0,
                           }}
+                          data-testid="pinned-message-item"
                         >
-                          <Box
+                          <Typography
+                            variant="body2"
                             sx={{
-                              px: { xs: 1.5, sm: 2 },
-                              py: 1.25,
-                              borderRadius: 2,
-                              bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
-                              color: msg.role === "user" ? "primary.contrastText" : "text.primary",
-                              flex: 1,
-                              minWidth: 0,
+                              wordBreak: "break-word",
+                              fontSize: { xs: "0.875rem", sm: "0.9rem" },
                             }}
-                            data-testid="pinned-message-item"
                           >
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                wordBreak: "break-word",
-                                fontSize: { xs: "0.875rem", sm: "0.9rem" },
-                              }}
-                            >
-                              {msg.text}
-                            </Typography>
-                          </Box>
-                          <IconButton
-                            size="small"
-                            onClick={() => handlePinMessage(msg)}
-                            data-testid="pin-message-button"
-                            title={isMessagePinned(msg) ? "Unpin message" : "Pin message"}
-                            sx={{
-                              color: isMessagePinned(msg) ? "#f39c12" : "action.active",
-                              flexShrink: 0,
-                              mt: 0.5,
-                            }}
-                            className={isMessagePinned(msg) ? "pinned" : ""}
-                          >
-                            {isMessagePinned(msg) ? (
-                              <PushPinIcon
-                                fontSize="small"
-                                data-testid="pin-icon"
-                                className="filled"
-                              />
-                            ) : (
-                              <PushPinOutlinedIcon
-                                fontSize="small"
-                                data-testid="pin-icon"
-                              />
-                            )}
-                          </IconButton>
+                            {msg.text}
+                          </Typography>
                         </Box>
+                        <IconButton
+                          size="small"
+                          onClick={() => handlePinMessage(msg)}
+                          data-testid="pin-message-button"
+                          title={isMessagePinned(msg) ? "Unpin message" : "Pin message"}
+                          sx={{
+                            color: isMessagePinned(msg) ? "#f39c12" : "action.active",
+                            flexShrink: 0,
+                            mt: 0.5,
+                            opacity: 0.6,
+                            "&:hover": {
+                              opacity: 1,
+                            },
+                          }}
+                          className={isMessagePinned(msg) ? "pinned" : ""}
+                        >
+                          {isMessagePinned(msg) ? (
+                            <PushPinIcon
+                              fontSize="small"
+                              data-testid="pin-icon"
+                              className="filled"
+                            />
+                          ) : (
+                            <PushPinOutlinedIcon
+                              fontSize="small"
+                              data-testid="pin-icon"
+                            />
+                          )}
+                        </IconButton>
                       </ListItem>
                     ))}
                     {isTyping && (
