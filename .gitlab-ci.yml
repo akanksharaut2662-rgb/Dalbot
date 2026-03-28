@@ -59,6 +59,7 @@ test-job:
 run-dpy-job:
   stage: run-dpy
   image: python:3.12
+  before_script: []
   script:
     - echo "===== RUN-DPY STAGE ====="
     - apt-get update && apt-get install -y curl unzip
@@ -82,6 +83,7 @@ run-dpy-job:
 submit-dcode-job:
   stage: submit-dcode
   image: python:3.10-alpine
+  before_script: []
   needs:
     - run-dpy-job
   script:
@@ -94,6 +96,7 @@ submit-dcode-job:
 # --------------------
 deploy-job:
   stage: deploy
+  before_script: []
   environment: production
   script:
     - echo "===== DEPLOY STAGE ====="
