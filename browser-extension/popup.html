@@ -3,21 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dalbot Quick Chat</title>
+    <title>Dal Chat</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main class="app" aria-label="Dalbot browser extension chat">
+    <main class="app" aria-label="Dal Chat browser extension chat">
       <header class="app__header">
-        <h1>Dalbot</h1>
+        <div class="brand">
+          <img class="app__logo" src="assets/dalhousie.jfif" alt="Dalhousie logo" />
+          <div>
+            <h1>Dal Chat</h1>
+            <p class="brand__subtitle">Ask questions instantly</p>
+          </div>
+        </div>
+        <button id="settingsToggle" class="header-action" type="button" aria-expanded="false">
+          Settings
+        </button>
       </header>
 
-      <details class="settings">
-        <summary>API Settings</summary>
+      <section id="settingsPanel" class="settings" hidden>
+        <h2>API Settings</h2>
         <label for="apiBaseUrl">API Base URL</label>
         <input id="apiBaseUrl" type="url" placeholder="https://your-domain.com" />
-        <button id="saveSettings" type="button">Save</button>
-      </details>
+        <div class="settings__actions">
+          <button id="saveSettings" type="button">Save</button>
+        </div>
+      </section>
 
       <section id="chatMessages" class="messages" aria-live="polite"></section>
 
@@ -25,8 +36,8 @@
         <textarea
           id="chatInput"
           rows="2"
-          placeholder="Ask Dalbot a question..."
-          aria-label="Message Dalbot"
+          placeholder="Ask Dal Chat a question..."
+          aria-label="Message Dal Chat"
           required
         ></textarea>
         <button id="sendButton" type="submit">Send</button>

@@ -1,4 +1,4 @@
-const GREETING_TEXT = "Hi! I am Dalbot. Ask me anything about programs, admissions, fees, housing, or campus life.";
+const GREETING_TEXT = "Hi! I am Dal Chat. Ask me anything about programs, admissions, fees, housing, or campus life.";
 
 export function buildInitialState() {
   return {
@@ -22,7 +22,7 @@ export function canSubmitMessage(text, isLoading) {
 export function createTypingIndicator() {
   return {
     role: "assistant",
-    text: "Dalbot is typing...",
+    text: "Dal Chat is typing...",
     typing: true,
   };
 }

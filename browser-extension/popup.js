@@ -14,6 +14,8 @@ const els = {
   chatMessages: document.getElementById("chatMessages"),
   sendButton: document.getElementById("sendButton"),
   statusText: document.getElementById("statusText"),
+  settingsToggle: document.getElementById("settingsToggle"),
+  settingsPanel: document.getElementById("settingsPanel"),
   apiBaseUrl: document.getElementById("apiBaseUrl"),
   saveSettings: document.getElementById("saveSettings"),
 };
@@ -74,7 +76,7 @@ async function handleSubmit(event) {
   renderMessages();
 
   setLoading(true);
-  setStatus("Connecting to Dalbot...");
+  setStatus("Connecting to Dal Chat...");
 
   const typingMarker = createTypingIndicator();
   state = appendMessage(state, typingMarker);
@@ -101,7 +103,7 @@ async function handleSubmit(event) {
       ...state,
       messages: state.messages
         .filter((m) => !m.typing)
-        .concat({ role: "assistant", text: "Sorry, I could not connect to Dalbot right now." }),
+        .concat({ role: "assistant", text: "Sorry, I could not connect to Dal Chat right now." }),
     };
     setStatus(error.message || "Failed to connect.");
   } finally {
@@ -114,6 +116,12 @@ async function init() {
   const storedApiUrl = await getStoredApiBaseUrl();
   els.apiBaseUrl.value = storedApiUrl;
 
+  els.settingsToggle.addEventListener("click", () => {
+    const expanded = els.settingsToggle.getAttribute("aria-expanded") === "true";
+    els.settingsToggle.setAttribute("aria-expanded", String(!expanded));
+    els.settingsPanel.hidden = expanded;
+  });
+
   els.chatForm.addEventListener("submit", handleSubmit);
   els.saveSettings.addEventListener("click", async () => {
     const url = (els.apiBaseUrl.value || "").trim();
@@ -122,6 +130,8 @@ async function init() {
       return;
     }
     await saveApiBaseUrl(url);
+    els.settingsPanel.hidden = true;
+    els.settingsToggle.setAttribute("aria-expanded", "false");
     setStatus("API URL saved.");
   });
 

@@ -1,11 +1,21 @@
 {
   "manifest_version": 3,
-  "name": "Dalbot Quick Chat",
+  "name": "Dal Chat",
   "version": "1.0.0",
-  "description": "Ask Dalbot from your browser toolbar without opening the main website.",
+  "description": "Ask Dal Chat from your browser toolbar without opening the main website.",
+  "icons": {
+    "16": "assets/dalhousie.jfif",
+    "32": "assets/dalhousie.jfif",
+    "48": "assets/dalhousie.jfif",
+    "128": "assets/dalhousie.jfif"
+  },
   "action": {
-    "default_title": "Dalbot",
-    "default_popup": "popup.html"
+    "default_title": "Dal Chat",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/dalhousie.jfif",
+      "32": "assets/dalhousie.jfif"
+    }
   },
   "permissions": ["storage"],
   "host_permissions": [
