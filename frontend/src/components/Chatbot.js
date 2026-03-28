@@ -546,12 +546,19 @@ export default function Chatbot({
                           data-testid="pin-message-button"
                           title={isMessagePinned(msg) ? "Unpin message" : "Pin message"}
                           sx={{
-                            color: isMessagePinned(msg) ? "#f39c12" : "action.active",
+                            color: isMessagePinned(msg) ? "#f39c12" : "#999",
                             flexShrink: 0,
                             mt: 0.5,
-                            opacity: 0.6,
+                            padding: "8px",
+                            border: "1px solid #ddd",
+                            borderRadius: "4px",
+                            backgroundColor: isMessagePinned(msg) ? "#fff9e6" : "#fafafa",
+                            transition: "all 0.2s ease",
                             "&:hover": {
-                              opacity: 1,
+                              backgroundColor: "#fff3cd",
+                              borderColor: "#f39c12",
+                              color: "#f39c12",
+                              transform: "scale(1.1)",
                             },
                           }}
                           className={isMessagePinned(msg) ? "pinned" : ""}
