@@ -38,6 +38,33 @@ function renderMessages() {
     const div = document.createElement("div");
     div.className = `message message--${message.role}`;
     div.textContent = message.text;
+
+    if (message.role === "assistant" && Array.isArray(message.sources) && message.sources.length > 0) {
+      const heading = document.createElement("p");
+      heading.className = "message__sources-title";
+      heading.textContent = "Sources";
+      div.appendChild(heading);
+
+      const list = document.createElement("ul");
+      list.className = "message__sources";
+
+      message.sources.forEach((source) => {
+        if (!source?.url) return;
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = source.title || source.url;
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+
+      if (list.children.length > 0) {
+        div.appendChild(list);
+      }
+    }
+
     els.chatMessages.appendChild(div);
   });
   els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
@@ -129,7 +156,7 @@ async function submitUserMessage(trimmed, { followUpSelections = [], followUpOth
       ...state,
       messages: state.messages
         .filter((m) => !m.typing)
-        .concat({ role: "assistant", text: result.text }),
+        .concat({ role: "assistant", text: result.text, sources: result.sources || [] }),
     };
 
     pendingFollowUpOptions = result.followUpOptions || [];

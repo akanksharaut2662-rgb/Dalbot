@@ -187,6 +187,27 @@ body {
   color: #0f172a;
 }
 
+.message__sources-title {
+  margin: 10px 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.message__sources {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.message__sources a {
+  color: #1d4ed8;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
 .composer {
   display: flex;
   gap: 8px;
