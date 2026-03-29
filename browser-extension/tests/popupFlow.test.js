@@ -47,5 +47,5 @@ test("statusFromAssistantResult prefers clarification prompt when active", () =>
   assert.equal(status, "Choose a follow-up option or type extra details.");
 
   const status2 = statusFromAssistantResult({ awaitingClarification: false });
-  assert.equal(status2, "Connected");
+  assert.equal(status2, "");
 });
