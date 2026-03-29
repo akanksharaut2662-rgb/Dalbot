@@ -6,7 +6,7 @@
 body {
   margin: 0;
   width: 380px;
-  min-height: 540px;
+  min-height: 460px;
   background: radial-gradient(circle at top, #e8f1ff 0%, #f8fafc 42%, #f8fafc 100%);
 }
 
