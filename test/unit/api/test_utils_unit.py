@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from api import utils
+from app_api.core import utils
 
 
 def test_chunk_text_empty_and_small_input():
@@ -38,7 +38,7 @@ def test_save_file_to_db_success_commits():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("api.utils.get_connection", return_value=mock_conn):
+    with patch("app_api.core.utils.get_connection", return_value=mock_conn):
         result = utils.save_file_to_db(file_data)
 
     assert result is True
@@ -63,7 +63,7 @@ def test_save_file_to_db_failure_rolls_back():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("api.utils.get_connection", return_value=mock_conn):
+    with patch("app_api.core.utils.get_connection", return_value=mock_conn):
         result = utils.save_file_to_db(file_data)
 
     assert result is False

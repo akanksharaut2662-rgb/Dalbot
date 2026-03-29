@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from agent import embeddings
+from rag import embeddings_service as embeddings
 
 
 def test_get_embedding_empty_text_returns_none():
@@ -14,14 +14,14 @@ def test_get_embedding_success_uses_model_and_tolist():
     fake_model = MagicMock()
     fake_model.encode.return_value = fake_vec
 
-    with patch("agent.embeddings._get_local_model", return_value=fake_model):
+    with patch("rag.embeddings_service._get_local_model", return_value=fake_model):
         result = embeddings.get_embedding("hello world")
 
     assert result == [0.1, 0.2]
 
 
 def test_get_embedding_exception_returns_none():
-    with patch("agent.embeddings._get_local_model", side_effect=Exception("no model")):
+    with patch("rag.embeddings_service._get_local_model", side_effect=Exception("no model")):
         assert embeddings.get_embedding("hello") is None
 
 
