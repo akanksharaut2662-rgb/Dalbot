@@ -34,6 +34,9 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PushPinIcon from "@mui/icons-material/PushPin";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import Tooltip from "@mui/material/Tooltip";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import { useThemeMode } from "@/components/ThemeRegistry";
 import PinnedMessagesPanel from "./PinnedMessagesPanel";
 import { createMessagePinManager } from "../lib/messagePinning.mjs";
 
@@ -178,6 +181,7 @@ function ReactionRow({ messageKey, reaction, onHelpful, onSupport }) {
 
 export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const theme = useTheme();
+  const { mode, toggleTheme } = useThemeMode();
   const isRightDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("md"));
   const isLeftDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("sm"));
   const isCompactSend = useMediaQuery(theme.breakpoints.down("sm"));
@@ -386,7 +390,6 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
-
         return getSuggestions(userText, text);
        })
       .then((suggestions) => {
@@ -881,17 +884,27 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           </Typography>
         </Box>
 
-        {isRightDrawerBreakpoint && (
-          <IconButton
-            size="small"
-            aria-label="Open FAQ and quick links"
-            onClick={() => setFaqDrawerOpen(true)}
-          >
-            <HelpOutlineIcon />
-          </IconButton>
-        )}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Tooltip title={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}>
+            <IconButton
+              size="small"
+              aria-label="Toggle theme"
+              onClick={toggleTheme}
+            >
+              {mode === "dark" ? <LightModeIcon /> : <DarkModeIcon />}
+            </IconButton>
+          </Tooltip>
+          {isRightDrawerBreakpoint && (
+            <IconButton
+              size="small"
+              aria-label="Open FAQ and quick links"
+              onClick={() => setFaqDrawerOpen(true)}
+            >
+              <HelpOutlineIcon />
+            </IconButton>
+          )}
+        </Box>
       </Box>
-
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
         {!isLeftDrawerBreakpoint && (
           <Box
@@ -1271,4 +1284,3 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     </Box>
   );
 }
-
