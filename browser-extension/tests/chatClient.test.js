@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   buildChatPayload,
+  normalizeFollowUpOptions,
   normalizeSources,
   requestChatReply,
 } from "../src/chatClient.js";
@@ -22,12 +23,33 @@ test("buildChatPayload formats message and history for API", () => {
   });
 });
 
+test("buildChatPayload includes follow-up fields when provided", () => {
+  const payload = buildChatPayload(
+    "Need more detail",
+    [{ role: "user", text: "Start" }],
+    ["Admission requirements"],
+    "Tell me for international students"
+  );
+
+  assert.deepEqual(payload, {
+    message: "Need more detail",
+    history: [{ role: "user", text: "Start" }],
+    follow_up_selections: ["Admission requirements"],
+    follow_up_other: "Tell me for international students",
+  });
+});
+
 test("normalizeSources always returns an array", () => {
   assert.deepEqual(normalizeSources(undefined), []);
   assert.deepEqual(normalizeSources(null), []);
   assert.deepEqual(normalizeSources([{ title: "Programs", url: "https://example.com" }]), [
     { title: "Programs", url: "https://example.com" },
   ]);
+});
+
+test("normalizeFollowUpOptions returns valid string options", () => {
+  assert.deepEqual(normalizeFollowUpOptions(undefined), []);
+  assert.deepEqual(normalizeFollowUpOptions(["A", "", 1, "B"]), ["A", "B"]);
 });
 
 test("requestChatReply posts to /api/chat and returns normalized response", async () => {
@@ -39,6 +61,8 @@ test("requestChatReply posts to /api/chat and returns normalized response", asyn
       json: async () => ({
         text: "Sample answer",
         sources: [{ title: "Dal", url: "https://dal.ca" }],
+        needs_clarification: true,
+        follow_up_options: ["Programs", "Admissions"],
       }),
     };
   };
@@ -58,4 +82,6 @@ test("requestChatReply posts to /api/chat and returns normalized response", asyn
   assert.equal(parsedBody.message, "What is MACS?");
   assert.equal(result.text, "Sample answer");
   assert.equal(result.sources.length, 1);
+  assert.equal(result.needsClarification, true);
+  assert.deepEqual(result.followUpOptions, ["Programs", "Admissions"]);
 });
