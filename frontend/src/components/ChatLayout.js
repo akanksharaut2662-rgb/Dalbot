@@ -342,7 +342,6 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
-
         return getSuggestions(userText, text);
        })
       .then((suggestions) => {
@@ -769,7 +768,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             </IconButton>
           )}
         </Box>
-
+      </Box>
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
         {!isLeftDrawerBreakpoint && (
           <Box
@@ -1106,4 +1105,3 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     </Box>
   );
 }
-
