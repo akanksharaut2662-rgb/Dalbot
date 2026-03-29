@@ -32,6 +32,9 @@ import MicIcon from "@mui/icons-material/Mic";
 import StopIcon from "@mui/icons-material/Stop";
 import DownloadIcon from "@mui/icons-material/Download";
 import Tooltip from "@mui/material/Tooltip";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import { useThemeMode } from "@/components/ThemeRegistry";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -173,6 +176,7 @@ function ReactionRow({ messageKey, reaction, onHelpful, onSupport, snack }) {
 
 export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const theme = useTheme();
+  const { mode, toggleTheme } = useThemeMode();
   const isRightDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("md"));
   const isLeftDrawerBreakpoint = useMediaQuery(theme.breakpoints.down("sm"));
   const isCompactSend = useMediaQuery(theme.breakpoints.down("sm"));
@@ -745,16 +749,26 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           </Typography>
         </Box>
 
-        {isRightDrawerBreakpoint && (
-          <IconButton
-            size="small"
-            aria-label="Open FAQ and quick links"
-            onClick={() => setFaqDrawerOpen(true)}
-          >
-            <HelpOutlineIcon />
-          </IconButton>
-        )}
-      </Box>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Tooltip title={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}>
+            <IconButton
+              size="small"
+              aria-label="Toggle theme"
+              onClick={toggleTheme}
+            >
+              {mode === "dark" ? <LightModeIcon /> : <DarkModeIcon />}
+            </IconButton>
+          </Tooltip>
+          {isRightDrawerBreakpoint && (
+            <IconButton
+              size="small"
+              aria-label="Open FAQ and quick links"
+              onClick={() => setFaqDrawerOpen(true)}
+            >
+              <HelpOutlineIcon />
+            </IconButton>
+          )}
+        </Box>
 
       <Box sx={{ flex: 1, minHeight: 0, display: "flex", overflow: "hidden" }}>
         {!isLeftDrawerBreakpoint && (
