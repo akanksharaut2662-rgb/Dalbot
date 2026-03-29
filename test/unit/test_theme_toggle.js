@@ -8,15 +8,15 @@ let failed = 0;
 
 function assert(condition, message) {
   if (condition) {
-    console.log(`  ✓ ${message}`);
+    console.log(`  ${message}`);
     passed++;
   } else {
-    console.error(`  ✗ ${message}`);
+    console.error(` ${message}`);
     failed++;
   }
 }
 
-// Simulate the theme mode logic we're about to build
+// Simulate the theme mode logic 
 function getThemeMode(stored) {
   if (stored === "dark") return "dark";
   if (stored === "light") return "light";
