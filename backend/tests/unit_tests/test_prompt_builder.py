@@ -3,7 +3,7 @@ import os
 import pytest
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from agent.prompt_builder import build_prompt
+from llm.prompt_builder import build_prompt
 
 
 def test_prompt_contains_query_and_context():

@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from database.connection import get_connection
-from data_collector.files.content_storage import import_json_to_db
+from data_collector.persistence.page_storage import import_json_to_db
 
 CHUNK_SIZE = 1000
 

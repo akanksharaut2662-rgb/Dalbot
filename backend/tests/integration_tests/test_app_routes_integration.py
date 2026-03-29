@@ -45,7 +45,7 @@ def test_save_file_endpoint_generates_chunks_when_missing(client):
 def test_crawler_trigger_and_job_status_with_admin_key(client, monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
 
-    with patch("api.crawler_api.run_scraping_task", return_value=None):
+    with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
         trigger = client.post(
             "/crawler/scrape",
             json={"scope": "programs", "max_pages": 10, "incremental": True, "download_files": False},
@@ -76,7 +76,7 @@ def test_crawler_stats_endpoint_with_mocked_database(client):
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("api.crawler_api.get_connection", return_value=mock_conn):
+    with patch("app_api.routes.crawler.get_connection", return_value=mock_conn):
         response = client.get("/crawler/stats")
 
     assert response.status_code == 200

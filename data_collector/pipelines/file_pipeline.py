@@ -1,8 +1,8 @@
 
-from ..files.downloader import download
-from ..files.extractor import extract_text
-from ..files.cleaner import clean_text
-from ..files.storage import save_to_database
+from ..file_processing.downloader import download
+from ..file_processing.extractor import extract_text
+from ..file_processing.cleaner import clean_text
+from ..persistence.file_storage import save_to_database
 
 from pathlib import Path
 

@@ -22,7 +22,7 @@ jobs:
         run: pip install -r requirements.txt pytest
 
       - name: Run tests
-        run: pytest test/ -v --ignore=test/test_imported_data.py
+        run: pytest test/ -v --ignore=test/data_collector/test_imported_data.py
 
   frontend:
     runs-on: ubuntu-latest

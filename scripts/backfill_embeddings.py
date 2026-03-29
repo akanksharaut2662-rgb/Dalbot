@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from database.connection import get_connection
-from agent.embeddings import get_embedding, embeddings_available
+from rag.embeddings_service import get_embedding, embeddings_available
 
 RATE_LIMIT_DELAY = 0  # Local model; no API rate limit
 
