@@ -1,0 +1,256 @@
+:root {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: #0f172a;
+}
+
+body {
+  margin: 0;
+  width: 380px;
+  min-height: 460px;
+  background: radial-gradient(circle at top, #e8f1ff 0%, #f8fafc 42%, #f8fafc 100%);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.app__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.app__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app__header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.brand__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.header-action {
+  border: 0;
+  background: transparent;
+  color: #334155;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.header-action__icon {
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+}
+
+.header-action__icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: currentColor;
+}
+
+.header-action:hover {
+  background: #eef2ff;
+}
+
+.settings {
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.settings h2 {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+.settings label {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.settings input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.settings button,
+.composer button {
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.settings__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.messages {
+  height: 304px;
+  overflow: auto;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.follow-up-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.follow-up-options button {
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.follow-up-options button:hover {
+  background: #dbeafe;
+}
+
+.message {
+  max-width: 90%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message--user {
+  margin-left: auto;
+  background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+}
+
+.message--assistant {
+  margin-right: auto;
+  background: #eef2f7;
+  color: #0f172a;
+}
+
+.message__sources-title {
+  margin: 10px 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.message__sources {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.message__sources a {
+  color: #1d4ed8;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.composer input {
+  flex: 1;
+  border: 1px solid #d0d8e5;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  height: 48px;
+  font-size: 0.95rem;
+}
+
+.composer button {
+  height: 48px;
+  min-width: 92px;
+  align-self: auto;
+}
+
+.composer input:focus,
+.settings input:focus {
+  outline: none;
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #475569;
+  padding: 0 2px;
+  display: none;
+}
+
+.status--visible {
+  display: block;
+}
+
+/* Settings are intentionally hidden for now. */
+#settingsToggle,
+#settingsPanel {
+  display: none !important;
+}
