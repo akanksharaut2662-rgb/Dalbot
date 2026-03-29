@@ -39,6 +39,7 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { useThemeMode } from "@/components/ThemeRegistry";
 import PinnedMessagesPanel from "./PinnedMessagesPanel";
 import { createMessagePinManager } from "../lib/messagePinning.mjs";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -211,6 +212,8 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const messagesEndRef = useRef(null);
   const messageRefs = useRef({});
   const recognitionRef = useRef(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
+  const listRef = useRef(null);
 
   useEffect(() => {
     fetch("/api/dal-info")
@@ -631,6 +634,17 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     return () => cancelAnimationFrame(raf);
   }, [pendingScrollMessageId, activeConversationId, currentMessages.length, scrollToMessage]);
 
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = list;
+      setShowScrollButton(scrollHeight - scrollTop - clientHeight > 100);
+    };
+    list.addEventListener("scroll", handleScroll);
+    return () => list.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleReaction = async (messageKey, type) => {
   setReactions((prev) => ({ ...prev, [messageKey]: type }));
 
@@ -956,6 +970,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             </Box>
           )}
           <List
+            ref={listRef}
             sx={{
               flex: 1,
               overflow: "auto",
@@ -963,6 +978,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               px: 2,
               display: "flex",
               flexDirection: "column",
+              position: "relative",
             }}
           >
             {currentMessages.length === 0 && !isTyping ? (
@@ -1118,6 +1134,33 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               </>
             )}
           </List>
+
+            {showScrollButton && (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  pb: 1,
+                }}
+              >
+                <Tooltip title="Scroll to latest message">
+                  <IconButton
+                    size="small"
+                    onClick={scrollToBottom}
+                    aria-label="Scroll to bottom"
+                    sx={{
+                      bgcolor: "background.paper",
+                      border: 1,
+                      borderColor: "divider",
+                      boxShadow: 2,
+                      "&:hover": { bgcolor: "action.hover" },
+                    }}
+                  >
+                    <KeyboardArrowDownIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            )}
 
             {!isTyping && suggestions.length > 0 && (
               <Box
