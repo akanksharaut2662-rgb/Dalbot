@@ -26,5 +26,5 @@ export function deriveClarificationState(result = {}) {
 export function statusFromAssistantResult({ awaitingClarification }) {
   return awaitingClarification
     ? "Choose a follow-up option or type extra details."
-    : "Connected";
+    : "";
 }

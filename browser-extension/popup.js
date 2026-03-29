@@ -141,7 +141,7 @@ async function submitUserMessage(trimmed, { followUpSelections = [], followUpOth
   renderFollowUpOptions();
 
   setLoading(true);
-  setStatus("Connecting to Dal Chat...");
+  setStatus("");
 
   const typingMarker = createTypingIndicator();
   state = appendMessage(state, typingMarker);

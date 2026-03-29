@@ -4,17 +4,17 @@
   "version": "1.0.0",
   "description": "Ask Dal Chat from your browser toolbar without opening the main website.",
   "icons": {
-    "16": "assets/dalhousie.jfif",
-    "32": "assets/dalhousie.jfif",
-    "48": "assets/dalhousie.jfif",
-    "128": "assets/dalhousie.jfif"
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
   },
   "action": {
     "default_title": "Dal Chat",
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "assets/dalhousie.jfif",
-      "32": "assets/dalhousie.jfif"
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png"
     }
   },
   "permissions": ["storage"],
