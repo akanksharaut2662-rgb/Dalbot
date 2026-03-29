@@ -31,10 +31,14 @@ import ContactSupportOutlinedIcon from "@mui/icons-material/ContactSupportOutlin
 import MicIcon from "@mui/icons-material/Mic";
 import StopIcon from "@mui/icons-material/Stop";
 import DownloadIcon from "@mui/icons-material/Download";
+import PushPinIcon from "@mui/icons-material/PushPin";
+import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import Tooltip from "@mui/material/Tooltip";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { useThemeMode } from "@/components/ThemeRegistry";
+import PinnedMessagesPanel from "./PinnedMessagesPanel";
+import { createMessagePinManager } from "../lib/messagePinning.mjs";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -45,6 +49,7 @@ const typingBounce = keyframes`
 `;
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
+import { loadChatState, saveChatState } from "../lib/chatPersistence.mjs";
 import { normalizeQuestionOptions } from "../lib/followUp.mjs";
 
 async function getSuggestions(userQuery, botResponse) {
@@ -127,7 +132,7 @@ const DUMMY_QUICK_LINKS = [
   { label: "Campus Map", href: "#" },
 ];
 
-function ReactionRow({ messageKey, reaction, onHelpful, onSupport, snack }) {
+function ReactionRow({ messageKey, reaction, onHelpful, onSupport }) {
   return (
     <Box
       sx={{
@@ -199,7 +204,12 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [suggestions, setSuggestions] = useState([]);
   const [selectedClarifyOptions, setSelectedClarifyOptions] = useState([]);
   const [clarifyOtherText, setClarifyOtherText] = useState("");
+  const [pinManager] = useState(() => createMessagePinManager());
+  const [pinnedMessages, setPinnedMessages] = useState([]);
+  const [pendingScrollMessageId, setPendingScrollMessageId] = useState(null);
+  const [storageReady, setStorageReady] = useState(false);
   const messagesEndRef = useRef(null);
+  const messageRefs = useRef({});
   const recognitionRef = useRef(null);
 
   useEffect(() => {
@@ -214,11 +224,49 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = loadChatState();
+    if (saved) {
+      setConversations(saved.conversations);
+      const aid = saved.activeConversationId;
+      const nextActive =
+        aid && saved.conversations.some((c) => c.id === aid)
+          ? aid
+          : saved.conversations[0].id;
+      setActiveConversationId(nextActive);
+      setReactions(
+        saved.reactions && typeof saved.reactions === "object" ? saved.reactions : {}
+      );
+      pinManager.clearAll();
+      for (const m of saved.pinnedMessages || []) {
+        if (m?.id) pinManager.pin(m);
+      }
+      setPinnedMessages(pinManager.getPinnedMessages());
+    }
+    setStorageReady(true);
+  }, [pinManager]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    saveChatState({
+      conversations,
+      activeConversationId,
+      pinnedMessages,
+      reactions,
+    });
+  }, [storageReady, conversations, activeConversationId, pinnedMessages, reactions]);
+
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
     [conversations, activeConversationId]
   );
   const currentMessages = activeConversation?.messages ?? [];
+  const activePinnedMessages = useMemo(() => {
+    if (!activeConversationId) return [];
+    const prefix = `${activeConversationId}-`;
+    return pinnedMessages.filter((msg) => typeof msg?.id === "string" && msg.id.startsWith(prefix));
+  }, [pinnedMessages, activeConversationId]);
   const latestMessage = currentMessages.length > 0 ? currentMessages[currentMessages.length - 1] : null;
   const latestAssistantMessage = latestMessage?.role === "assistant" ? latestMessage : null;
   const clarificationDropupOptions = useMemo(
@@ -494,6 +542,94 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       })
       .finally(() => setIsTyping(false));
   };
+
+  const isMessagePinned = (messageKey) => pinManager.isPinned(messageKey);
+
+  const getRelatedUserQuestion = (assistantMessageKey) => {
+    const match = String(assistantMessageKey).match(/^(.*)-(\d+)$/);
+    if (!match) return "";
+
+    const conversationId = match[1];
+    const assistantIndex = Number(match[2]);
+    if (!Number.isInteger(assistantIndex) || assistantIndex < 0) return "";
+
+    const conversation = conversations.find((c) => c.id === conversationId);
+    if (!conversation?.messages?.length) return "";
+
+    for (let i = assistantIndex - 1; i >= 0; i -= 1) {
+      const prior = conversation.messages[i];
+      if (prior?.role === "user" && typeof prior.text === "string" && prior.text.trim()) {
+        return prior.text.trim();
+      }
+    }
+    return "";
+  };
+
+  const handleTogglePin = (messageKey, message) => {
+    if (pinManager.isPinned(messageKey)) {
+      pinManager.unpin(messageKey);
+    } else {
+      pinManager.pin({
+        ...message,
+        id: messageKey,
+        relatedQuestion: getRelatedUserQuestion(messageKey),
+      });
+    }
+    setPinnedMessages(pinManager.getPinnedMessages());
+  };
+
+  const handleUnpinMessage = (messageId) => {
+    if (pinManager.unpin(messageId)) {
+      setPinnedMessages(pinManager.getPinnedMessages());
+    }
+  };
+
+  const handleClearAllPins = () => {
+    if (!activeConversationId) return;
+    const prefix = `${activeConversationId}-`;
+    pinnedMessages.forEach((msg) => {
+      if (typeof msg?.id === "string" && msg.id.startsWith(prefix)) {
+        pinManager.unpin(msg.id);
+      }
+    });
+    setPinnedMessages(pinManager.getPinnedMessages());
+  };
+
+  const scrollToMessage = useCallback((messageId) => {
+    const target = messageRefs.current[messageId];
+    if (!target) return false;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    return true;
+  }, []);
+
+  const handlePinnedMessageClick = (messageId) => {
+    if (!messageId) return;
+    const match = String(messageId).match(/^(.*)-(\d+)$/);
+    if (!match) return;
+
+    const messageConversationId = match[1];
+    setPendingScrollMessageId(messageId);
+
+    if (messageConversationId !== activeConversationId) {
+      setActiveConversationId(messageConversationId);
+    } else {
+      requestAnimationFrame(() => {
+        if (scrollToMessage(messageId)) {
+          setPendingScrollMessageId(null);
+        }
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!pendingScrollMessageId) return;
+    const raf = requestAnimationFrame(() => {
+      if (scrollToMessage(pendingScrollMessageId)) {
+        setPendingScrollMessageId(null);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [pendingScrollMessageId, activeConversationId, currentMessages.length, scrollToMessage]);
 
   const handleReaction = async (messageKey, type) => {
   setReactions((prev) => ({ ...prev, [messageKey]: type }));
@@ -808,6 +944,17 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             bgcolor: "background.default",
           }}
         >
+          {activePinnedMessages.length > 0 && (
+            <Box sx={{ px: 2, pt: 2, pb: 0 }}>
+              <PinnedMessagesPanel
+                pinnedMessages={activePinnedMessages}
+                onUnpin={handleUnpinMessage}
+                onClearAll={handleClearAllPins}
+                onMessageClick={handlePinnedMessageClick}
+                compact={isLeftDrawerBreakpoint}
+              />
+            </Box>
+          )}
           <List
             sx={{
               flex: 1,
@@ -838,9 +985,22 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               </Box>
             ) : (
               <>
-                {currentMessages.map((msg, i) => (
+                {currentMessages.map((msg, i) => {
+                  const messageKey = `${activeConversationId}-${i}`;
+                  const messagePinned = isMessagePinned(messageKey);
+                  const canPinMessage = !(
+                    msg.role === "assistant" && i === 0 && msg.text === GREETING_MESSAGE.text
+                  );
+                  return (
                   <Box
                     key={i}
+                    ref={(el) => {
+                      if (el) {
+                        messageRefs.current[messageKey] = el;
+                      } else {
+                        delete messageRefs.current[messageKey];
+                      }
+                    }}
                     sx={{
                       display: "flex",
                       flexDirection: "column",
@@ -853,11 +1013,30 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                         maxWidth: { xs: "92%", sm: "85%" },
                         px: 2,
                         py: 1.25,
+                        pr: msg.role === "assistant" ? 6 : 2,
                         borderRadius: 2,
                         bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
                         color: msg.role === "user" ? "primary.contrastText" : "text.primary",
+                        position: "relative",
                       }}
                     >
+                      {msg.role === "assistant" && canPinMessage && (
+                        <Tooltip title={messagePinned ? "Unpin message" : "Pin message"}>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleTogglePin(messageKey, msg)}
+                            aria-label={messagePinned ? "Unpin message" : "Pin message"}
+                            sx={{
+                              position: "absolute",
+                              top: 6,
+                              right: 6,
+                              color: messagePinned ? "warning.main" : "text.secondary",
+                            }}
+                          >
+                            {messagePinned ? <PushPinIcon fontSize="small" /> : <PushPinOutlinedIcon fontSize="small" />}
+                          </IconButton>
+                        </Tooltip>
+                      )}
                       <Typography
                         variant="body2"
                         sx={{
@@ -898,11 +1077,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                         reaction={reactions[`${activeConversationId}-${i}`]}
                         onHelpful={(k) => handleReaction(k, "helpful")}
                         onSupport={(k) => handleReaction(k, "support")}
-                        snack={snack}
                       />
                     )}
                   </Box>
-                ))}
+                );
+                })}
                 {isTyping && (
                   <Box sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
                     <Box
