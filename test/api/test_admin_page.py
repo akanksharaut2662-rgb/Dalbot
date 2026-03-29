@@ -10,7 +10,7 @@ import os
 import unittest
 
 ADMIN_PAGE_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "frontend", "src", "app", "admin", "page.js"
+    os.path.dirname(__file__), "..", "..", "frontend", "src", "app", "admin", "page.js"
 )
 
 

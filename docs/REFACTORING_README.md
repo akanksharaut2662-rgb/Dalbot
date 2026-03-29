@@ -216,3 +216,65 @@ This refactor is justified because it directly resolves the reported `group03.ap
 - Lower coupling: `api/main.py` now depends on explicit feature packages rather than mixed sibling modules.
 - Better maintainability: API feature changes are isolated from scheduler/core changes.
 - Better testability: patch targets map directly to concern-specific modules.
+
+---
+
+## Refactoring 5: Feature Concentration In group03.test
+
+### 1. What The Report Found
+Design analysis reported a Feature Concentration smell in `group03.test`.
+
+- Smell: Feature concentration
+- Independent concern groups found in one component:
+  - `test_chat_api`
+  - `test_admin_page`
+  - `test_rag_chat_engine`
+  - `test_data_freshness`
+  - `test_admin_nav_urls`
+  - `test_admin_key`
+  - `test_program_pages_scraper`
+  - `test_scheduler`
+  - `test_rag_semantic_search`
+  - `test_imported_data`
+  - `test_graduate_studies`
+- Cohesion metric: `LCC = 1.0` (very low cohesion)
+
+This indicated the top-level `test` package mixed unrelated concern groups (API, RAG, scheduler, and data collector) in one flat component.
+
+### 2. What We Did To Solve It
+We reorganized the top-level tests into concern-focused subfolders while keeping test logic unchanged.
+
+### New structure
+- `test/api`
+  - `test_admin_key.py`
+  - `test_admin_nav_urls.py`
+  - `test_admin_page.py`
+  - `test_chat_api.py`
+  - `test_data_freshness.py`
+- `test/rag`
+  - `test_rag_chat_engine.py`
+  - `test_rag_semantic_search.py`
+- `test/data_collector`
+  - `test_program_pages_scraper.py`
+  - `test_imported_data.py`
+  - `test_graduate_studies.py`
+- `test/jobs`
+  - `test_scheduler.py`
+
+### Integration updates
+- Updated relative path calculations in moved tests (project root/file paths).
+- Updated CI test ignore path in `.github/workflows/actions.yml`.
+- Updated `test/TDD_README.md` examples and file references for new layout.
+
+### Validation
+- Full test suite passed after restructuring: `140 passed, 2 skipped`.
+- Re-ran DPy analysis and confirmed architecture feature concentration count is now `0`.
+- DPy generated no `group03_arch_smells.csv` in the output folder because there were no architecture smell instances to report.
+
+### 3. Justification
+This refactor is justified because it directly resolves the reported `group03.test` concentration smell and improves test architecture clarity.
+
+- Higher cohesion: each test folder now maps to one feature area.
+- Lower cognitive load: related tests are grouped predictably.
+- Better maintainability: future tests can be added to the proper concern group.
+- Behavior preserved: test assertions and runtime behavior remain unchanged.

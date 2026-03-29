@@ -3,7 +3,7 @@ import json
 import os
 from unittest.mock import mock_open, patch
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 STEP_C_OUTPUT = os.path.join(BASE_DIR, "output", "graduate_pages_content.json")
 STEP_E_OUTPUT = os.path.join(BASE_DIR, "output", "graduate_pages_content_extended.json")
