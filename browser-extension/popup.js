@@ -5,6 +5,12 @@ import {
   createTypingIndicator,
 } from "./src/popupController.js";
 import { requestChatReply } from "./src/chatClient.js";
+import {
+  buildAssistantMessage,
+  buildChatHistory,
+  deriveClarificationState,
+  statusFromAssistantResult,
+} from "./src/popupFlow.js";
 
 const DEFAULT_API_BASE_URL = "http://localhost:3000";
 const SHOW_SETTINGS = false;
@@ -143,7 +149,7 @@ async function submitUserMessage(trimmed, { followUpSelections = [], followUpOth
 
   try {
     const apiBaseUrl = (els.apiBaseUrl.value || DEFAULT_API_BASE_URL).trim();
-    const history = state.messages.filter((m) => !m.typing).map((m) => ({ role: m.role, text: m.text }));
+    const history = buildChatHistory(state.messages);
     const result = await requestChatReply({
       apiBaseUrl,
       message: trimmed,
@@ -156,18 +162,13 @@ async function submitUserMessage(trimmed, { followUpSelections = [], followUpOth
       ...state,
       messages: state.messages
         .filter((m) => !m.typing)
-        .concat({ role: "assistant", text: result.text, sources: result.sources || [] }),
+        .concat(buildAssistantMessage(result)),
     };
 
-    pendingFollowUpOptions = result.followUpOptions || [];
-    awaitingClarification = Boolean(result.needsClarification && pendingFollowUpOptions.length > 0);
+    ({ pendingFollowUpOptions, awaitingClarification } = deriveClarificationState(result));
     renderFollowUpOptions();
 
-    if (awaitingClarification) {
-      setStatus("Choose a follow-up option or type extra details.");
-    } else {
-      setStatus("Connected");
-    }
+    setStatus(statusFromAssistantResult({ awaitingClarification }));
   } catch (error) {
     pendingFollowUpOptions = [];
     awaitingClarification = false;
