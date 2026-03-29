@@ -46,6 +46,7 @@ const typingBounce = keyframes`
 `;
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
+import { loadChatState, saveChatState } from "../lib/chatPersistence.mjs";
 import { normalizeQuestionOptions } from "../lib/followUp.mjs";
 
 async function getSuggestions(userQuery, botResponse) {
@@ -202,6 +203,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [pinManager] = useState(() => createMessagePinManager());
   const [pinnedMessages, setPinnedMessages] = useState([]);
   const [pendingScrollMessageId, setPendingScrollMessageId] = useState(null);
+  const [storageReady, setStorageReady] = useState(false);
   const messagesEndRef = useRef(null);
   const messageRefs = useRef({});
   const recognitionRef = useRef(null);
@@ -217,6 +219,39 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = loadChatState();
+    if (saved) {
+      setConversations(saved.conversations);
+      const aid = saved.activeConversationId;
+      const nextActive =
+        aid && saved.conversations.some((c) => c.id === aid)
+          ? aid
+          : saved.conversations[0].id;
+      setActiveConversationId(nextActive);
+      setReactions(
+        saved.reactions && typeof saved.reactions === "object" ? saved.reactions : {}
+      );
+      pinManager.clearAll();
+      for (const m of saved.pinnedMessages || []) {
+        if (m?.id) pinManager.pin(m);
+      }
+      setPinnedMessages(pinManager.getPinnedMessages());
+    }
+    setStorageReady(true);
+  }, [pinManager]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    saveChatState({
+      conversations,
+      activeConversationId,
+      pinnedMessages,
+      reactions,
+    });
+  }, [storageReady, conversations, activeConversationId, pinnedMessages, reactions]);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
