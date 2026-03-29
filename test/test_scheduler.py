@@ -15,11 +15,11 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-import api.scheduler as sched_mod
+import app_api.jobs.scheduler as sched_mod
 
 
 class TestSchedulerSetup(unittest.TestCase):
-    """api.scheduler must configure a weekly refresh job via APScheduler."""
+    """app_api.jobs.scheduler must configure a weekly refresh job via APScheduler."""
 
     def test_scheduler_instance_exists(self):
         from apscheduler.schedulers.background import BackgroundScheduler
@@ -47,7 +47,7 @@ class TestSchedulerSetup(unittest.TestCase):
 class TestScheduledScrapeJob(unittest.TestCase):
     """The scheduled job function must trigger a scrape via the crawler."""
 
-    @patch("api.scheduler.UnifiedDalScraper")
+    @patch("app_api.jobs.scheduler.UnifiedDalScraper")
     def test_run_weekly_scrape_calls_scraper(self, mock_scraper_cls):
         mock_scraper = MagicMock()
         mock_scraper_cls.return_value = mock_scraper

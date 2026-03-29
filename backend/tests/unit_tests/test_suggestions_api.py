@@ -14,7 +14,7 @@ client = TestClient(app)
 
 def test_suggestions_returns_three_questions():
     """POST /suggestions should return a list of 3 follow-up questions."""
-    with patch("api.suggestions_api.generate_answer") as mock_llm:
+    with patch("app_api.routes.suggestions.generate_answer") as mock_llm:
         mock_llm.return_value = "What are the fees for MACS?\nWhen is the application deadline?\nIs MACS available online?"
         
         response = client.post("/suggestions", json={

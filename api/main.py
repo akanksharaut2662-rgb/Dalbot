@@ -7,14 +7,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.models import FileData, FileChunk
-from api.utils import save_file_to_db, chunk_text
-from api.crawler_api import router as crawler_router
-from api.support_api import router as support_router
-from api.chat_api import router as chat_router
-from api.scheduler import start_scheduler
+from app_api.core.models import FileData, FileChunk
+from app_api.core.utils import save_file_to_db, chunk_text
+from app_api.routes.crawler import router as crawler_router
+from app_api.routes.support import router as support_router
+from app_api.routes.chat import router as chat_router
+from app_api.jobs.scheduler import start_scheduler
 import logging
-from api.suggestions_api import router as suggestions_router 
+from app_api.routes.suggestions import router as suggestions_router 
 
 
 

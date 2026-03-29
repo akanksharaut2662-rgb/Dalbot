@@ -30,7 +30,7 @@ def _make_mock_cursor(fetchone_values, fetchall_values):
 class TestStatsLastUpdated(unittest.TestCase):
     """GET /crawler/stats must include last_updated and next_scheduled."""
 
-    @patch("api.crawler_api.get_connection")
+    @patch("app_api.routes.crawler.get_connection")
     def test_stats_contains_last_updated_field(self, mock_conn):
         mock_cursor = _make_mock_cursor(
             fetchone_values=[
@@ -52,7 +52,7 @@ class TestStatsLastUpdated(unittest.TestCase):
         self.assertIn("last_updated", data)
         self.assertIsNotNone(data["last_updated"])
 
-    @patch("api.crawler_api.get_connection")
+    @patch("app_api.routes.crawler.get_connection")
     def test_stats_contains_next_scheduled_field(self, mock_conn):
         mock_cursor = _make_mock_cursor(
             fetchone_values=[
@@ -74,7 +74,7 @@ class TestStatsLastUpdated(unittest.TestCase):
         self.assertIn("next_scheduled", data)
         self.assertIsNotNone(data["next_scheduled"])
 
-    @patch("api.crawler_api.get_connection")
+    @patch("app_api.routes.crawler.get_connection")
     def test_stats_last_updated_is_none_when_no_scrapes(self, mock_conn):
         mock_cursor = _make_mock_cursor(
             fetchone_values=[
@@ -92,7 +92,7 @@ class TestStatsLastUpdated(unittest.TestCase):
         data = response.json()
         self.assertIsNone(data["last_updated"])
 
-    @patch("api.crawler_api.get_connection")
+    @patch("app_api.routes.crawler.get_connection")
     def test_next_scheduled_is_always_present(self, mock_conn):
         """next_scheduled should appear even when there are no scrapes yet."""
         mock_cursor = _make_mock_cursor(

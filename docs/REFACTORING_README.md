@@ -103,3 +103,116 @@ This refactor is justified because it directly addresses the reported test-compo
 - Lower cognitive load: developers can find related tests faster.
 - Better scalability: new tests can be added under the correct concern without reintroducing a mixed component.
 - Behavior preserved: only test placement/naming changed; assertions and coverage intent remain the same.
+
+---
+
+## Refactoring 3: Feature Concentration In group03.agent
+
+### 1. What The Report Found
+Design analysis reported a Feature Concentration smell in `group03.agent`.
+
+- Smell: Feature concentration
+- Independent concern groups found in one component:
+  - `agent`
+  - `chat_engine`
+  - `config`
+  - `embeddings`
+  - `semantic_search`
+  - `tools`
+- Cohesion metric: `LCC = 1.0` (very low cohesion)
+
+This indicated the `agent` package mixed orchestration, retrieval, embeddings, and placeholder utilities in one low-cohesion component.
+
+### 2. What We Did To Solve It
+We separated AI concerns into dedicated service packages and reduced `agent` to chat orchestration responsibilities.
+
+### New structure
+- `llm`
+  - `client.py`
+  - `prompt_builder.py`
+- `rag`
+  - `search_service.py`
+  - `embeddings_service.py`
+- `agent`
+  - `chat_engine.py` (kept as orchestrator)
+
+### Integration updates
+- Updated `agent/chat_engine.py` to import search from `rag.search_service` and LLM functions from `llm` modules.
+- Updated `api/suggestions_api.py` to use `llm.client.generate_answer` directly.
+- Updated embedding backfill script to use `rag.embeddings_service`.
+- Updated semantic-search and embedding tests to target `rag` modules directly.
+- Removed unused/empty `agent` modules that formed disconnected concern groups:
+  - `agent/agent.py`
+  - `agent/config.py`
+  - `agent/tools.py`
+  - `agent/semantic_search.py`
+  - `agent/embeddings.py`
+
+### Validation
+- Targeted tests passed after migration (chat/search/embedding paths).
+- Re-ran DPy analysis and confirmed `group03.agent` is no longer listed in architecture smells.
+- Architecture feature concentration count reduced from `3` to `2` (remaining: `group03.api`, `group03.test`).
+
+### 3. Justification
+This refactor is justified because it directly resolves the reported `group03.agent` concentration smell and improves boundary clarity.
+
+- Higher cohesion: retrieval and embeddings now live in `rag`; prompt/LLM behavior lives in `llm`.
+- Lower coupling: consumers import specific services instead of a broad mixed package.
+- Better maintainability: routing/chat orchestration changes are isolated from retrieval internals.
+- Better testability: search and embedding modules can be tested independently as service units.
+
+---
+
+## Refactoring 4: Feature Concentration In group03.api
+
+### 1. What The Report Found
+Design analysis reported a Feature Concentration smell in `group03.api`.
+
+- Smell: Feature concentration
+- Independent concern groups found in one component:
+  - `crawler_api`
+  - `chat_api`
+  - `support_api`
+  - `main`
+  - `suggestions_api`
+  - `models`
+  - `scheduler`
+  - `utils`
+- Cohesion metric: `LCC = 1.0` (very low cohesion)
+
+This indicated the `api` package mixed composition, route handlers, shared models/utilities, and background job setup in one low-cohesion component.
+
+### 2. What We Did To Solve It
+We converted `api` into a thin composition package and moved feature concerns into dedicated top-level packages.
+
+### New structure
+- `api`
+  - `main.py` (composition root)
+- `app_api/core`
+  - `models.py`
+  - `utils.py`
+- `app_api/routes`
+  - `chat.py`
+  - `crawler.py`
+  - `support.py`
+  - `suggestions.py`
+- `app_api/jobs`
+  - `scheduler.py`
+
+### Integration updates
+- Updated `api/main.py` imports to use `app_api.core`, `app_api.routes`, and `app_api.jobs`.
+- Updated API/unit/integration tests to patch and import new module paths.
+- Kept runtime endpoint behavior unchanged (`/chat`, `/crawler/*`, `/support`, `/suggestions`, `/files/save`).
+
+### Validation
+- API-focused tests passed after refactor: `40 passed`.
+- Re-ran DPy analysis and confirmed `group03.api` is no longer listed in architecture smells.
+- Architecture feature concentration count reduced from `2` to `1` (remaining: `group03.test`).
+
+### 3. Justification
+This refactor is justified because it directly resolves the reported `group03.api` concentration smell and clarifies package boundaries.
+
+- Higher cohesion: route handlers, shared core helpers, and scheduled jobs are separated by concern.
+- Lower coupling: `api/main.py` now depends on explicit feature packages rather than mixed sibling modules.
+- Better maintainability: API feature changes are isolated from scheduler/core changes.
+- Better testability: patch targets map directly to concern-specific modules.

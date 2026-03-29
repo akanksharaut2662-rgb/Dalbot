@@ -23,13 +23,13 @@ client = TestClient(app)
 class TestAdminKeyProtection(unittest.TestCase):
     """POST /crawler/scrape must require a valid X-Admin-Key header."""
 
-    @patch("api.crawler_api.run_scraping_task")
+    @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {"ADMIN_KEY": "secret123"})
     def test_scrape_without_key_returns_403(self, mock_task):
         response = client.post("/crawler/scrape", json={"scope": "graduate"})
         self.assertEqual(response.status_code, 403)
 
-    @patch("api.crawler_api.run_scraping_task")
+    @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {"ADMIN_KEY": "secret123"})
     def test_scrape_with_wrong_key_returns_403(self, mock_task):
         response = client.post(
@@ -39,7 +39,7 @@ class TestAdminKeyProtection(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
-    @patch("api.crawler_api.run_scraping_task")
+    @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {"ADMIN_KEY": "secret123"})
     def test_scrape_with_correct_key_does_not_return_403(self, mock_task):
         response = client.post(
@@ -49,7 +49,7 @@ class TestAdminKeyProtection(unittest.TestCase):
         )
         self.assertNotEqual(response.status_code, 403)
 
-    @patch("api.crawler_api.run_scraping_task")
+    @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {}, clear=True)
     def test_scrape_rejected_when_admin_key_not_configured(self, mock_task):
         """If ADMIN_KEY is not set in env, all scrape requests should be rejected."""

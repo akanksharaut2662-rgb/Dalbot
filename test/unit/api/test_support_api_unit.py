@@ -1,7 +1,7 @@
 import json
 from unittest.mock import mock_open, patch
 
-from api.support_api import get_support_contacts
+from app_api.routes.support import get_support_contacts
 
 
 def test_get_support_contacts_formats_content():

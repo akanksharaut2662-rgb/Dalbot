@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from api import crawler_api
+from app_api.routes import crawler as crawler_api
 
 
 def _build_client():
@@ -26,7 +26,7 @@ def test_trigger_scrape_accepts_valid_admin_key_and_schedules_task(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
-    with patch("api.crawler_api.run_scraping_task", return_value=None):
+    with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
         res = client.post("/crawler/scrape", json={"scope": "programs", "max_pages": 10}, headers={"X-Admin-Key": "secret"})
 
     assert res.status_code == 200
@@ -48,7 +48,7 @@ def test_job_endpoints_and_clear_job(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
-    with patch("api.crawler_api.run_scraping_task", return_value=None):
+    with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
         create = client.post("/crawler/scrape", json={"scope": "programs"}, headers={"X-Admin-Key": "secret"})
     job_id = create.json()["job_id"]
 
@@ -112,7 +112,7 @@ def test_get_database_stats_success_and_error():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("api.crawler_api.get_connection", return_value=mock_conn):
+    with patch("app_api.routes.crawler.get_connection", return_value=mock_conn):
         ok = client.get("/crawler/stats")
 
     assert ok.status_code == 200
@@ -120,17 +120,17 @@ def test_get_database_stats_success_and_error():
     assert body["total_pages"] == 5
     assert body["total_files"] == 2
 
-    with patch("api.crawler_api.get_connection", side_effect=Exception("db error")):
+    with patch("app_api.routes.crawler.get_connection", side_effect=Exception("db error")):
         fail = client.get("/crawler/stats")
 
     assert fail.status_code == 500
 
 
-@patch("api.crawler_api.save_to_database")
-@patch("api.crawler_api.extract_text", return_value="text")
-@patch("api.crawler_api.download")
-@patch("api.crawler_api.store_page", return_value=True)
-@patch("api.crawler_api.UnifiedDalScraper")
+@patch("app_api.routes.crawler.save_to_database")
+@patch("app_api.routes.crawler.extract_text", return_value="text")
+@patch("app_api.routes.crawler.download")
+@patch("app_api.routes.crawler.store_page", return_value=True)
+@patch("app_api.routes.crawler.UnifiedDalScraper")
 def test_run_scraping_task_with_mocks(mock_scraper_cls, mock_store_page, mock_download, mock_extract, mock_save):
     job_id = "job1"
     crawler_api.jobs[job_id] = {
@@ -165,7 +165,7 @@ def test_run_scraping_task_with_mocks(mock_scraper_cls, mock_store_page, mock_do
     assert crawler_api.jobs[job_id]["files_processed"] == 1
 
 
-@patch("api.crawler_api.UnifiedDalScraper", side_effect=Exception("boom"))
+@patch("app_api.routes.crawler.UnifiedDalScraper", side_effect=Exception("boom"))
 def test_run_scraping_task_failure_sets_failed(_mock_scraper):
     job_id = "job_fail"
     crawler_api.jobs[job_id] = {

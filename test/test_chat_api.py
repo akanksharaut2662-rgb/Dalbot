@@ -31,13 +31,13 @@ class TestChatEndpointValidation(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_valid_message_returns_200(self):
-        with patch("api.chat_api.match_navigation", return_value=None), patch("api.chat_api.get_reply") as mock_get_reply:
+        with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Test answer.", "sources": []}
             response = client.post("/chat", json={"message": "What programs do you offer?"})
             self.assertEqual(response.status_code, 200)
 
     def test_response_has_text_and_sources(self):
-        with patch("api.chat_api.match_navigation", return_value=None), patch("api.chat_api.get_reply") as mock_get_reply:
+        with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {
                 "text": "Here is the answer.",
                 "sources": [{"url": "https://dal.ca", "title": "Dal", "category": "General"}],
@@ -55,7 +55,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
     """Chat delegates to get_reply with correct arguments."""
 
     def test_passes_message_and_optional_history_category(self):
-        with patch("api.chat_api.match_navigation", return_value=None), patch("api.chat_api.get_reply") as mock_get_reply:
+        with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Ok.", "sources": []}
             response = client.post(
                 "/chat",
@@ -75,7 +75,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(len(call_kw["conversation_history"]), 2)
 
     def test_passes_follow_up_selections_and_other(self):
-        with patch("api.chat_api.match_navigation", return_value=None), patch("api.chat_api.get_reply") as mock_get_reply:
+        with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Ok.", "sources": []}
             response = client.post(
                 "/chat",
@@ -94,7 +94,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["follow_up_other"], "co-op options")
 
     def test_skips_navigation_match_when_history_present(self):
-        with patch("api.chat_api.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("api.chat_api.get_reply") as mock_get_reply:
+        with patch("app_api.routes.chat.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Contextual answer", "sources": []}
 
             response = client.post(
