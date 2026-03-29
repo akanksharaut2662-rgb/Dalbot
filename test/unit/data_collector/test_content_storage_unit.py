@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import mysql.connector
 
-from data_collector.files import content_storage
+from data_collector.persistence import page_storage
 
 
 def test_store_page_updates_existing_records():
@@ -21,8 +21,8 @@ def test_store_page_updates_existing_records():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.content_storage.get_connection", return_value=mock_conn):
-        ok = content_storage.store_page(page_data)
+    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+        ok = page_storage.store_page(page_data)
 
     assert ok is True
     assert mock_conn.commit.called
@@ -45,8 +45,8 @@ def test_store_page_inserts_new_records():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.content_storage.get_connection", return_value=mock_conn):
-        ok = content_storage.store_page(page_data)
+    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+        ok = page_storage.store_page(page_data)
 
     assert ok is True
     assert mock_conn.commit.called
@@ -60,8 +60,8 @@ def test_store_page_mysql_error_rolls_back():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.content_storage.get_connection", return_value=mock_conn):
-        ok = content_storage.store_page(page_data)
+    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+        ok = page_storage.store_page(page_data)
 
     assert ok is False
     assert mock_conn.rollback.called
@@ -75,28 +75,28 @@ def test_import_json_to_db_success_and_failures(tmp_path):
     }
     json_file.write_text(json.dumps(payload), encoding="utf-8")
 
-    with patch("data_collector.files.content_storage.store_page", side_effect=[True, False]):
-        count = content_storage.import_json_to_db(str(json_file))
+    with patch("data_collector.persistence.page_storage.store_page", side_effect=[True, False]):
+        count = page_storage.import_json_to_db(str(json_file))
     assert count == 1
 
-    missing_count = content_storage.import_json_to_db(str(tmp_path / "missing.json"))
+    missing_count = page_storage.import_json_to_db(str(tmp_path / "missing.json"))
     assert missing_count == 0
 
     bad_json = tmp_path / "bad.json"
     bad_json.write_text("{bad", encoding="utf-8")
-    assert content_storage.import_json_to_db(str(bad_json)) == 0
+    assert page_storage.import_json_to_db(str(bad_json)) == 0
 
 
 def test_import_all_scopes_and_missing_dir(tmp_path):
     for scope in ["graduate", "programs", "admin", "admissions", "study", "campus"]:
         (tmp_path / f"{scope}_pages_content.json").write_text(json.dumps({"pages": []}), encoding="utf-8")
 
-    with patch("data_collector.files.content_storage.import_json_to_db", return_value=3):
-        results = content_storage.import_all_scopes(str(tmp_path))
+    with patch("data_collector.persistence.page_storage.import_json_to_db", return_value=3):
+        results = page_storage.import_all_scopes(str(tmp_path))
 
     assert all(v == 3 for v in results.values())
 
-    assert content_storage.import_all_scopes(str(tmp_path / "does_not_exist")) == {}
+    assert page_storage.import_all_scopes(str(tmp_path / "does_not_exist")) == {}
 
 
 def test_get_stats_success_and_error():
@@ -107,13 +107,13 @@ def test_get_stats_success_and_error():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.content_storage.get_connection", return_value=mock_conn):
-        content_storage.get_stats()
+    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+        page_storage.get_stats()
 
     mock_cursor_error = MagicMock()
     mock_cursor_error.execute.side_effect = mysql.connector.Error("db")
     mock_conn_error = MagicMock()
     mock_conn_error.cursor.return_value = mock_cursor_error
 
-    with patch("data_collector.files.content_storage.get_connection", return_value=mock_conn_error):
-        content_storage.get_stats()
+    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn_error):
+        page_storage.get_stats()

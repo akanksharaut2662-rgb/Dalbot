@@ -1,7 +1,7 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from data_collector.files import chunker, cleaner, downloader, extractor
+from data_collector.file_processing import chunker, cleaner, downloader, extractor
 
 
 def test_chunker_and_token_count():
@@ -25,7 +25,7 @@ def test_downloader_returns_cached_file(tmp_path):
     file_path.write_bytes(b"cached")
 
     with patch.object(downloader, "DOWNLOAD_DIR", tmp_path):
-        with patch("data_collector.files.downloader.requests.get") as mocked_get:
+        with patch("data_collector.file_processing.downloader.requests.get") as mocked_get:
             result = downloader.download(url)
 
     assert result == file_path
@@ -39,7 +39,7 @@ def test_downloader_saves_file_on_success(tmp_path):
     response.raise_for_status = MagicMock()
 
     with patch.object(downloader, "DOWNLOAD_DIR", tmp_path):
-        with patch("data_collector.files.downloader.requests.get", return_value=response):
+        with patch("data_collector.file_processing.downloader.requests.get", return_value=response):
             result = downloader.download(url)
 
     assert result == tmp_path / "new.pdf"
@@ -48,7 +48,7 @@ def test_downloader_saves_file_on_success(tmp_path):
 
 def test_downloader_returns_none_on_failure(tmp_path):
     with patch.object(downloader, "DOWNLOAD_DIR", tmp_path):
-        with patch("data_collector.files.downloader.requests.get", side_effect=Exception("network")):
+        with patch("data_collector.file_processing.downloader.requests.get", side_effect=Exception("network")):
             result = downloader.download("https://example.com/fail.pdf")
 
     assert result is None
@@ -68,7 +68,7 @@ def test_extractor_docx_branch(tmp_path):
     fake_doc = MagicMock()
     fake_doc.paragraphs = [MagicMock(text="Line 1"), MagicMock(text="Line 2")]
 
-    with patch("data_collector.files.extractor.docx.Document", return_value=fake_doc):
+    with patch("data_collector.file_processing.extractor.docx.Document", return_value=fake_doc):
         result = extractor.extract_text(file_path)
 
     assert result == "Line 1\nLine 2"
@@ -90,7 +90,7 @@ def test_extractor_pdf_branch(tmp_path):
     context_manager.__enter__.return_value = fake_pdf
     context_manager.__exit__.return_value = False
 
-    with patch("data_collector.files.extractor.pdfplumber.open", return_value=context_manager):
+    with patch("data_collector.file_processing.extractor.pdfplumber.open", return_value=context_manager):
         result = extractor.extract_text(file_path)
 
     assert result == "Hello\nWorld"

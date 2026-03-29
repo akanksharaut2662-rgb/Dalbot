@@ -1,6 +1,6 @@
 """
-Crawler API - Endpoints for web scraping and file processing
-Integrates with existing site_crawler.py, content_storage.py, and storage.py
+Crawler API - Endpoints for web scraping and file processing.
+Integrates with site_crawler.py, page_storage.py, and file_storage.py.
 """
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Header
@@ -16,10 +16,10 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from data_collector.crawler.site_crawler import UnifiedDalScraper
-from data_collector.files.content_storage import store_page
-from data_collector.files.downloader import download
-from data_collector.files.extractor import extract_text
-from data_collector.files.storage import save_to_database
+from data_collector.file_processing.downloader import download
+from data_collector.file_processing.extractor import extract_text
+from data_collector.persistence.file_storage import save_to_database
+from data_collector.persistence.page_storage import store_page
 from database.connection import get_connection
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from data_collector.files import combine_unique_file_links as combiner
+from data_collector.link_management import unique_file_links as combiner
 
 
 def test_load_file_links_success_and_failure(tmp_path):

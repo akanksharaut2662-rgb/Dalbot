@@ -1,21 +1,22 @@
 """
-Database Storage for Web Scraper Output
-Stores scraped page data from JSON files into MySQL database
+Database Storage for Web Scraper Output.
+Stores scraped page data from JSON files into MySQL database.
 """
 
 import json
-import mysql.connector
-from dotenv import load_dotenv
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
+
+import mysql.connector
+from dotenv import load_dotenv
 
 load_dotenv()
 
 
 def get_connection():
-    """Get database connection"""
+    """Get database connection."""
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
         user=os.getenv("DB_USER"),
@@ -26,7 +27,7 @@ def get_connection():
 
 def store_page(page_data: Dict) -> bool:
     """
-    Store a single page in the database
+    Store a single page in the database.
 
     Args:
         page_data: Dictionary with keys: url, title, headings, main_content, links
@@ -60,12 +61,12 @@ def store_page(page_data: Dict) -> bool:
             url_id = result[0]
             cursor.execute(
                 "UPDATE urls SET content_type=%s, http_status=%s, last_checked=%s WHERE url_id=%s",
-                ('page', 200, datetime.now(), url_id)
+                ("page", 200, datetime.now(), url_id)
             )
         else:
             cursor.execute(
                 "INSERT INTO urls (url, content_type, http_status, is_active) VALUES (%s, %s, %s, %s)",
-                (url, 'page', 200, True)
+                (url, "page", 200, True)
             )
             url_id = cursor.lastrowid
 
@@ -76,20 +77,20 @@ def store_page(page_data: Dict) -> bool:
         if result:
             # Update existing page
             cursor.execute(
-                """UPDATE pages SET title=%s, headings=%s, main_content=%s, links=%s, 
-                   cleaned_text=%s, last_scraped=%s, scrape_status=%s 
+                """UPDATE pages SET title=%s, headings=%s, main_content=%s, links=%s,
+                   cleaned_text=%s, last_scraped=%s, scrape_status=%s
                    WHERE url_id=%s""",
-                (title, headings_json, main_content_json, links_json, 
-                 cleaned_text, datetime.now(), 'completed', url_id)
+                (title, headings_json, main_content_json, links_json,
+                 cleaned_text, datetime.now(), "completed", url_id)
             )
         else:
             # Insert new page
             cursor.execute(
-                """INSERT INTO pages (url_id, title, headings, main_content, links, 
-                   cleaned_text, last_scraped, scrape_status) 
+                """INSERT INTO pages (url_id, title, headings, main_content, links,
+                   cleaned_text, last_scraped, scrape_status)
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (url_id, title, headings_json, main_content_json, links_json, 
-                 cleaned_text, datetime.now(), 'completed')
+                (url_id, title, headings_json, main_content_json, links_json,
+                 cleaned_text, datetime.now(), "completed")
             )
 
         conn.commit()
@@ -106,7 +107,7 @@ def store_page(page_data: Dict) -> bool:
 
 def import_json_to_db(json_file_path: str) -> int:
     """
-    Import pages from JSON file to database
+    Import pages from JSON file to database.
 
     Args:
         json_file_path: Path to JSON file
@@ -115,14 +116,14 @@ def import_json_to_db(json_file_path: str) -> int:
         Number of successfully imported pages
     """
     print(f"\nImporting from: {json_file_path}")
-    print("="*60)
+    print("=" * 60)
 
     try:
-        with open(json_file_path, 'r', encoding='utf-8') as f:
+        with open(json_file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        pages = data.get('pages', [])
-        scope = data.get('scope', 'unknown')
+        pages = data.get("pages", [])
+        scope = data.get("scope", "unknown")
 
         print(f"Scope: {scope}")
         print(f"Total pages: {len(pages)}")
@@ -146,7 +147,7 @@ def import_json_to_db(json_file_path: str) -> int:
         print(f"✗ Error: File not found - {json_file_path}")
         return 0
     except json.JSONDecodeError:
-        print(f"✗ Error: Invalid JSON format")
+        print("✗ Error: Invalid JSON format")
         return 0
     except Exception as e:
         print(f"✗ Error: {e}")
@@ -155,7 +156,7 @@ def import_json_to_db(json_file_path: str) -> int:
 
 def import_all_scopes(output_dir: str = None) -> Dict[str, int]:
     """
-    Import all scope JSON files from output directory
+    Import all scope JSON files from output directory.
 
     Args:
         output_dir: Directory containing JSON files (default: auto-detect)
@@ -165,7 +166,7 @@ def import_all_scopes(output_dir: str = None) -> Dict[str, int]:
     """
     # Auto-detect output directory relative to this file
     if output_dir is None:
-        # This file is in data_collector/files/content_storage.py
+        # This file is in data_collector/persistence/page_storage.py
         # Output is in data_collector/output
         current_file = Path(__file__).resolve()
         output_dir = current_file.parent.parent / "output"
@@ -179,10 +180,10 @@ def import_all_scopes(output_dir: str = None) -> Dict[str, int]:
     scopes = ["graduate", "programs", "admin", "admissions", "study", "campus"]
     results = {}
 
-    print(f"\n{'#'*60}")
-    print(f"# IMPORTING ALL SCOPES")
+    print(f"\n{'#' * 60}")
+    print("# IMPORTING ALL SCOPES")
     print(f"# Output directory: {output_dir}")
-    print(f"{'#'*60}\n")
+    print(f"{'#' * 60}\n")
 
     for scope in scopes:
         json_file = output_dir / f"{scope}_pages_content.json"
@@ -195,31 +196,31 @@ def import_all_scopes(output_dir: str = None) -> Dict[str, int]:
             results[scope] = 0
 
     # Print summary
-    print(f"\n{'#'*60}")
-    print(f"# SUMMARY")
-    print(f"{'#'*60}")
+    print(f"\n{'#' * 60}")
+    print("# SUMMARY")
+    print(f"{'#' * 60}")
 
     total = 0
     for scope, count in results.items():
         print(f"{scope:15} : {count:4} pages")
         total += count
 
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"{'TOTAL':15} : {total:4} pages")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     return results
 
 
 def get_stats():
-    """Print database statistics"""
+    """Print database statistics."""
     conn = get_connection()
     cursor = conn.cursor()
 
     try:
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print("DATABASE STATISTICS")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
 
         # Total pages
         cursor.execute("SELECT COUNT(*) FROM pages")
@@ -228,7 +229,7 @@ def get_stats():
 
         # URLs by type
         cursor.execute("SELECT content_type, COUNT(*) FROM urls GROUP BY content_type")
-        print(f"\nURLs by Type:")
+        print("\nURLs by Type:")
         for content_type, count in cursor.fetchall():
             print(f"  - {content_type}: {count}")
 
@@ -237,7 +238,7 @@ def get_stats():
         active = cursor.fetchone()[0]
         print(f"\nActive URLs: {active}")
 
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
     except mysql.connector.Error as err:
         print(f"✗ Error: {err}")
@@ -260,24 +261,24 @@ if __name__ == "__main__":
     parser.add_argument(
         "--file",
         type=str,
-        help="JSON file path (for import action)"
+        help="JSON file path (required for --action import)"
     )
     parser.add_argument(
-        "--output-dir",
+        "--dir",
         type=str,
-        help="Output directory (for import-all action, default: auto-detect)"
+        help="Output directory containing scope JSON files"
     )
 
     args = parser.parse_args()
 
     if args.action == "import":
         if not args.file:
-            print("✗ Error: --file required for import action")
-        else:
-            import_json_to_db(args.file)
+            print("✗ Error: --file is required for action 'import'")
+            exit(1)
+        import_json_to_db(args.file)
 
     elif args.action == "import-all":
-        import_all_scopes(args.output_dir)
+        import_all_scopes(args.dir)
 
     elif args.action == "stats":
         get_stats()

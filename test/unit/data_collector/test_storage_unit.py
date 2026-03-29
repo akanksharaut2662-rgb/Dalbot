@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from data_collector.files import storage
+from data_collector.persistence import file_storage
 
 
 def test_save_to_database_new_file_inserts_and_chunks():
@@ -11,10 +11,10 @@ def test_save_to_database_new_file_inserts_and_chunks():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.storage.get_connection", return_value=mock_conn):
-        with patch("data_collector.files.storage.chunk_text", return_value=["a", "b"]):
-            with patch("data_collector.files.storage.token_count", side_effect=[1, 1]):
-                ok = storage.save_to_database(
+    with patch("data_collector.persistence.file_storage.get_connection", return_value=mock_conn):
+        with patch("data_collector.persistence.file_storage.chunk_text", return_value=["a", "b"]):
+            with patch("data_collector.persistence.file_storage.token_count", side_effect=[1, 1]):
+                ok = file_storage.save_to_database(
                     url="https://x/file.pdf",
                     file_name="file.pdf",
                     file_type=".pdf",
@@ -33,8 +33,8 @@ def test_save_to_database_existing_unchanged_returns_early():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.storage.get_connection", return_value=mock_conn):
-        ok = storage.save_to_database(
+    with patch("data_collector.persistence.file_storage.get_connection", return_value=mock_conn):
+        ok = file_storage.save_to_database(
             url="https://x/file.pdf",
             file_name="file.pdf",
             file_type=".pdf",
@@ -53,10 +53,10 @@ def test_save_to_database_existing_changed_updates_and_rechunks():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.storage.get_connection", return_value=mock_conn):
-        with patch("data_collector.files.storage.chunk_text", return_value=["new"]):
-            with patch("data_collector.files.storage.token_count", return_value=1):
-                ok = storage.save_to_database(
+    with patch("data_collector.persistence.file_storage.get_connection", return_value=mock_conn):
+        with patch("data_collector.persistence.file_storage.chunk_text", return_value=["new"]):
+            with patch("data_collector.persistence.file_storage.token_count", return_value=1):
+                ok = file_storage.save_to_database(
                     url="https://x/file.pdf",
                     file_name="file.pdf",
                     file_type=".pdf",
@@ -75,8 +75,8 @@ def test_save_to_database_exception_rolls_back():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.files.storage.get_connection", return_value=mock_conn):
-        ok = storage.save_to_database(
+    with patch("data_collector.persistence.file_storage.get_connection", return_value=mock_conn):
+        ok = file_storage.save_to_database(
             url="https://x/file.pdf",
             file_name="file.pdf",
             file_type=".pdf",

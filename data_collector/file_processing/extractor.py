@@ -1,7 +1,9 @@
-# data_collector/files/extractor.py
+# data_collector/file_processing/extractor.py
 from pathlib import Path
-import pdfplumber
+
 import docx
+import pdfplumber
+
 
 def extract_text(file_path: Path) -> str:
     text = ""
