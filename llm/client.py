@@ -1,4 +1,5 @@
 import os
+
 import requests
 
 
@@ -13,9 +14,9 @@ def generate_answer(prompt: str) -> str:
         json={
             "model": os.getenv("OLLAMA_MODEL", "phi3"),
             "prompt": prompt,
-            "stream": False
+            "stream": False,
         },
-        timeout=300
+        timeout=300,
     )
 
     response.raise_for_status()

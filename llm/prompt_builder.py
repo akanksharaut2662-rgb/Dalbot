@@ -1,6 +1,5 @@
-"""
-Prompt builder for LLM answers.
-"""
+"""Prompt builder for LLM answers."""
+
 
 def build_prompt(query: str, context_chunks: list[str]) -> str:
     context_text = "\n\n".join(context_chunks)

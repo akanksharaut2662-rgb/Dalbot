@@ -1,9 +1,9 @@
 import json
 import re
 from typing import List, Dict, Optional
-from agent.semantic_search import search
-from agent.llm_client import generate_answer
-from agent.prompt_builder import build_prompt
+from rag.search_service import search
+from llm.client import generate_answer
+from llm.prompt_builder import build_prompt
 
 
 BROAD_QUERY_KEYWORDS = {

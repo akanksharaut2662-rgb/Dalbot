@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from agent.llm_client import generate_answer
+from llm.client import generate_answer
 import logging
 
 router = APIRouter(prefix="/suggestions", tags=["suggestions"])
