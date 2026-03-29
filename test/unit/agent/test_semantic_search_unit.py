@@ -1,7 +1,7 @@
 import json
 from unittest.mock import MagicMock, patch
 
-from agent import semantic_search
+from rag import search_service as semantic_search
 
 
 def test_keyword_score_phrase_bonus_and_empty_query():
@@ -36,7 +36,7 @@ def test_get_sources_with_urls_builds_mapping():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("agent.semantic_search.get_connection", return_value=mock_conn):
+    with patch("rag.search_service.get_connection", return_value=mock_conn):
         sources = semantic_search.get_sources_with_urls()
 
     assert ("page", 1) in sources
@@ -82,9 +82,9 @@ def test_vector_search_with_embeddings_and_filters():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("agent.embeddings.embeddings_available", return_value=True):
-        with patch("agent.embeddings.get_embedding", return_value=[1.0, 0.0]):
-            with patch("agent.semantic_search.get_connection", return_value=mock_conn):
+    with patch("rag.search_service.embeddings_available", return_value=True):
+        with patch("rag.search_service.get_embedding", return_value=[1.0, 0.0]):
+            with patch("rag.search_service.get_connection", return_value=mock_conn):
                 result = semantic_search._vector_search("admissions", 5, "Admissions", sources)
 
     assert len(result) == 1
@@ -116,9 +116,9 @@ def test_search_keyword_fallback_and_source_type_boost():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("agent.semantic_search.get_sources_with_urls", return_value=sources):
-        with patch("agent.semantic_search._vector_search", return_value=[]):
-            with patch("agent.semantic_search.get_connection", return_value=mock_conn):
+    with patch("rag.search_service.get_sources_with_urls", return_value=sources):
+        with patch("rag.search_service._vector_search", return_value=[]):
+            with patch("rag.search_service.get_connection", return_value=mock_conn):
                 results = semantic_search.search("program degree", top_k=2, category_filter="Programs")
 
     assert len(results) >= 1
@@ -129,8 +129,8 @@ def test_search_keyword_fallback_and_source_type_boost():
 def test_search_returns_vector_results_when_available():
     vector_results = [{"chunk_text": "x", "url": "u", "title": "t", "category": "General", "source_type": "file", "score": 0.9}]
 
-    with patch("agent.semantic_search.get_sources_with_urls", return_value={}):
-        with patch("agent.semantic_search._vector_search", return_value=vector_results):
+    with patch("rag.search_service.get_sources_with_urls", return_value={}):
+        with patch("rag.search_service._vector_search", return_value=vector_results):
             results = semantic_search.search("query")
 
     assert results == vector_results

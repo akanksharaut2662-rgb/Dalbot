@@ -157,3 +157,11 @@ Thumbs.db
 !docs/*.md
 
 /data_collector/output/download/*
+
+# Designite / DPy local artifacts
+DPy/
+DPy-*.zip
+smell_results/
+smell_results_*/
+
+

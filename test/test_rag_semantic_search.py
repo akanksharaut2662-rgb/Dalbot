@@ -12,7 +12,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 # Import module and test private helpers used by search()
-from agent import semantic_search as sem
+from rag import search_service as sem
 
 
 class TestKeywordScore(unittest.TestCase):

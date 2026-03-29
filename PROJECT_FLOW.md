@@ -87,14 +87,14 @@ api/main.py
 chat_api.py
   ├── backend/knowledge/dal_navigation.json   (read at load; keyword -> path)
   └── agent/chat_engine.py
-        └── agent/semantic_search.py
+      └── rag/search_service.py
               ├── database/connection.py
-              └── agent/embeddings.py (optional; for vector search)
+        └── rag/embeddings_service.py (optional; for vector search)
 ```
 
 - **chat_api**: Loads `dal_navigation.json`; if query matches keywords, returns navigation path; else calls `get_reply()`.
 - **chat_engine**: Calls `search()`, returns the top chunk as the answer and builds sources from results.
-- **semantic_search**: Prefers vector search (if embeddings exist), else keyword scoring over `content_chunks`; uses `database.connection` and optionally `agent.embeddings`.
+- **semantic_search**: Prefers vector search (if embeddings exist), else keyword scoring over `content_chunks`; uses `database.connection` and optionally `rag.embeddings_service`.
 
 ### 4.2 Crawler API (`api/crawler_api.py`)
 
