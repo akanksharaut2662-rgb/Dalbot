@@ -34,6 +34,9 @@ import DownloadIcon from "@mui/icons-material/Download";
 import PushPinIcon from "@mui/icons-material/PushPin";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import Tooltip from "@mui/material/Tooltip";
+import InputAdornment from "@mui/material/InputAdornment";
+import SearchIcon from "@mui/icons-material/Search";
+import CloseIcon from "@mui/icons-material/Close";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { useThemeMode } from "@/components/ThemeRegistry";
@@ -52,6 +55,11 @@ const typingBounce = keyframes`
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
 import { loadChatState, saveChatState } from "../lib/chatPersistence.mjs";
 import { normalizeQuestionOptions } from "../lib/followUp.mjs";
+import {
+  getMatchingMessageIndices,
+  splitTextForHighlight,
+  normalizeSearchQuery,
+} from "../lib/conversationSearch.mjs";
 
 async function getSuggestions(userQuery, botResponse) {
   try {
@@ -209,6 +217,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [pinnedMessages, setPinnedMessages] = useState([]);
   const [pendingScrollMessageId, setPendingScrollMessageId] = useState(null);
   const [storageReady, setStorageReady] = useState(false);
+  const [conversationSearchQuery, setConversationSearchQuery] = useState("");
   const messagesEndRef = useRef(null);
   const messageRefs = useRef({});
   const recognitionRef = useRef(null);
@@ -260,11 +269,19 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     });
   }, [storageReady, conversations, activeConversationId, pinnedMessages, reactions]);
 
+  useEffect(() => {
+    setConversationSearchQuery("");
+  }, [activeConversationId]);
+
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) ?? null,
     [conversations, activeConversationId]
   );
   const currentMessages = activeConversation?.messages ?? [];
+  const searchMatchIndices = useMemo(
+    () => getMatchingMessageIndices(currentMessages, conversationSearchQuery),
+    [currentMessages, conversationSearchQuery]
+  );
   const activePinnedMessages = useMemo(() => {
     if (!activeConversationId) return [];
     const prefix = `${activeConversationId}-`;
@@ -969,6 +986,40 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               />
             </Box>
           )}
+          <Box sx={{ px: 2, pt: activePinnedMessages.length ? 1 : 2, pb: 0, flexShrink: 0 }}>
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Search this conversation"
+              value={conversationSearchQuery}
+              onChange={(e) => setConversationSearchQuery(e.target.value)}
+              aria-label="Search this conversation"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon fontSize="small" color="action" aria-hidden />
+                  </InputAdornment>
+                ),
+                endAdornment: conversationSearchQuery ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      aria-label="Clear search"
+                      onClick={() => setConversationSearchQuery("")}
+                      edge="end"
+                    >
+                      <CloseIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+            />
+            {searchMatchIndices?.length === 0 && normalizeSearchQuery(conversationSearchQuery) ? (
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.75 }}>
+                No messages match your search.
+              </Typography>
+            ) : null}
+          </Box>
           <List
             ref={listRef}
             sx={{
@@ -1007,6 +1058,10 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                   const canPinMessage = !(
                     msg.role === "assistant" && i === 0 && msg.text === GREETING_MESSAGE.text
                   );
+                  const searchActive = searchMatchIndices !== null;
+                  const rowDimmed = searchActive && !searchMatchIndices.includes(i);
+                  const showTextHighlight =
+                    searchActive && searchMatchIndices.includes(i) && typeof msg.text === "string";
                   return (
                   <Box
                     key={i}
@@ -1022,6 +1077,8 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                       flexDirection: "column",
                       alignItems: msg.role === "user" ? "flex-end" : "flex-start",
                       mb: 2,
+                      opacity: rowDimmed ? 0.38 : 1,
+                      transition: "opacity 0.2s ease",
                     }}
                   >
                     <Box
@@ -1055,13 +1112,33 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                       )}
                       <Typography
                         variant="body2"
+                        component="div"
                         sx={{
                           wordBreak: "break-word",
                           fontSize: { xs: "0.875rem", sm: "0.9rem" },
                           whiteSpace: "pre-line",
                         }}
                       >
-                        {msg.text}
+                        {showTextHighlight
+                          ? splitTextForHighlight(msg.text, conversationSearchQuery).map((part, j) =>
+                              part.highlight ? (
+                                <Box
+                                  key={`hl-${j}`}
+                                  component="mark"
+                                  sx={{
+                                    bgcolor: "warning.light",
+                                    color: "inherit",
+                                    px: 0.25,
+                                    borderRadius: 0.5,
+                                  }}
+                                >
+                                  {part.text}
+                                </Box>
+                              ) : (
+                                <span key={`tx-${j}`}>{part.text}</span>
+                              )
+                            )
+                          : msg.text}
                       </Typography>
                       {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
                         <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
