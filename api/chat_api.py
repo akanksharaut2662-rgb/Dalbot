@@ -35,11 +35,15 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     history: Optional[List[ChatMessage]] = None
     category: Optional[str] = None
+    follow_up_selections: Optional[List[str]] = None
+    follow_up_other: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
     text: str
     sources: List[dict]
+    follow_up_options: Optional[List[str]] = None
+    needs_clarification: bool = False
 
 def match_navigation(query: str):
     query_lower = query.lower()
@@ -62,14 +66,18 @@ def chat(request: ChatRequest):
     
     query = request.message.strip()
 
-    # Try DalOnline Navigation
-    nav_path = match_navigation(query)
+    # Only use navigation shortcut for standalone first-turn queries.
+    nav_path = None
+    if not request.history:
+        nav_path = match_navigation(query)
 
     if nav_path:
         formatted_path = " > ".join(nav_path)
         return ChatResponse(
             text=formatted_path,
-            sources=[]
+            sources=[],
+            follow_up_options=[],
+            needs_clarification=False,
         )
 
     history = []
@@ -81,7 +89,14 @@ def chat(request: ChatRequest):
         session_id=request.session_id,
         conversation_history=history,
         category_filter=request.category,
+        follow_up_selections=request.follow_up_selections,
+        follow_up_other=request.follow_up_other,
     )
 
-    return ChatResponse(text=result["text"], sources=result["sources"])
+    return ChatResponse(
+        text=result["text"],
+        sources=result["sources"],
+        follow_up_options=result.get("follow_up_options", []),
+        needs_clarification=result.get("needs_clarification", False),
+    )
 

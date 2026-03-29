@@ -7,6 +7,9 @@ import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
 import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
@@ -39,17 +42,53 @@ const typingBounce = keyframes`
 `;
 
 import { triggerChatHistoryDownload } from "../lib/chatHistory.mjs";
+import { normalizeQuestionOptions } from "../lib/followUp.mjs";
 
-async function getChatReply(userMessage, history = []) {
+async function getSuggestions(userQuery, botResponse) {
+  try {
+    const res = await fetch("/api/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_query: userQuery, bot_response: botResponse }),
+    });
+
+    const data = await res.json();
+    console.log("SUGGESTIONS API RESPONSE:", data);
+
+    if (!res.ok) return [];
+    return data.suggestions || [];
+  } catch (err){
+    console.error("SUGGESTIONS ERROR:", err);
+    return [];
+  }
+}
+
+async function getChatReply(userMessage, history = [], followUpSelections = [], followUpOther = "") {
+  const payload = {
+    message: userMessage,
+    history: history.map((m) => ({ role: m.role, text: m.text })),
+  };
+  if (Array.isArray(followUpSelections) && followUpSelections.length > 0) {
+    payload.follow_up_selections = followUpSelections;
+  }
+  if (typeof followUpOther === "string" && followUpOther.trim()) {
+    payload.follow_up_other = followUpOther.trim();
+  }
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: userMessage,
-      history: history.map((m) => ({ role: m.role, text: m.text })),
-    }),
+    body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Chat failed");
+  if (!res.ok) {
+    let message = "Chat request failed.";
+    try {
+      const payload = await res.json();
+      if (payload?.error) message = payload.error;
+    } catch {
+      // Keep default message when payload is not JSON.
+    }
+    throw new Error(message);
+  }
   return res.json();
 }
 
@@ -153,6 +192,9 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const [isListening, setIsListening] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [nextScheduled, setNextScheduled] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
+  const [selectedClarifyOptions, setSelectedClarifyOptions] = useState([]);
+  const [clarifyOtherText, setClarifyOtherText] = useState("");
   const messagesEndRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -173,6 +215,25 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     [conversations, activeConversationId]
   );
   const currentMessages = activeConversation?.messages ?? [];
+  const latestMessage = currentMessages.length > 0 ? currentMessages[currentMessages.length - 1] : null;
+  const latestAssistantMessage = latestMessage?.role === "assistant" ? latestMessage : null;
+  const clarificationDropupOptions = useMemo(
+    () => normalizeQuestionOptions(latestAssistantMessage?.follow_up_options ?? []),
+    [latestAssistantMessage]
+  );
+  const showClarificationDropup = Boolean(
+    latestAssistantMessage?.needs_clarification && clarificationDropupOptions.length > 0
+  );
+  const canSubmitClarification = Boolean(
+    selectedClarifyOptions.length > 0 &&
+      (!selectedClarifyOptions.includes("__other__") || clarifyOtherText.trim())
+  );
+
+  const toggleClarifyOption = (option) => {
+    setSelectedClarifyOptions((prev) =>
+      prev.includes(option) ? prev.filter((v) => v !== option) : [...prev, option]
+    );
+  };
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -201,7 +262,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     };
     recognition.onend = () => setIsListening(false);
     recognition.onerror = (e) => {
-      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Try again." });
+      if (e.error !== "aborted") setSnack({ open: true, message: "Speech recognition error. Please Try again." });
       setIsListening(false);
     };
     recognitionRef.current = recognition;
@@ -233,7 +294,15 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const handleSend = (e) => {
+    setSuggestions([]);
     e.preventDefault();
+
+    if (showClarificationDropup) {
+      if (!canSubmitClarification || isTyping) return;
+      handleClarificationSubmit();
+      return;
+    }
+
     if (!inputValue.trim() || isTyping) return;
     const userText = inputValue.trim();
     const newMsg = { role: "user", text: userText };
@@ -258,20 +327,95 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
       : [];
     const fullHistory = [...historyForApi, newMsg];
     getChatReply(userText, fullHistory)
-      .then(({ text, sources }) => {
-        const botMsg = { role: "assistant", text, sources: sources || [] };
+      .then(({ text, sources, follow_up_options, needs_clarification }) => {
+        const botMsg = {
+          role: "assistant",
+          text,
+          sources: sources || [],
+          follow_up_options: follow_up_options || [],
+          needs_clarification: Boolean(needs_clarification),
+        };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+        );
+
+        return getSuggestions(userText, text);
+       })
+      .then((suggestions) => {
+        setSuggestions(suggestions);
+      })
+      .catch((error) => {
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
+        const botMsg = {
+          role: "assistant",
+          text: error?.message || fallbackText,
+          sources: [],
+          follow_up_options: [],
+          needs_clarification: false,
+        };
         setConversations((prev) =>
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
       })
-      .catch(() => {
+      .finally(() => setIsTyping(false));
+  };
+
+  const handleClarificationSubmit = () => {
+    if (isTyping || !activeConversationId) return;
+
+    const usingOther = selectedClarifyOptions.includes("__other__");
+    const selectedQuestions = selectedClarifyOptions.filter((opt) => opt !== "__other__");
+    const otherText = usingOther ? clarifyOtherText.trim() : "";
+    if (selectedQuestions.length === 0 && !otherText) return;
+
+    const allParts = [...selectedQuestions];
+    if (otherText) allParts.push(otherText);
+    const chosen = allParts.join(" | ");
+
+    const newMsg = { role: "user", text: chosen };
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId ? { ...c, messages: [...c.messages, newMsg] } : c
+      )
+    );
+
+    setSelectedClarifyOptions([]);
+    setClarifyOtherText("");
+    setIsTyping(true);
+
+    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
+    const fullHistory = [...historyForApi, newMsg];
+    const followUpSelections = selectedQuestions;
+    const followUpOther = otherText;
+
+    getChatReply(chosen, fullHistory, followUpSelections, followUpOther)
+      .then(({ text, sources, follow_up_options, needs_clarification }) => {
         const botMsg = {
           role: "assistant",
-          text: "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.",
-          sources: [],
+          text,
+          sources: sources || [],
+          follow_up_options: follow_up_options || [],
+          needs_clarification: Boolean(needs_clarification),
         };
         setConversations((prev) =>
-          prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
+          prev.map((c) =>
+            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
+          )
+        );
+      })
+      .catch((error) => {
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
+        const botMsg = {
+          role: "assistant",
+          text: error?.message || fallbackText,
+          sources: [],
+          follow_up_options: [],
+          needs_clarification: false,
+        };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === activeConversationId ? { ...c, messages: [...c.messages, botMsg] } : c
+          )
         );
       })
       .finally(() => setIsTyping(false));
@@ -299,6 +443,53 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     setActiveConversationId(id);
     setInputValue("");
     setHistoryDrawerOpen(false);
+  };
+
+  const handleSuggestionClick = (question) => {
+    setSuggestions([]);
+    if (isTyping) return;
+    const newMsg = { role: "user", text: question };
+    const conversationId = activeConversationId ?? generateId();
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversationId
+          ? { ...c, messages: [...c.messages, newMsg] }
+          : c
+      )
+    );
+
+    setIsTyping(true);
+    const historyForApi = conversations.find((c) => c.id === activeConversationId)?.messages ?? [];
+    getChatReply(question, [...historyForApi, newMsg])
+      .then(async ({ text, sources }) => {
+        const suggestions = await getSuggestions(question, text);
+        const botMsg = { role: "assistant", text, sources: sources || [] };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? { ...c, messages: [...c.messages, botMsg] }
+              : c
+          )
+        );
+        setSuggestions(suggestions);
+      })
+      .catch(() => {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === conversationId
+              ? {
+                  ...c,
+                  messages: [
+                    ...c.messages,
+                    { role: "assistant", text: "Sorry, I couldn't connect.", sources: [], suggestions: [] },
+                  ],
+                }
+              : c
+          )
+        );
+      })
+      .finally(() => setIsTyping(false));
   };
 
   const handleReaction = async (messageKey, type) => {
@@ -736,6 +927,37 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             )}
           </List>
 
+            {!isTyping && suggestions.length > 0 && (
+              <Box
+                sx={{
+                  px: 2,
+                  pb: 1,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 1,
+                  justifyContent: "center",
+                }}
+              >
+                {suggestions.map((q, i) => (
+                  <Button
+                    key={i}
+                    size="small"
+                    variant="outlined"
+                    onClick={() => handleSuggestionClick(q)}
+                    disabled={isTyping}
+                    sx={{
+                      borderRadius: 4,
+                      textTransform: "none",
+                      fontSize: "0.75rem",
+                      px: 1.5,
+                      py: 0.5,
+                    }}
+                  >
+                    {q}
+                  </Button>
+                ))}
+              </Box>
+            )}
           <Box
             component="form"
             onSubmit={handleSend}
@@ -746,35 +968,88 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
               bgcolor: "background.paper",
               display: "flex",
               gap: 1,
+              flexDirection: "column",
             }}
           >
-            <TextField
-              fullWidth
-              size="small"
-              placeholder="Type a message..."
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              variant="outlined"
-              sx={{ flex: 1 }}
-            />
-            <IconButton
-              onClick={toggleSpeechInput}
-              color={isListening ? "error" : "default"}
-              aria-label={isListening ? "Stop listening" : "Speech to text"}
-              sx={{ flexShrink: 0 }}
-            >
-              {isListening ? <StopIcon /> : <MicIcon />}
-            </IconButton>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={isTyping}
-              endIcon={!isCompactSend ? <SendIcon /> : null}
-              sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
-              aria-label="Send message"
-            >
-              {isCompactSend ? <SendIcon /> : "Send"}
-            </Button>
+            {showClarificationDropup && (
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: 2,
+                  p: 1.25,
+                  bgcolor: "action.hover",
+                }}
+              >
+                <Typography variant="caption" sx={{ display: "block", mb: 1, fontWeight: 600 }}>
+                  Clarify your question
+                </Typography>
+                <FormGroup sx={{ mb: 1 }}>
+                  {clarificationDropupOptions.map((option) => (
+                    <FormControlLabel
+                      key={option}
+                      control={
+                        <Checkbox
+                          size="small"
+                          checked={selectedClarifyOptions.includes(option)}
+                          onChange={() => toggleClarifyOption(option)}
+                        />
+                      }
+                      label={option}
+                    />
+                  ))}
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={selectedClarifyOptions.includes("__other__")}
+                        onChange={() => toggleClarifyOption("__other__")}
+                      />
+                    }
+                    label="Other question"
+                  />
+                </FormGroup>
+                {selectedClarifyOptions.includes("__other__") && (
+                  <TextField
+                    size="small"
+                    placeholder="Type your specific follow-up question"
+                    value={clarifyOtherText}
+                    onChange={(e) => setClarifyOtherText(e.target.value)}
+                    sx={{ mt: 1, width: "100%" }}
+                  />
+                )}
+              </Box>
+            )}
+
+            <Box sx={{ display: "flex", gap: 1 }}>
+              <TextField
+                fullWidth
+                size="small"
+                placeholder={showClarificationDropup ? "Select clarification options, then press Send..." : "Type a message..."}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                variant="outlined"
+                sx={{ flex: 1 }}
+              />
+              <IconButton
+                onClick={toggleSpeechInput}
+                color={isListening ? "error" : "default"}
+                aria-label={isListening ? "Stop listening" : "Speech to text"}
+                sx={{ flexShrink: 0 }}
+              >
+                {isListening ? <StopIcon /> : <MicIcon />}
+              </IconButton>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={isTyping || (showClarificationDropup ? !canSubmitClarification : !inputValue.trim())}
+                endIcon={!isCompactSend ? <SendIcon /> : null}
+                sx={{ minWidth: isCompactSend ? 48 : 100, px: isCompactSend ? 1 : 2 }}
+                aria-label="Send message"
+              >
+                {isCompactSend ? <SendIcon /> : "Send"}
+              </Button>
+            </Box>
           </Box>
         </Box>
 
@@ -817,3 +1092,4 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     </Box>
   );
 }
+

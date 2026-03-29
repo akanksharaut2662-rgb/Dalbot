@@ -3,6 +3,8 @@ image: python:3.10
 stages:
   - build
   - test
+  - run-dpy
+  - submit-dcode
   - deploy
 
 variables:
@@ -52,10 +54,49 @@ test-job:
     - echo "All modules validated successfully ✅"
 
 # --------------------
+# DESIGNITE (DPy) STAGE
+# --------------------
+run-dpy-job:
+  stage: run-dpy
+  image: python:3.12
+  before_script: []
+  script:
+    - echo "===== RUN-DPY STAGE ====="
+    - apt-get update && apt-get install -y curl unzip
+    - echo "Downloading DPy"
+    - curl -L https://www.designite-tools.com/assets/DPy-linux.zip -o DPy-linux.zip
+    - mkdir -p DPy smells
+    - unzip -q DPy-linux.zip -d DPy/
+    - chmod +x DPy/DPy
+    - echo "Running DPy"
+    - DPy/DPy analyze -i "$CI_PROJECT_DIR" -o "$CI_PROJECT_DIR/smells/" -f csv
+  artifacts:
+    name: "designite-smells-$CI_COMMIT_SHORT_SHA"
+    expose_as: "DPy Smell Reports"
+    paths:
+      - smells/
+    expire_in: 4 weeks
+
+# --------------------
+# DCODE SUBMISSION STAGE
+# --------------------
+submit-dcode-job:
+  stage: submit-dcode
+  image: python:3.10-alpine
+  before_script: []
+  needs:
+    - run-dpy-job
+  script:
+    - echo "===== SUBMIT-DCODE STAGE ====="
+    - pip3 install -r "$CI_PROJECT_DIR/.quality/requirements.txt"
+    - python3 "$CI_PROJECT_DIR/.quality/push_to_dcode.py" "$DCODE_PROJECT_ID" "$DCODE_API_KEY" "$CI_PROJECT_DIR/smells/" "$CI_COMMIT_SHA"
+
+# --------------------
 # DEPLOY STAGE
 # --------------------
 deploy-job:
   stage: deploy
+  before_script: []
   environment: production
   script:
     - echo "===== DEPLOY STAGE ====="
