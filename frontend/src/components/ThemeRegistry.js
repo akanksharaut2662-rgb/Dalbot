@@ -3,7 +3,7 @@
 import { useState, useMemo, createContext, useContext } from "react";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import theme from "@/theme/theme";
+import { buildTheme } from "@/theme/theme";
 
 // Context so any component can read mode and call toggleTheme
 export const ThemeModeContext = createContext({
