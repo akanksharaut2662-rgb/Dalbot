@@ -33,7 +33,7 @@ This document describes the **entry points**, **data flow**, and **dependency hi
                                   |                         |
                                   v                         v
                           database.connection    data_collector/crawler
-                          agent/embeddings      data_collector/files
+                          agent/embeddings      data_collector/file_processing
 ```
 
 ---
@@ -101,10 +101,10 @@ chat_api.py
 ```
 crawler_api.py
   ├── data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
-  ├── data_collector/files/content_storage.py (store_page)
-  ├── data_collector/files/downloader.py
-  ├── data_collector/files/extractor.py
-  ├── data_collector/files/storage.py         (save_to_database)
+  ├── data_collector/persistence/page_storage.py (store_page)
+  ├── data_collector/file_processing/downloader.py
+  ├── data_collector/file_processing/extractor.py
+  ├── data_collector/persistence/file_storage.py  (save_to_database)
   └── database/connection.py
 ```
 
@@ -158,7 +158,7 @@ data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
   └── Writes: data_collector/output/pages/*.json, data_collector/output/files/*.json
 ```
 
-- **Entry via API:** `api/crawler_api.py` instantiates `UnifiedDalScraper`, calls `execute()`, then uses content_storage and file pipeline.
+- **Entry via API:** `api/crawler_api.py` instantiates `UnifiedDalScraper`, calls `execute()`, then uses `page_storage` and file-processing modules.
 - **Entry via CLI:** None for the crawler itself; `run_pipeline.py` consumes crawler output (file links).
 
 ### 6.2 File pipeline (standalone script)
@@ -168,13 +168,13 @@ data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
 ```
 run_pipeline.py
   └── data_collector/pipelines/file_pipeline.py (process)
-        ├── data_collector/files/downloader.py
+    ├── data_collector/file_processing/downloader.py
         │     └── data_collector/config/setting.py
-        ├── data_collector/files/extractor.py
-        ├── data_collector/files/cleaner.py
-        └── data_collector/files/storage.py
+    ├── data_collector/file_processing/extractor.py
+    ├── data_collector/file_processing/cleaner.py
+    └── data_collector/persistence/file_storage.py
               ├── database/connection.py
-              └── data_collector/files/chunker.py
+      └── data_collector/file_processing/chunker.py
 ```
 
 **Input:** `data_collector/output/files/all_unique_file_links.json` (list of file links).  
@@ -185,25 +185,25 @@ run_pipeline.py
 | File | Used By | Role |
 |------|---------|------|
 | `data_collector/config/setting.py` | downloader | DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT |
-| `data_collector/files/downloader.py` | file_pipeline, crawler_api | Download file from URL to DOWNLOAD_DIR |
-| `data_collector/files/extractor.py` | file_pipeline, crawler_api | Extract text (PDF, DOCX) |
-| `data_collector/files/cleaner.py` | file_pipeline | clean_text() |
-| `data_collector/files/storage.py` | file_pipeline, crawler_api | save_to_database(); uses chunker |
-| `data_collector/files/chunker.py` | storage.py | chunk_text (word-based), token_count |
-| `data_collector/files/content_storage.py` | crawler_api, import script | store_page(); import_json_to_db() |
+| `data_collector/file_processing/downloader.py` | file_pipeline, crawler_api | Download file from URL to DOWNLOAD_DIR |
+| `data_collector/file_processing/extractor.py` | file_pipeline, crawler_api | Extract text (PDF, DOCX) |
+| `data_collector/file_processing/cleaner.py` | file_pipeline | clean_text() |
+| `data_collector/persistence/file_storage.py` | file_pipeline, crawler_api | save_to_database(); uses chunker |
+| `data_collector/file_processing/chunker.py` | file_storage.py | chunk_text (word-based), token_count |
+| `data_collector/persistence/page_storage.py` | crawler_api, import script | store_page(); import_json_to_db() |
 
 ---
 
 ## 7. Section E – Database
 
-**Entry:** All DB access goes through `database/connection.py` (except `content_storage.py`, which has its own `get_connection()` but same pattern).
+**Entry:** Most DB access goes through `database/connection.py` (except `page_storage.py`, which has its own `get_connection()` helper with the same env-based settings).
 
 ```
 database/connection.py
   └── .env (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)
 ```
 
-**Used by:** api/utils, api/crawler_api, agent/semantic_search, data_collector/files/storage, data_collector/files/content_storage, scripts (backfill_embeddings, backfill_page_chunks, import_json_and_chunk_pages).
+**Used by:** api/utils, api/crawler_api, agent/semantic_search, data_collector/persistence/file_storage, scripts (backfill_embeddings, backfill_page_chunks, import_json_and_chunk_pages).
 
 **Static data (read by code):**
 
@@ -220,7 +220,7 @@ database/connection.py
 |--------|------------|---------|
 | `scripts/backfill_page_chunks.py` | database/connection | Delete page chunks; recompute from `pages.cleaned_text` into `content_chunks` |
 | `scripts/backfill_embeddings.py` | database/connection, agent/embeddings | Fill `content_chunks.embedding_json` for vector search |
-| `scripts/import_json_and_chunk_pages.py` | database/connection, content_storage.import_json_to_db | Import page JSON into DB; then chunk pages into `content_chunks` |
+| `scripts/import_json_and_chunk_pages.py` | database/connection, page_storage.import_json_to_db | Import page JSON into DB; then chunk pages into `content_chunks` |
 
 ---
 
@@ -233,13 +233,13 @@ api/main.py
   │     └── database/connection.py
   ├── api/crawler_api.py
   │     ├── data_collector/crawler/site_crawler.py
-  │     ├── data_collector/files/content_storage.py  [own get_connection]
-  │     ├── data_collector/files/downloader.py
+  │     ├── data_collector/persistence/page_storage.py  [own get_connection]
+  │     ├── data_collector/file_processing/downloader.py
   │     │     └── data_collector/config/setting.py
-  │     ├── data_collector/files/extractor.py
-  │     ├── data_collector/files/storage.py
+  │     ├── data_collector/file_processing/extractor.py
+  │     ├── data_collector/persistence/file_storage.py
   │     │     ├── database/connection.py
-  │     │     └── data_collector/files/chunker.py
+  │     │     └── data_collector/file_processing/chunker.py
   │     └── database/connection.py
   ├── api/support_api.py
   │     └── database/support_contacts.json
@@ -252,12 +252,12 @@ api/main.py
 
 data_collector/run_pipeline.py
   └── data_collector/pipelines/file_pipeline.py
-        ├── data_collector/files/downloader.py
-        ├── data_collector/files/extractor.py
-        ├── data_collector/files/cleaner.py
-        └── data_collector/files/storage.py
+    ├── data_collector/file_processing/downloader.py
+    ├── data_collector/file_processing/extractor.py
+    ├── data_collector/file_processing/cleaner.py
+    └── data_collector/persistence/file_storage.py
               ├── database/connection.py
-              └── data_collector/files/chunker.py
+      └── data_collector/file_processing/chunker.py
 
 scripts/backfill_page_chunks.py
   └── database/connection.py
@@ -268,7 +268,7 @@ scripts/backfill_embeddings.py
 
 scripts/import_json_and_chunk_pages.py
   ├── database/connection.py
-  └── data_collector/files/content_storage.py (import_json_to_db)
+  └── data_collector/persistence/page_storage.py (import_json_to_db)
 ```
 
 ---
@@ -284,4 +284,4 @@ scripts/import_json_and_chunk_pages.py
 | Support directory | GET /support -> support_api -> support_contacts.json |
 | File upload | POST /files/save -> main -> utils.chunk_text, save_file_to_db -> DB |
 
-This file describes only the **working** entry points and dependencies; unused files (e.g. `Unified_crawler.py`, `Chatbot.js`, `scraper_api.py`, `combine_unique_file_links.py`, `migrate.py`) are not included in the hierarchy above.
+This file describes only the **working** entry points and dependencies; unused files (e.g. `Unified_crawler.py`, `Chatbot.js`, `scraper_api.py`, `migrate.py`) are not included in the hierarchy above.
