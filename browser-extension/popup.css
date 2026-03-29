@@ -56,19 +56,34 @@ body {
 }
 
 .header-action {
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  background: #f8fafc;
+  border: 0;
+  background: transparent;
   color: #334155;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+}
+
+.header-action__icon {
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+}
+
+.header-action__icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: currentColor;
 }
 
 .header-action:hover {
   background: #eef2ff;
-  border-color: #93c5fd;
 }
 
 .settings {
@@ -130,6 +145,27 @@ body {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
+.follow-up-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.follow-up-options button {
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.follow-up-options button:hover {
+  background: #dbeafe;
+}
+
 .message {
   max-width: 90%;
   padding: 10px 12px;
@@ -154,18 +190,26 @@ body {
 .composer {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
-.composer textarea {
+.composer input {
   flex: 1;
   border: 1px solid #d0d8e5;
   border-radius: 10px;
-  resize: none;
-  padding: 10px;
+  padding: 0 12px;
   font-family: inherit;
+  height: 48px;
+  font-size: 0.95rem;
 }
 
-.composer textarea:focus,
+.composer button {
+  height: 48px;
+  min-width: 92px;
+  align-self: auto;
+}
+
+.composer input:focus,
 .settings input:focus {
   outline: none;
   border-color: #93c5fd;
@@ -174,8 +218,18 @@ body {
 
 .status {
   margin: 0;
-  min-height: 20px;
   font-size: 0.78rem;
   color: #475569;
   padding: 0 2px;
+  display: none;
+}
+
+.status--visible {
+  display: block;
+}
+
+/* Settings are intentionally hidden for now. */
+#settingsToggle,
+#settingsPanel {
+  display: none !important;
 }

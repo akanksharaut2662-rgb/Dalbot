@@ -7,11 +7,13 @@ import {
 import { requestChatReply } from "./src/chatClient.js";
 
 const DEFAULT_API_BASE_URL = "http://localhost:3000";
+const SHOW_SETTINGS = false;
 
 const els = {
   chatForm: document.getElementById("chatForm"),
   chatInput: document.getElementById("chatInput"),
   chatMessages: document.getElementById("chatMessages"),
+  followUpOptions: document.getElementById("followUpOptions"),
   sendButton: document.getElementById("sendButton"),
   statusText: document.getElementById("statusText"),
   settingsToggle: document.getElementById("settingsToggle"),
@@ -21,9 +23,13 @@ const els = {
 };
 
 let state = buildInitialState();
+let pendingFollowUpOptions = [];
+let awaitingClarification = false;
 
 function setStatus(text) {
-  els.statusText.textContent = text || "";
+  const normalized = String(text || "").trim();
+  els.statusText.textContent = normalized;
+  els.statusText.classList.toggle("status--visible", Boolean(normalized));
 }
 
 function renderMessages() {
@@ -35,6 +41,31 @@ function renderMessages() {
     els.chatMessages.appendChild(div);
   });
   els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+}
+
+function renderFollowUpOptions() {
+  if (!els.followUpOptions) return;
+
+  els.followUpOptions.textContent = "";
+  if (!awaitingClarification || pendingFollowUpOptions.length === 0) {
+    els.followUpOptions.hidden = true;
+    return;
+  }
+
+  pendingFollowUpOptions.forEach((option) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    button.addEventListener("click", () => {
+      void submitUserMessage(option, {
+        followUpSelections: [option],
+        followUpOther: "",
+      });
+    });
+    els.followUpOptions.appendChild(button);
+  });
+
+  els.followUpOptions.hidden = false;
 }
 
 function setLoading(value) {
@@ -65,15 +96,16 @@ async function saveApiBaseUrl(url) {
   });
 }
 
-async function handleSubmit(event) {
-  event.preventDefault();
-  const userText = els.chatInput.value;
-  if (!canSubmitMessage(userText, state.isLoading)) return;
+async function submitUserMessage(trimmed, { followUpSelections = [], followUpOther = "" } = {}) {
+  if (!canSubmitMessage(trimmed, state.isLoading)) return;
 
-  const trimmed = userText.trim();
   state = appendMessage(state, { role: "user", text: trimmed });
   els.chatInput.value = "";
+
+  pendingFollowUpOptions = [];
+  awaitingClarification = false;
   renderMessages();
+  renderFollowUpOptions();
 
   setLoading(true);
   setStatus("Connecting to Dal Chat...");
@@ -89,6 +121,8 @@ async function handleSubmit(event) {
       apiBaseUrl,
       message: trimmed,
       history,
+      followUpSelections,
+      followUpOther,
     });
 
     state = {
@@ -97,8 +131,21 @@ async function handleSubmit(event) {
         .filter((m) => !m.typing)
         .concat({ role: "assistant", text: result.text }),
     };
-    setStatus("Connected");
+
+    pendingFollowUpOptions = result.followUpOptions || [];
+    awaitingClarification = Boolean(result.needsClarification && pendingFollowUpOptions.length > 0);
+    renderFollowUpOptions();
+
+    if (awaitingClarification) {
+      setStatus("Choose a follow-up option or type extra details.");
+    } else {
+      setStatus("Connected");
+    }
   } catch (error) {
+    pendingFollowUpOptions = [];
+    awaitingClarification = false;
+    renderFollowUpOptions();
+
     state = {
       ...state,
       messages: state.messages
@@ -112,31 +159,64 @@ async function handleSubmit(event) {
   }
 }
 
+async function handleSubmit(event) {
+  event.preventDefault();
+  const userText = els.chatInput.value;
+  if (!canSubmitMessage(userText, state.isLoading)) return;
+
+  const trimmed = userText.trim();
+  if (awaitingClarification) {
+    await submitUserMessage(trimmed, {
+      followUpSelections: [],
+      followUpOther: trimmed,
+    });
+    return;
+  }
+
+  await submitUserMessage(trimmed);
+}
+
 async function init() {
   const storedApiUrl = await getStoredApiBaseUrl();
   els.apiBaseUrl.value = storedApiUrl;
 
-  els.settingsToggle.addEventListener("click", () => {
-    const expanded = els.settingsToggle.getAttribute("aria-expanded") === "true";
-    els.settingsToggle.setAttribute("aria-expanded", String(!expanded));
-    els.settingsPanel.hidden = expanded;
-  });
+  if (SHOW_SETTINGS) {
+    if (els.settingsToggle) {
+      els.settingsToggle.hidden = false;
+    }
+    if (els.settingsPanel) {
+      els.settingsPanel.hidden = true;
+    }
+    els.settingsToggle.addEventListener("click", () => {
+      const expanded = els.settingsToggle.getAttribute("aria-expanded") === "true";
+      els.settingsToggle.setAttribute("aria-expanded", String(!expanded));
+      els.settingsPanel.hidden = expanded;
+    });
+
+    els.saveSettings.addEventListener("click", async () => {
+      const url = (els.apiBaseUrl.value || "").trim();
+      if (!url) {
+        setStatus("Please enter a valid API base URL.");
+        return;
+      }
+      await saveApiBaseUrl(url);
+      els.settingsPanel.hidden = true;
+      els.settingsToggle.setAttribute("aria-expanded", "false");
+      setStatus("API URL saved.");
+    });
+  } else {
+    if (els.settingsToggle) {
+      els.settingsToggle.hidden = true;
+    }
+    if (els.settingsPanel) {
+      els.settingsPanel.hidden = true;
+    }
+  }
 
   els.chatForm.addEventListener("submit", handleSubmit);
-  els.saveSettings.addEventListener("click", async () => {
-    const url = (els.apiBaseUrl.value || "").trim();
-    if (!url) {
-      setStatus("Please enter a valid API base URL.");
-      return;
-    }
-    await saveApiBaseUrl(url);
-    els.settingsPanel.hidden = true;
-    els.settingsToggle.setAttribute("aria-expanded", "false");
-    setStatus("API URL saved.");
-  });
 
   renderMessages();
-  setStatus("Ready");
+  setStatus("");
 }
 
 init();
