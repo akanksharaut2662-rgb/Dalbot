@@ -75,7 +75,8 @@ def test_save_file_generates_chunks(client):
         {"last_updated": None},
     ]
     mock_cursor.fetchall.side_effect = [
-        [{"content_type": "page", "count": 7}, {"content_type": "file", "count": 2}], # dummy data
+        [{"content_type": "page", "count": 7}, #dummy data
+        {"content_type": "file", "count": 2}], # dummy data
         [{"date": "2026-03-22", "count": 4}], # dummy data
     ]
 
