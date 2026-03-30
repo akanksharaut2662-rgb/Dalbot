@@ -243,6 +243,42 @@ def _build_clarification_questions_with_llm(query: str, max_options: int = MAX_F
         pass
     return _build_clarification_questions(query, max_options=max_options)
 
+def _refine_query(query, follow_up_selections, follow_up_other):
+    refined_parts = []
+
+    if follow_up_selections:
+        refined_parts.extend([
+            s.strip() for s in follow_up_selections
+            if isinstance(s, str) and s.strip()
+        ])
+
+    if isinstance(follow_up_other, str) and follow_up_other.strip():
+        refined_parts.append(follow_up_other.strip())
+
+    if refined_parts:
+        return query + " | " + " | ".join(refined_parts)
+
+    return query
+
+def _no_results_response(refined_query):
+    return {
+        "text": "I couldn't find relevant information in the Dalhousie database. "
+                "Try rephrasing your question, or use the Refresh button to update content.",
+        "sources": [],
+        "follow_up_options": _build_query_aware_follow_up_options(refined_query),
+        "needs_clarification": False,
+    }    
+
+def _generate_answer_with_fallback(query, results):
+    context = _build_context(results)
+    try:
+        prompt = build_prompt(query, [context])
+        return generate_answer(prompt)
+    except Exception:
+        return _extract_answer_from_top_chunk(
+            results,
+            max_chars=FALLBACK_EXCERPT_CHARS
+        )    
 
 def get_reply(
     query: str,
@@ -253,15 +289,7 @@ def get_reply(
     follow_up_other: Optional[str] = None,
     top_k: int = TOP_K_RESULTS
 ) -> Dict:
-    refined_parts = []
-    if follow_up_selections:
-        refined_parts.extend([s.strip() for s in follow_up_selections if isinstance(s, str) and s.strip()])
-    if isinstance(follow_up_other, str) and follow_up_other.strip():
-        refined_parts.append(follow_up_other.strip())
-
-    refined_query = query
-    if refined_parts:
-        refined_query = query + " | " + " | ".join(refined_parts)
+    refined_query = _refine_query(query, follow_up_selections, follow_up_other)
 
     try:
         results = search(refined_query, top_k=top_k, category_filter=category_filter)
@@ -277,13 +305,7 @@ def get_reply(
         }
 
     if not results:
-        return {
-            "text": "I couldn't find relevant information in the Dalhousie database. "
-                    "Try rephrasing your question, or use the Refresh button to update content.",
-            "sources": [],
-            "follow_up_options": _build_query_aware_follow_up_options(refined_query),
-            "needs_clarification": False,
-        }
+        return _no_results_response(refined_query)
 
     # Build Source list
     seen_urls = set()
@@ -292,20 +314,15 @@ def get_reply(
         url = r["url"]
         if url not in seen_urls:
             seen_urls.add(url)
-            sources.append({"url": url, "title": r["title"], "category": r["category"]})
+            sources.append({
+                "url": url, 
+                "title": r["title"], 
+                "category": r["category"]
+            })
 
+    #Generate answer 
+    answer_text = _generate_answer_with_fallback(query, results)
 
-    # LLM Generation (With FallBack)context = _build_context(results)
-
-    context = _build_context(results)
-    try:
-        prompt = build_prompt(query, [context])
-        answer_text = generate_answer(prompt)
-
-    except Exception:
-        # fallback if LLM not available
-        answer_text = _extract_answer_from_top_chunk(
-            results, max_chars=FALLBACK_EXCERPT_CHARS)
     text = (
         "Here's what I found from Dalhousie University:\n\n"
         + answer_text
