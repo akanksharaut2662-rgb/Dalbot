@@ -439,3 +439,43 @@ This refactor is justified because it directly resolves the reported `group03.te
 ### Justification
 - The refactor directly targets statement complexity flagged in the function while preserving data flow and output schema.
 - Functional behavior is unchanged: the script still merges per-scope `*_file_links.json` inputs and writes `all_unique_file_links.json` with the same keys.
+
+### Item 10: Persistence Smells In data_collector/persistence (file_storage + page_storage)
+
+### Status
+- Solved
+
+### Reported Entries
+- `file_storage.py`
+  - `Long parameter list` in `_update_file_content` and `_insert_new_file`
+  - `Long statement` entries (including `_touch_file_timestamp` and module-level statements)
+  - `Magic number` in `_upsert_file_url` (`200`)
+- `page_storage.py`
+  - `Long parameter list` in `_upsert_page_record`
+  - Multiple `Long statement` entries (`_upsert_page_url`, `_upsert_page_record`, `store_page`, `import_json_to_db`, `import_all_scopes`, and module-level statements)
+
+### Change
+- `file_storage.py`
+  - Introduced named constants for status/content fields (`HTTP_STATUS_OK`, `CONTENT_TYPE_FILE`, `PROCESS_STATUS_PROCESSED`).
+  - Replaced wide helper signatures with payload-driven helpers:
+    - `_update_file_content(cursor, file_id, file_payload)`
+    - `_insert_new_file(cursor, url_id, file_payload)`
+  - Introduced compact query-builder helpers and stepwise parameter assembly to reduce statement complexity while preserving SQL behavior.
+- `page_storage.py`
+  - Introduced named constants (`HTTP_STATUS_OK`, `CONTENT_TYPE_PAGE`, `SCRAPE_STATUS_COMPLETED`, `URL_PREVIEW_LIMIT`).
+  - Replaced `_upsert_page_record` wide parameter list with payload-driven form:
+    - `_upsert_page_record(cursor, url_id, page_payload)`
+  - Added query-builder helpers and stepwise parameter construction for update/insert operations.
+  - Simplified high-length statements in import/store flows and kept behavior unchanged.
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_5`).
+- Filtered `group03_implementation_smells.csv` for:
+  - `data_collector/persistence/file_storage.py`
+  - `data_collector/persistence/page_storage.py`
+- Result: no rows returned for either file.
+
+### Justification
+- Refactors directly target the reported smell classes with minimal behavioral surface change.
+- Database write/update flow, commit/rollback semantics, and returned values remain consistent with prior behavior.
+- DPy validation confirms the listed persistence smells are resolved for the targeted files.
