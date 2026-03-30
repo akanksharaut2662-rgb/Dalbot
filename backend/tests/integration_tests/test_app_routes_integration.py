@@ -43,7 +43,7 @@ def test_save_file_endpoint_generates_chunks_when_missing(client):
     assert response.json() == {"success": True, "url": "https://example.com/doc.pdf"}
 
 
-def test_crawler_trigger_and_job_status_with_admin_key(client, monkeypatch):
+def test_crawler_trigger_with_admin_key(client, monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
 
     with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
@@ -61,7 +61,7 @@ def test_crawler_trigger_and_job_status_with_admin_key(client, monkeypatch):
     assert status.json()["job_id"] == job_id
 
 
-def test_crawler_stats_endpoint_with_mocked_database(client):
+def test_save_file_generates_chunks(client):
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [
         {"count": 7},           # dummy data
@@ -89,7 +89,7 @@ def test_crawler_stats_endpoint_with_mocked_database(client):
     assert body["urls_by_type"]["page"] == TOTAL_PAGES
 
 
-def test_support_endpoint_reads_contacts_file(client):
+def test_support_reads_contacts_file(client):
     # Uses repository file at database/support_contacts.json.
     response = client.get("/support")
 
