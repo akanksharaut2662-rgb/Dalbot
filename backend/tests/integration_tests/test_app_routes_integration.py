@@ -1,4 +1,5 @@
 import os
+from http import HTTPStatus
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -18,7 +19,7 @@ def client():
 def test_root_endpoint_health(client):
     response = client.get("/")
 
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     body = response.json()
     assert body["status"] == "running"
     assert "file_upload" in body["endpoints"]
@@ -29,7 +30,7 @@ def test_save_file_endpoint_generates_chunks_when_missing(client):
         "url": "https://example.com/doc.pdf",
         "file_name": "doc.pdf",
         "file_type": ".pdf",
-        "file_size": 123,
+        "file_size": 123,       # dummy data
         "extracted_text": "alpha beta gamma",
         "chunks": [],
     }
@@ -38,7 +39,7 @@ def test_save_file_endpoint_generates_chunks_when_missing(client):
         with patch("api.main.save_file_to_db", return_value=True):
             response = client.post("/files/save", json=payload)
 
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.json() == {"success": True, "url": "https://example.com/doc.pdf"}
 
 
@@ -52,25 +53,25 @@ def test_crawler_trigger_and_job_status_with_admin_key(client, monkeypatch):
             headers={"X-Admin-Key": "secret"},
         )
 
-    assert trigger.status_code == 200
+    assert trigger.status_code == HTTPStatus.OK
     job_id = trigger.json()["job_id"]
 
     status = client.get(f"/crawler/jobs/{job_id}")
-    assert status.status_code == 200
+    assert status.status_code == HTTPStatus.OK
     assert status.json()["job_id"] == job_id
 
 
 def test_crawler_stats_endpoint_with_mocked_database(client):
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [
-        {"count": 7},
-        {"count": 2},
-        {"count": 6},
+        {"count": 7},           # dummy data
+        {"count": 2},           # dummy data
+        {"count": 6},           # dummy data
         {"last_updated": None},
     ]
     mock_cursor.fetchall.side_effect = [
-        [{"content_type": "page", "count": 7}, {"content_type": "file", "count": 2}],
-        [{"date": "2026-03-22", "count": 4}],
+        [{"content_type": "page", "count": 7}, {"content_type": "file", "count": 2}], # dummy data
+        [{"date": "2026-03-22", "count": 4}], # dummy data
     ]
 
     mock_conn = MagicMock()
@@ -79,18 +80,20 @@ def test_crawler_stats_endpoint_with_mocked_database(client):
     with patch("app_api.routes.crawler.get_connection", return_value=mock_conn):
         response = client.get("/crawler/stats")
 
-    assert response.status_code == 200
+    TOTAL_PAGES = 7
+    TOTAL_FILES = 2
+    assert response.status_code == HTTPStatus.OK
     body = response.json()
-    assert body["total_pages"] == 7
-    assert body["total_files"] == 2
-    assert body["urls_by_type"]["page"] == 7
+    assert body["total_pages"] == TOTAL_PAGES
+    assert body["total_files"] == TOTAL_FILES
+    assert body["urls_by_type"]["page"] == TOTAL_PAGES
 
 
 def test_support_endpoint_reads_contacts_file(client):
     # Uses repository file at database/support_contacts.json.
     response = client.get("/support")
 
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     body = response.json()
     assert "content" in body
     assert "DALHOUSIE SUPPORT DIRECTORY" in body["content"]
