@@ -49,7 +49,12 @@ def test_crawler_trigger_with_admin_key(client, monkeypatch):
     with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
         trigger = client.post(
             "/crawler/scrape",
-            json={"scope": "programs", "max_pages": 10, "incremental": True, "download_files": False},
+            json={
+                "scope": "programs", 
+                "max_pages": 10, 
+                "incremental": True, 
+                "download_files": False
+            },
             headers={"X-Admin-Key": "secret"},
         )
 
