@@ -336,3 +336,24 @@ This refactor is justified because it directly resolves the reported `group03.te
 - This resolves the long-method smell by reducing control-flow and SQL details inside `store_page`.
 - Database behavior (insert/update URL, insert/update page, commit/rollback and return values) is preserved.
 - Behavior was validated with unit tests for this module (`6 passed`).
+
+### Item 4: Complex Method/Long Statements In data_collector/crawler/site_crawler.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `UnifiedDalScraper.save_results` into focused helper methods:
+  - `_resolve_page_output`
+  - `_build_final_pages`
+  - `_write_pages`
+  - `_load_existing_file_links`
+  - `_merge_file_links`
+  - `_write_file_links`
+- Split long function signature for `deep_crawl_new_links` across multiple lines.
+- Replaced non-context-managed JSON read with safe `with open(...)` usage.
+
+### Justification
+- This reduces cyclomatic complexity in `save_results` by moving branching and I/O details into dedicated helpers.
+- This also removes long-statement pressure in the same module while preserving output structure and incremental behavior.
+- Behavior was validated with unit tests for this module (`7 passed`).
