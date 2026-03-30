@@ -179,6 +179,21 @@ def _build_clarification_questions(query: str, max_options: int = MAX_FOLLOW_UP_
         ]
     return options[:max_options]
 
+def _is_valid_question(item, seen):
+    if not isinstance(item, str):
+        return None
+
+    q = item.strip()
+    if not q:
+        return None
+
+    if not q.endswith("?"):
+        q += "?"
+
+    if q in seen:
+        return None
+
+    return q
 
 def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
     if not raw or not raw.strip():
@@ -201,14 +216,8 @@ def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS)
     options: List[str] = []
     seen = set()
     for item in parsed:
-        if not isinstance(item, str):
-            continue
-        q = item.strip()
+        q = _is_valid_question(item, seen)
         if not q:
-            continue
-        if not q.endswith("?"):
-            q = q + "?"
-        if q in seen:
             continue
         seen.add(q)
         options.append(q)
