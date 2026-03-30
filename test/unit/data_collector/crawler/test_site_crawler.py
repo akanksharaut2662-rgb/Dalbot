@@ -40,23 +40,21 @@ def _seed_existing_outputs(pages_dir: Path, files_dir: Path):
 
 
 def _build_execute_output():
-    execute_pages = [
-        {
-            "url": "https://x/new",
-            "title": "New",
-            "headings": [],
-            "main_content": ["new"],
-            "links": [],
-        }
-    ]
-    execute_files = [
-        {
-            "file_url": "https://x/new.pdf",
-            "source_page": "https://x/new",
-            "file_type": ".pdf",
-            "discovered_at": "now",
-        }
-    ]
+    page_item = {
+        "url": "https://x/new",
+        "title": "New",
+        "headings": [],
+        "main_content": ["new"],
+        "links": [],
+    }
+    file_item = {
+        "file_url": "https://x/new.pdf",
+        "source_page": "https://x/new",
+        "file_type": ".pdf",
+        "discovered_at": "now",
+    }
+    execute_pages = [page_item]
+    execute_files = [file_item]
     return execute_pages, execute_files
 
 
@@ -81,10 +79,17 @@ def test_merge_data_states():
             "main_content": ["old"],
         }
     ]
-    new = [
-        {"url": "https://x/a", "title": "A", "main_content": ["new"]},
-        {"url": "https://x/b", "title": "B", "main_content": ["b"]},
-    ]
+    updated_page = {
+        "url": "https://x/a",
+        "title": "A",
+        "main_content": ["new"],
+    }
+    new_page = {
+        "url": "https://x/b",
+        "title": "B",
+        "main_content": ["b"],
+    }
+    new = [updated_page, new_page]
 
     merged = site_crawler.merge_scraped_data(existing, new)
     urls = {p["url"] for p in merged}
@@ -93,12 +98,13 @@ def test_merge_data_states():
 
 
 def test_fetch_seed_urls_outcomes():
-    xml = """
-    <urlset>
-      <url><loc>https://www.dal.ca/academics/programs/cs.html</loc></url>
-      <url><loc>https://www.dal.ca/news/abc.html</loc></url>
-    </urlset>
-    """
+    xml_lines = [
+        "<urlset>",
+        "<url><loc>https://www.dal.ca/academics/programs/cs.html</loc></url>",
+        "<url><loc>https://www.dal.ca/news/abc.html</loc></url>",
+        "</urlset>",
+    ]
+    xml = "\n".join(xml_lines)
 
     response = MagicMock()
     response.content = xml.encode("utf-8")
@@ -119,18 +125,19 @@ def test_fetch_seed_urls_outcomes():
 
 
 def test_scrape_page_outcomes():
-    html = """
-    <html>
-      <head><title>Title</title></head>
-      <body>
-        <nav>ignore</nav>
-        <h1>Heading</h1>
-        <p>Paragraph one</p>
-        <a href="http://example.com/a.pdf">A</a>
-        <a href="/relative">R</a>
-      </body>
-    </html>
-    """
+    html_lines = [
+        "<html>",
+        "<head><title>Title</title></head>",
+        "<body>",
+        "<nav>ignore</nav>",
+        "<h1>Heading</h1>",
+        "<p>Paragraph one</p>",
+        '<a href="http://example.com/a.pdf">A</a>',
+        '<a href="/relative">R</a>',
+        "</body>",
+        "</html>",
+    ]
+    html = "\n".join(html_lines)
     response = MagicMock()
     response.text = html
     response.raise_for_status = MagicMock()

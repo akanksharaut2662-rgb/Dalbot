@@ -6,6 +6,7 @@ FILE_STORAGE_PATH = "data_collector.persistence.file_storage"
 EXISTING_URL_ID = 10
 NEW_FILE_ID = 20
 EXISTING_FILE_ID = 30
+FILE_SIZE_BYTES = 100
 
 
 def test_save_new_file_chunks():
@@ -22,13 +23,14 @@ def test_save_new_file_chunks():
                 f"{FILE_STORAGE_PATH}.token_count",
                 side_effect=[1, 1],
             ):
-                ok = file_storage.save_to_database(
-                    url="https://x/file.pdf",
-                    file_name="file.pdf",
-                    file_type=".pdf",
-                    file_size=100,
-                    extracted_text="alpha beta",
-                )
+                save_args = {
+                    "url": "https://x/file.pdf",
+                    "file_name": "file.pdf",
+                    "file_type": ".pdf",
+                    "file_size": FILE_SIZE_BYTES,
+                    "extracted_text": "alpha beta",
+                }
+                ok = file_storage.save_to_database(**save_args)
 
     assert ok is True
     assert mock_conn.commit.called
@@ -45,13 +47,14 @@ def test_save_existing_unchanged():
     mock_conn.cursor.return_value = mock_cursor
 
     with patch(f"{FILE_STORAGE_PATH}.get_connection", return_value=mock_conn):
-        ok = file_storage.save_to_database(
-            url="https://x/file.pdf",
-            file_name="file.pdf",
-            file_type=".pdf",
-            file_size=100,
-            extracted_text="same",
-        )
+        save_args = {
+            "url": "https://x/file.pdf",
+            "file_name": "file.pdf",
+            "file_type": ".pdf",
+            "file_size": FILE_SIZE_BYTES,
+            "extracted_text": "same",
+        }
+        ok = file_storage.save_to_database(**save_args)
 
     assert ok is True
     assert mock_conn.commit.called
@@ -70,13 +73,14 @@ def test_save_existing_rechunks():
     with patch(f"{FILE_STORAGE_PATH}.get_connection", return_value=mock_conn):
         with patch(f"{FILE_STORAGE_PATH}.chunk_text", return_value=["new"]):
             with patch(f"{FILE_STORAGE_PATH}.token_count", return_value=1):
-                ok = file_storage.save_to_database(
-                    url="https://x/file.pdf",
-                    file_name="file.pdf",
-                    file_type=".pdf",
-                    file_size=100,
-                    extracted_text="new",
-                )
+                save_args = {
+                    "url": "https://x/file.pdf",
+                    "file_name": "file.pdf",
+                    "file_type": ".pdf",
+                    "file_size": FILE_SIZE_BYTES,
+                    "extracted_text": "new",
+                }
+                ok = file_storage.save_to_database(**save_args)
 
     assert ok is True
     assert mock_conn.commit.called
@@ -90,13 +94,14 @@ def test_save_exception_rollback():
     mock_conn.cursor.return_value = mock_cursor
 
     with patch(f"{FILE_STORAGE_PATH}.get_connection", return_value=mock_conn):
-        ok = file_storage.save_to_database(
-            url="https://x/file.pdf",
-            file_name="file.pdf",
-            file_type=".pdf",
-            file_size=100,
-            extracted_text="x",
-        )
+        save_args = {
+            "url": "https://x/file.pdf",
+            "file_name": "file.pdf",
+            "file_type": ".pdf",
+            "file_size": FILE_SIZE_BYTES,
+            "extracted_text": "x",
+        }
+        ok = file_storage.save_to_database(**save_args)
 
     assert ok is False
     assert mock_conn.rollback.called

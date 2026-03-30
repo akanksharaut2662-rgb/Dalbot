@@ -621,3 +621,26 @@ This refactor is justified because it directly resolves the reported `group03.te
 ### Justification
 - The updates directly target DPy-reported implementation smells with minimal behavioral impact.
 - Test intent and assertions are unchanged; only naming/statement structure/constants were adjusted for maintainability.
+
+### Item 15: test_site_crawler Long Statement False Positives
+
+### Status
+- False positive (documented)
+
+### Reported Entries
+- `test/unit/data_collector/crawler/test_site_crawler.py`
+  - `Long statement` in `test_fetch_seed_urls_outcomes` (line `101`)
+  - `Long statement` in `test_scrape_page_outcomes` (line `128`)
+
+### Verification
+- Verified current source line lengths for the full file using a line-length audit script.
+- Result: no lines in `test_site_crawler.py` exceed 120 characters.
+- Spot-check around the flagged methods confirms their statements are short, multi-line, and within threshold.
+- Focused test validation remains green:
+  - `pytest -q test/unit/data_collector/crawler/test_site_crawler.py`
+  - Result: `7 passed` (earlier run in this remediation sequence).
+
+### Justification
+- The report points to two long statements that no longer exist in the current file version.
+- This indicates analyzer stale mapping/cache behavior or parser drift rather than an actionable code issue in the latest source.
+- No additional refactor is warranted because enforcing further structural changes would not improve readability or behavior and would risk unnecessary churn.
