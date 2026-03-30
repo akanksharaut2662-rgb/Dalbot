@@ -15,6 +15,101 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _serialize_page_fields(headings, main_content, links):
+    headings_json = json.dumps(headings, ensure_ascii=False)
+    main_content_json = json.dumps(main_content, ensure_ascii=False)
+    links_json = json.dumps(links, ensure_ascii=False)
+    return headings_json, main_content_json, links_json
+
+
+def _build_cleaned_text(title, headings, main_content):
+    return f"{title}\n" + "\n".join(headings) + "\n" + "\n".join(main_content)
+
+
+def _upsert_page_url(cursor, url):
+    cursor.execute("SELECT url_id FROM urls WHERE url = %s", (url,))
+    result = cursor.fetchone()
+
+    if result:
+        url_id = result[0]
+        cursor.execute(
+            "UPDATE urls SET content_type=%s, http_status=%s, last_checked=%s WHERE url_id=%s",
+            ("page", 200, datetime.now(), url_id),
+        )
+        return url_id
+
+    cursor.execute(
+        "INSERT INTO urls (url, content_type, http_status, is_active) VALUES (%s, %s, %s, %s)",
+        (url, "page", 200, True),
+    )
+    return cursor.lastrowid
+
+
+def _upsert_page_record(
+    cursor,
+    url_id,
+    title,
+    headings_json,
+    main_content_json,
+    links_json,
+    cleaned_text,
+):
+    cursor.execute("SELECT page_id FROM pages WHERE url_id = %s", (url_id,))
+    result = cursor.fetchone()
+
+    if result:
+        cursor.execute(
+            """
+            UPDATE pages
+            SET title=%s,
+                headings=%s,
+                main_content=%s,
+                links=%s,
+                cleaned_text=%s,
+                last_scraped=%s,
+                scrape_status=%s
+            WHERE url_id=%s
+            """,
+            (
+                title,
+                headings_json,
+                main_content_json,
+                links_json,
+                cleaned_text,
+                datetime.now(),
+                "completed",
+                url_id,
+            ),
+        )
+        return
+
+    cursor.execute(
+        """
+        INSERT INTO pages (
+            url_id,
+            title,
+            headings,
+            main_content,
+            links,
+            cleaned_text,
+            last_scraped,
+            scrape_status
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            url_id,
+            title,
+            headings_json,
+            main_content_json,
+            links_json,
+            cleaned_text,
+            datetime.now(),
+            "completed",
+        ),
+    )
+
+
 def get_connection():
     """Get database connection."""
     return mysql.connector.connect(
@@ -45,53 +140,23 @@ def store_page(page_data: Dict) -> bool:
         main_content = page_data.get("main_content", [])
         links = page_data.get("links", [])
 
-        # Convert lists to JSON strings
-        headings_json = json.dumps(headings, ensure_ascii=False)
-        main_content_json = json.dumps(main_content, ensure_ascii=False)
-        links_json = json.dumps(links, ensure_ascii=False)
+        headings_json, main_content_json, links_json = _serialize_page_fields(
+            headings,
+            main_content,
+            links,
+        )
+        cleaned_text = _build_cleaned_text(title, headings, main_content)
 
-        # Create cleaned_text by joining content
-        cleaned_text = f"{title}\n" + "\n".join(headings) + "\n" + "\n".join(main_content)
-
-        # Insert or update URL
-        cursor.execute("SELECT url_id FROM urls WHERE url = %s", (url,))
-        result = cursor.fetchone()
-
-        if result:
-            url_id = result[0]
-            cursor.execute(
-                "UPDATE urls SET content_type=%s, http_status=%s, last_checked=%s WHERE url_id=%s",
-                ("page", 200, datetime.now(), url_id)
-            )
-        else:
-            cursor.execute(
-                "INSERT INTO urls (url, content_type, http_status, is_active) VALUES (%s, %s, %s, %s)",
-                (url, "page", 200, True)
-            )
-            url_id = cursor.lastrowid
-
-        # Insert or update page
-        cursor.execute("SELECT page_id FROM pages WHERE url_id = %s", (url_id,))
-        result = cursor.fetchone()
-
-        if result:
-            # Update existing page
-            cursor.execute(
-                """UPDATE pages SET title=%s, headings=%s, main_content=%s, links=%s,
-                   cleaned_text=%s, last_scraped=%s, scrape_status=%s
-                   WHERE url_id=%s""",
-                (title, headings_json, main_content_json, links_json,
-                 cleaned_text, datetime.now(), "completed", url_id)
-            )
-        else:
-            # Insert new page
-            cursor.execute(
-                """INSERT INTO pages (url_id, title, headings, main_content, links,
-                   cleaned_text, last_scraped, scrape_status)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (url_id, title, headings_json, main_content_json, links_json,
-                 cleaned_text, datetime.now(), "completed")
-            )
+        url_id = _upsert_page_url(cursor, url)
+        _upsert_page_record(
+            cursor,
+            url_id,
+            title,
+            headings_json,
+            main_content_json,
+            links_json,
+            cleaned_text,
+        )
 
         conn.commit()
         return True

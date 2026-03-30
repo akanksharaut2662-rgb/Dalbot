@@ -318,3 +318,21 @@ This refactor is justified because it directly resolves the reported `group03.te
   - Long method: orchestration remains in `save_to_database`, while detailed steps are delegated.
   - Long statements: large SQL and argument lines were split into constants and structured parameter tuples.
 - Behavior was validated with unit tests for this module (`4 passed`).
+
+### Item 3: Long Method In data_collector/persistence/page_storage.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `store_page` by extracting focused helpers:
+  - `_serialize_page_fields`
+  - `_build_cleaned_text`
+  - `_upsert_page_url`
+  - `_upsert_page_record`
+- Kept `store_page` as a short orchestration method that prepares data and delegates persistence steps.
+
+### Justification
+- This resolves the long-method smell by reducing control-flow and SQL details inside `store_page`.
+- Database behavior (insert/update URL, insert/update page, commit/rollback and return values) is preserved.
+- Behavior was validated with unit tests for this module (`6 passed`).
