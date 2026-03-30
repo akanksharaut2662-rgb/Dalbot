@@ -1,5 +1,8 @@
 # data_collector/file_processing/chunker.py
-def chunk_text(text: str, chunk_size: int = 500):
+DEFAULT_CHUNK_SIZE = 500
+
+
+def chunk_text(text: str, chunk_size: int = DEFAULT_CHUNK_SIZE):
     words = text.split()
     chunks = []
     for i in range(0, len(words), chunk_size):

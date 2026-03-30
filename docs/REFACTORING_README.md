@@ -278,3 +278,21 @@ This refactor is justified because it directly resolves the reported `group03.te
 - Lower cognitive load: related tests are grouped predictably.
 - Better maintainability: future tests can be added to the proper concern group.
 - Behavior preserved: test assertions and runtime behavior remain unchanged.
+
+---
+
+## Implementation Smell Remediation Log
+
+### Item 1: Magic Number In data_collector/file_processing/chunker.py
+
+### Status
+- Solved
+
+### Change
+- Replaced the hard-coded default value in `chunk_text` with a named module constant:
+  - Added `DEFAULT_CHUNK_SIZE = 500`
+  - Updated function signature to `chunk_text(text: str, chunk_size: int = DEFAULT_CHUNK_SIZE)`
+
+### Justification
+- This resolves the magic-number smell by making the default chunk size explicit and reusable.
+- The behavior is preserved because the effective default remains 500.
