@@ -232,7 +232,7 @@ Detailed documentation is available in the [`docs/`](docs/) folder:
 | [TDD](docs/tdd.md) | Test-Driven Development process with commit hashes |
 | [Testing](docs/testing.md) | How to run all test suites |
 | [Architectural Decisions](docs/architectural-decisions.md) | Key technical decisions and rationale |
-| [Project Flow](PROJECT_FLOW.md) | Full dependency hierarchy and request flow |
+| [Project Flow](docs/PROJECT_FLOW.md) | Full dependency hierarchy and request flow |
 
 ---
 
