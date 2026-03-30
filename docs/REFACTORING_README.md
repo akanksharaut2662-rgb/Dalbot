@@ -357,3 +357,17 @@ This refactor is justified because it directly resolves the reported `group03.te
 - This reduces cyclomatic complexity in `save_results` by moving branching and I/O details into dedicated helpers.
 - This also removes long-statement pressure in the same module while preserving output structure and incremental behavior.
 - Behavior was validated with unit tests for this module (`7 passed`).
+
+### Item 5: Magic Number/Long Statement In data_collector/pipelines/file_pipeline.py
+
+### Status
+- Solved
+
+### Change
+- Added `MIN_CONTENT_LENGTH = 100` and replaced inline threshold usage in `process`.
+- Precomputed `file_size` before `save_to_database(...)` call for clearer and shorter argument construction.
+
+### Justification
+- This resolves the magic-number smell by centralizing the threshold in a named constant.
+- It also improves readability of the persistence call without changing behavior.
+- Behavior was validated with unit tests for this module (`7 passed`).
