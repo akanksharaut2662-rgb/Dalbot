@@ -296,3 +296,25 @@ This refactor is justified because it directly resolves the reported `group03.te
 ### Justification
 - This resolves the magic-number smell by making the default chunk size explicit and reusable.
 - The behavior is preserved because the effective default remains 500.
+
+### Item 2: Long Method And Long Statements In data_collector/persistence/file_storage.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `save_to_database` into smaller helper functions:
+  - `_upsert_file_url`
+  - `_get_existing_file`
+  - `_update_file_content`
+  - `_touch_file_timestamp`
+  - `_insert_new_file`
+  - `_insert_file_chunks`
+- Moved SQL statements into named query constants to reduce line length and improve readability.
+- Kept commit/rollback behavior and early-return semantics unchanged.
+
+### Justification
+- This addresses both implementation smells directly:
+  - Long method: orchestration remains in `save_to_database`, while detailed steps are delegated.
+  - Long statements: large SQL and argument lines were split into constants and structured parameter tuples.
+- Behavior was validated with unit tests for this module (`4 passed`).
