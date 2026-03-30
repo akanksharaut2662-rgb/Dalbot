@@ -24,12 +24,12 @@ def process(file_obj):
 
     file_size = local_path.stat().st_size
 
-    save_args = (
-        url,
-        local_path.name,
-        local_path.suffix,
-        file_size,
-        extracted_text,
-    )
-    save_to_database(*save_args)
+    save_kwargs = {
+        "url": url,
+        "file_name": local_path.name,
+        "file_type": local_path.suffix,
+        "file_size": file_size,
+        "extracted_text": extracted_text,
+    }
+    save_to_database(**save_kwargs)
     print(f"[DONE] Processed {url}")
