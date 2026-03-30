@@ -1,8 +1,8 @@
-Dalhousie University AI Chatbot
+# Dalhousie University AI Chatbot (DalBot)
 
 Project Overview:
 
-The Dalhousie University AI Chatbot is an intelligent, web-based conversational system designed to help students, applicants, and visitors quickly access accurate information from official Dalhousie University sources.
+The DalBot is an intelligent, web-based conversational system designed to help students, applicants, and visitors quickly access accurate information from official Dalhousie University sources.
 
 Instead of relying on static FAQs or manual search, the chatbot uses natural language understanding and semantic search to deliver context-aware responses sourced directly from Dalhousie University’s public website content.
 
@@ -22,76 +22,243 @@ Key Features
 •	Sitemap-based web scraping from official Dalhousie University pages
 •	Semantic search using text embeddings
 •	Context-aware multi-turn conversations
-•	Rule-based and retrieval-based response handling
-•	Analytics for monitoring usage and improving responses
-•	Secure, cloud-ready 
+•	Chrome browser extension
+•	Support contact directory
+•	Scheduled weekly data refresh
 
 
-System Architecture (High Level)
+---
 
-•	Data Source Layer – Official Dalhousie University website content
-•	Web Scraping Layer – Sitemap-driven crawling and content extraction
-•	Data Processing & Storage – Cleaned text, structured documents, and embeddings
-•	AI & NLP Engine – Intent detection, entity recognition, semantic similarity
-•	Dialogue Manager – Conversation flow and response strategy selection
-•	User Interface – Web-based chat interface
-•	Analytics & Monitoring usage metrics and performance tracking
-
-This separation of concerns ensures scalability, maintainability, and clarity of design.
-
-Technologies Used
-
-•	Programming Language: Python
-•	Web Scraping: Scrapy, BeautifulSoup
-•	AI / NLP: Pre-trained Large Language Models (LLMs), text embeddings
-•	Database: MySQL (structured data), Vector database (semantic search)
-•	Backend Framework: REST-based service architecture
-•	Frontend: Web-based chat interface
-•	Cloud & Security: 
-
-
-Note: The project uses a pre-trained LLM for inference and response generation. The model is not trained from scratch, which aligns with industry-standard AI system design practices.
-
-Data Ethics & Compliance
-
-•	Only publicly available Dalhousie University data is used
-•	No personal or sensitive user data is stored
-•	Secure communication using HTTPS
-•	Designed with privacy 
-
-
-Future Enhancements
-
-•	Voice-based interaction
-•	Multilingual support
-•	Personalized responses based on user role (student, applicant, staff)
-•	Improved feedback-driven learning loop
-
-
-Target Audience
-
-•	Prospective students
-•	Current Dalhousie University students
-•	Visitors seeking academic or administrative information
-
-Running locally (development)
-
-The project uses a virtual environment named `.venv` (not `venv`). From the project root in PowerShell:
+## System Architecture
 
 ```
+┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│     FRONTEND     │     │   BACKEND API    │     │    DATA LAYER    │
+│    (Next.js)     │────▶│    (FastAPI)     │────▶│  (MySQL + JSON) │
+└──────────────────┘     └──────────────────┘     └──────────────────┘
+                                  │                        │
+                                  ▼                        ▼
+                         ┌──────────────────┐     ┌──────────────────┐
+                         │   AGENT (AI)     │     │  DATA COLLECTOR  │
+                         │  Chat + Search   │     │  Crawler + Files │
+                         └──────────────────┘     └──────────────────┘
+```
+
+| Component | Directory | Description |
+|-----------|-----------|-------------|
+| **Frontend** | `frontend/` | Next.js 15 chat UI with MUI, admin panel, theme toggle |
+| **Backend API** | `api/` | FastAPI server: chat, crawler, support, file upload endpoints |
+| **Agent** | `agent/` | RAG engine: semantic search, embeddings, LLM chat |
+| **Data Collector** | `data_collector/` | Web crawler, file download/extract/store pipeline |
+| **Database** | `database/` | MySQL schema, connection helper, migrations |
+| **Browser Extension** | `browser-extension/` | Chrome/Edge Manifest V3 popup chatbot |
+| **Scripts** | `scripts/` | Maintenance utilities for backfilling embeddings and chunks |
+| **Tests** | `test/` | Unit and integration tests (Python + JS) |
+
+---
+
+## Build & Deployment
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js 20+
+- Docker & Docker Compose (for containerised deployment)
+- MySQL 8.x (provided by course infrastructure, or local)
+- Ollama (LLM runtime)
+
+> For the full list of Python and JavaScript dependencies, see [docs/dependencies.md](docs/dependencies.md).
+
+---
+
+### Option A - Local Development (Without Docker)
+
+#### 1. Clone & Configure
+
+```bash
+git clone https://git.cs.dal.ca/courses/2026-winter/csci-5308/group03.git
+cd group03
+```
+
+Create a `.env` file in the project root:
+
+```env
+DB_HOST=<your-db-host>
+DB_PORT=3306
+DB_USER=<your-db-user>
+DB_PASSWORD=<your-db-password>
+DB_NAME=<your-db-name>
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=phi3
+```
+
+#### 2. Backend Setup
+
+```bash
+python -m venv .venv
+
+# Windows (PowerShell)
 .\.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
-After activation the prompt will show `(.venv)`. Then run the backend with `uvicorn api.main:app --reload --port 8000` or scripts such as `python scripts/backfill_embeddings.py`.
+#### 3. Database Setup
 
-Testing (TDD)
-
-Unit and API tests for semantic search, chat engine, and Chat API live in `test/`. From project root (with `.venv` activated):
-
-```
-python -m unittest discover -s test -p "test_rag_*.py" -v
-python -m unittest discover -s test -p "test_chat_api.py" -v
+```bash
+mysql -u <DB_USER> -p <DB_NAME> < database/create_tables.sql
 ```
 
-See `test/TDD_README.md` for a short description of each test module. No database or API keys are required; external calls are mocked.
+#### 4. Start Ollama & Pull Model
 
+```bash
+ollama serve
+ollama pull phi3
+```
+
+#### 5. Start Backend
+
+```bash
+uvicorn api.main:app --reload --port 8000
+```
+
+The API will be available at `http://localhost:8000`.
+
+#### 6. Start Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The UI will be available at `http://localhost:3000`.
+
+---
+
+### Option B - Docker Compose
+
+This starts all three services (Ollama, Backend, Frontend) together.
+
+```bash
+docker-compose build --no-cache
+docker-compose up
+```
+
+| Service | Container | Port | Description |
+|---------|-----------|------|-------------|
+| Ollama | `dal_ollama` | `11434` | LLM runtime (auto-downloads models) |
+| Backend | `dal_backend` | `8000` | FastAPI server |
+| Frontend | `dal_frontend` | `3000` | Next.js UI |
+
+To stop:
+
+```bash
+docker-compose down
+```
+
+To rebuild after code changes:
+
+```bash
+docker-compose up --build
+```
+
+> **Note:** The `.env` file is automatically loaded by the backend container. The frontend connects to the backend via the internal Docker network (`http://backend:8000`).
+
+---
+
+### Option C - Dalhousie VM Deployment
+
+#### 1. SSH into the VM
+
+```bash
+ssh student@csci5308-vm4.research.cs.dal.ca
+```
+
+#### 2. Clone / Pull Latest Code
+
+```bash
+cd /path/to/group03
+git pull origin main
+```
+
+#### 3. Set Up the Database
+
+```bash
+mysql -u CSCI5308_4_DEVINT_USER -p CSCI5308_4_DEVINT
+```
+
+```sql
+USE CSCI5308_4_DEVINT;
+SOURCE database/create_tables.sql;
+```
+
+#### 4. Install Dependencies & Run
+
+```bash
+# Backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn api.main:app --host 0.0.0.0 --port 8000 &
+
+# Frontend
+cd frontend
+npm install
+npm run build
+npm start &
+```
+
+Alternatively, use Docker Compose on the VM:
+
+```bash
+docker-compose up --build -d
+```
+
+---
+
+## Documentation
+
+Detailed documentation is available in the [`docs/`](docs/) folder:
+
+| Document | Description |
+|----------|-------------|
+| [Dependencies](docs/dependencies.md) | Full list of Python and Node.js dependencies with descriptions |
+| [Usage Scenarios](docs/usage-scenarios.md) | End-to-end user and admin workflows |
+| [Design Principles](docs/design-principles.md) | SOLID principles, LCOM metrics, design smell analysis |
+| [TDD](docs/tdd.md) | Test-Driven Development process with commit hashes |
+| [Testing](docs/testing.md) | How to run all test suites |
+| [Architectural Decisions](docs/architectural-decisions.md) | Key technical decisions and rationale |
+| [Project Flow](docs/PROJECT_FLOW.md) | Full dependency hierarchy and request flow |
+
+---
+
+## Project Structure
+
+```
+group03/
+├── api/                    # FastAPI backend (chat, crawler, support, file upload)
+├── agent/                  # RAG engine (semantic search, embeddings, chat engine)
+├── backend/                # Knowledge files and backend-specific tests
+├── browser-extension/      # Chrome/Edge popup extension
+├── data_collector/         # Web crawler, file processing pipeline
+├── database/               # MySQL schema, connection, migrations
+├── docs/                   # Project documentation
+├── frontend/               # Next.js chat UI
+├── scripts/                # Data backfill and import utilities
+├── test/                   # Unit and integration tests
+├── .gitlab-ci.yml          # CI/CD pipeline configuration
+├── Dockerfile              # Backend Docker image
+├── docker-compose.yml      # Multi-service orchestration
+├── requirements.txt        # Python dependencies
+└── README.md               # Project Information
+```
+
+---
+
+## Team
+
+Group 03 - CSCI 5308, Winter 2026, Dalhousie University
