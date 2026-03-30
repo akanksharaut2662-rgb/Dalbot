@@ -26,7 +26,11 @@ def load_file_links(file_path: Path):
 def combine_unique_file_links():
     """Combine all per-scope file link JSONs into a single unique list."""
     all_files = {}
-    json_files = [f for f in OUTPUT_DIR.glob("*_file_links.json") if f.name != COMBINED_FILENAME.name]
+    json_files = [
+        file_path
+        for file_path in OUTPUT_DIR.glob("*_file_links.json")
+        if file_path.name != COMBINED_FILENAME.name
+    ]
 
     print(f"[INFO] Found {len(json_files)} per-scope file JSONs to combine.")
 

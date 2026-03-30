@@ -385,3 +385,15 @@ This refactor is justified because it directly resolves the reported `group03.te
 - This resolves the magic-number smell by making preview-size intent explicit and configurable.
 - Behavior is preserved (the preview limit remains 15).
 - Validation: module compiles successfully (`python -m compileall data_collector/src/Unified_crawler.py`).
+
+### Item 7: Long Statement In data_collector/link_management/unique_file_links.py
+
+### Status
+- Solved
+
+### Change
+- Reformatted the JSON-file discovery list comprehension into a multi-line expression in `combine_unique_file_links`.
+
+### Justification
+- This addresses strict line-length smell checks while preserving exact behavior.
+- Validation: module compiles successfully (`python -m compileall data_collector/link_management/unique_file_links.py`).
