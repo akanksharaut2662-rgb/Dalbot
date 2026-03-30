@@ -417,3 +417,25 @@ This refactor is justified because it directly resolves the reported `group03.te
 - `_load_existing_file_links` now catches specific exceptions (`OSError`, `json.JSONDecodeError`) and logs the failure context, resolving the empty-catch smell while keeping safe fallback behavior.
 - The previously flagged long statements were removed through code cleanup and formatting, and current DPy output confirms no remaining `site_crawler.py` entries.
 - Runtime behavior is preserved: incremental loading still degrades gracefully to an empty map when persisted file-link JSON is missing or invalid.
+
+### Item 9: Additional Long Statements In data_collector/link_management/unique_file_links.py
+
+### Status
+- Solved
+
+### Reported Entries
+- `Long statement` in `combine_unique_file_links` at lines `29` and `48`
+
+### Change
+- Extracted scope-file discovery into `_iter_scope_file_jsons()`.
+- Extracted JSON export payload construction into `_build_combined_payload(combined_list)`.
+- Simplified `combine_unique_file_links()` to use short orchestration steps (`file_count`, `payload`, and `output_path`).
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_2`).
+- Filtered `group03_implementation_smells.csv` for `data_collector/link_management/unique_file_links.py`.
+- Result: no rows returned for `unique_file_links.py`.
+
+### Justification
+- The refactor directly targets statement complexity flagged in the function while preserving data flow and output schema.
+- Functional behavior is unchanged: the script still merges per-scope `*_file_links.json` inputs and writes `all_unique_file_links.json` with the same keys.
