@@ -1,13 +1,4 @@
-"""
-Unified Web Scraper for Dalhousie University Website to support all the team member's logic.
-
-Structure:
-- Fetch seed URLs from sitemap (P1)
-- Scrape initial pages (P2)
-- Extract internal links (P3)
-- Deep crawl discovered links (P4)
-- Output: Single consolidated JSON per scope
-"""
+"""Unified Dalhousie scraper for P1-P4 page crawling."""
 
 import json
 import os
@@ -390,19 +381,11 @@ def scrape_scope(
     max_pages: int = DEFAULT_MAX_PAGES,
     incremental: bool = True
 ) -> str:
-    """
-    Scrape a specific scope using P1-P4 pipeline.
-    
-    Args:
-        scope: One of 'graduate', 'programs', 'admin', 'admissions', 'study', 'campus'
-        max_pages: Maximum number of pages to scrape
-    Returns:
-        Path to output JSON file
-    """
+    """Scrape one scope and return output path."""
     scraper = UnifiedDalScraper(
         scope=scope,
         max_pages=max_pages,
-        incremental= incremental
+        incremental=incremental,
     )
     
     return scraper.save_results()
@@ -412,13 +395,7 @@ def scrape_all_scopes(
     max_pages_per_scope: int = DEFAULT_MAX_PAGES,
     incremental: bool = True
 ) -> Dict[str, str]:
-    
-    """
-    Scrape all defined scopes.
-    
-    Returns:
-        Dictionary mapping scope names to output file paths
-    """
+    """Scrape all scopes and return scope-to-output mapping."""
     results = {}
     
     for scope in SCOPE_PREFIXES.keys():
@@ -429,7 +406,7 @@ def scrape_all_scopes(
         output_path = scrape_scope(
             scope=scope,
             max_pages=max_pages_per_scope,
-            incremental= incremental
+            incremental=incremental,
         )
         
         results[scope] = output_path
@@ -441,37 +418,23 @@ def scrape_all_scopes(
 
 if __name__ == "__main__":
     import argparse
-    
-    parser = argparse.ArgumentParser(description="Unified Dalhousie Web Scraper (P1-P4 Pipeline)")
-    parser.add_argument(
-        "--scope",
-        type=str,
-        required=False,  
-        default="all",   # Added default value
-        choices=list(SCOPE_PREFIXES.keys()) + ["all"],
-        help="Scope to scrape (default: all)"
-    )
-    parser.add_argument(
-        "--max-pages",
-        type=int,
-        default=DEFAULT_MAX_PAGES,
-        help="Maximum number of pages to scrape"
-    )
-    
-    parser.add_argument(
-    "--full",
-    action="store_true",
-    default=False, 
-    help="Force full scrape (disable incremental updates)"
-    )
+
+    parser = argparse.ArgumentParser(description="Unified Dalhousie scraper")
+    scope_choices = list(SCOPE_PREFIXES.keys()) + ["all"]
+    parser.add_argument("--scope", type=str, default="all", choices=scope_choices)
+    parser.add_argument("--max-pages", type=int, default=DEFAULT_MAX_PAGES)
+    parser.add_argument("--full", action="store_true", default=False)
 
     args = parser.parse_args()
 
-    incremental = not args.full 
+    incremental = not args.full
     
     if args.scope == "all":
         print("Scraping all scopes")
-        results = scrape_all_scopes(max_pages_per_scope=args.max_pages, incremental= incremental)
+        results = scrape_all_scopes(
+            max_pages_per_scope=args.max_pages,
+            incremental=incremental,
+        )
         print("\n" + "="*60)
         print("ALL SCOPES COMPLETED")
         print("="*60)

@@ -479,3 +479,36 @@ This refactor is justified because it directly resolves the reported `group03.te
 - Refactors directly target the reported smell classes with minimal behavioral surface change.
 - Database write/update flow, commit/rollback semantics, and returned values remain consistent with prior behavior.
 - DPy validation confirms the listed persistence smells are resolved for the targeted files.
+
+### Item 11: Long Statements In file_pipeline And Unified_crawler
+
+### Status
+- Solved
+
+### Reported Entries
+- `data_collector/pipelines/file_pipeline.py`
+  - `Long statement` in `process` (line 27)
+- `data_collector/src/Unified_crawler.py`
+  - `Long statement` in `scrape_scope` (line 393)
+  - `Long statement` in `scrape_all_scopes` (line 416)
+  - Additional module-level `Long statement` entries (lines `1`, `446`, `461`)
+
+### Change
+- `file_pipeline.py`
+  - Reworked `save_to_database(...)` invocation into a compact argument tuple (`save_args`) passed via unpacking.
+- `Unified_crawler.py`
+  - Replaced oversized descriptive block/docstring content with concise equivalents.
+  - Simplified argument-heavy parser and scraper call statements into shorter forms.
+  - Normalized call formatting and spacing around `incremental` argument usage.
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_2`).
+- Filtered `group03_implementation_smells.csv` for:
+  - `data_collector/pipelines/file_pipeline.py`
+  - `data_collector/src/Unified_crawler.py`
+- Result: no rows returned for either file (`NO_FILE_PIPELINE_OR_UNIFIED_CRAWLER_SMELLS`).
+
+### Justification
+- Changes directly address statement-complexity detections while preserving scraper behavior and outputs.
+- Pipeline behavior remains unchanged: valid files are still downloaded, cleaned, and persisted with the same data path.
+- Unified crawler behavior remains unchanged: scope traversal and output generation flow are intact, with only readability/statement-size improvements.
