@@ -6,7 +6,11 @@ from data_collector.pipelines import file_pipeline
 from data_collector import run_pipeline
 
 
-def test_process_returns_when_download_fails():
+MIN_LONG_TEXT_WORDS = 120
+EXPECTED_FILE_SIZE = 5
+
+
+def test_process_download_fails():
     with patch("data_collector.pipelines.file_pipeline.download", return_value=None):
         with patch("data_collector.pipelines.file_pipeline.extract_text") as extract_mock:
             file_pipeline.process({"file_url": "https://example.com/a.pdf"})
@@ -14,7 +18,7 @@ def test_process_returns_when_download_fails():
     extract_mock.assert_not_called()
 
 
-def test_process_returns_when_path_missing(tmp_path):
+def test_process_path_missing(tmp_path):
     missing = tmp_path / "missing.pdf"
 
     with patch("data_collector.pipelines.file_pipeline.download", return_value=missing):
@@ -37,10 +41,10 @@ def test_process_skips_short_text(tmp_path):
     save_mock.assert_not_called()
 
 
-def test_process_success_saves_to_database(tmp_path):
+def test_process_saves_to_database(tmp_path):
     local_file = tmp_path / "a.pdf"
-    local_file.write_bytes(b"x" * 5)
-    long_text = "word " * 120
+    local_file.write_bytes(b"x" * EXPECTED_FILE_SIZE)
+    long_text = "word " * MIN_LONG_TEXT_WORDS
 
     with patch("data_collector.pipelines.file_pipeline.download", return_value=local_file):
         with patch("data_collector.pipelines.file_pipeline.extract_text", return_value=long_text):
@@ -52,10 +56,10 @@ def test_process_success_saves_to_database(tmp_path):
     assert kwargs["url"] == "https://example.com/a.pdf"
     assert kwargs["file_name"] == "a.pdf"
     assert kwargs["file_type"] == ".pdf"
-    assert kwargs["file_size"] == 5
+    assert kwargs["file_size"] == EXPECTED_FILE_SIZE
 
 
-def test_run_pipeline_main_missing_json(monkeypatch, capsys, tmp_path):
+def test_main_missing_json(monkeypatch, capsys, tmp_path):
     missing_json = tmp_path / "not_found.json"
     monkeypatch.setattr(run_pipeline, "FILES_JSON", missing_json)
 
@@ -65,7 +69,7 @@ def test_run_pipeline_main_missing_json(monkeypatch, capsys, tmp_path):
     assert "JSON file not found" in out
 
 
-def test_run_pipeline_main_empty_files(monkeypatch, tmp_path, capsys):
+def test_main_empty_files(monkeypatch, tmp_path, capsys):
     data_file = tmp_path / "files.json"
     data_file.write_text(json.dumps({"files": []}), encoding="utf-8")
     monkeypatch.setattr(run_pipeline, "FILES_JSON", data_file)
@@ -76,7 +80,7 @@ def test_run_pipeline_main_empty_files(monkeypatch, tmp_path, capsys):
     assert "No files found" in out
 
 
-def test_run_pipeline_main_processes_all_and_continues_on_error(monkeypatch, tmp_path, capsys):
+def test_main_processes_continue(monkeypatch, tmp_path, capsys):
     data_file = tmp_path / "files.json"
     payload = {
         "files": [

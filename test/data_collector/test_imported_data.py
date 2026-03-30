@@ -10,23 +10,68 @@ import json
 
 load_dotenv()
 
+SECTION_WIDTH = 70
+DB_DEFAULT_PORT = 3306
+SAMPLE_LIMIT = 5
+PREVIEW_ITEMS = 3
+URL_PREVIEW_LEN = 70
+TITLE_PREVIEW_LEN = 60
+CONTENT_PREVIEW_LEN = 100
+IDX_PAGE_ID = 0
+IDX_URL = 1
+IDX_TITLE = 2
+IDX_HEADINGS = 3
+IDX_PARAGRAPHS = 4
+IDX_LINKS = 5
+SCOPE_GRADUATE = "https://www.dal.ca/academics/programs/graduate"
+SCOPE_PROGRAMS = "https://www.dal.ca/academics/programs/"
+SCOPE_ADMIN = "https://www.dal.ca/dept/"
+SCOPE_ADMISSIONS = "https://www.dal.ca/admissions/"
+SCOPE_STUDY = "https://www.dal.ca/study/program-sites"
+SCOPE_CAMPUS = "https://www.dal.ca/campus"
+
+
+def _print_section_header(title):
+    print("\n" + "=" * SECTION_WIDTH)
+    print(title)
+    print("=" * SECTION_WIDTH)
+
+
+def _print_preview_list(title, values):
+    print(f"\n{title} ({len(values)}):")
+    for index, value in enumerate(values[:PREVIEW_ITEMS], 1):
+        print(f"  {index}. {value}")
+
+    remaining = len(values) - PREVIEW_ITEMS
+    if remaining > 0:
+        print(f"  ... and {remaining} more")
+
+
+def _print_first_paragraph(content):
+    print(f"\nContent Paragraphs ({len(content)}):")
+    if content:
+        preview = content[0][:CONTENT_PREVIEW_LEN]
+        print(f"  First paragraph: {preview}...")
+
 
 def get_connection():
     """Get database connection"""
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT", 3306)),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
+    db_port = int(os.getenv("DB_PORT", DB_DEFAULT_PORT))
+    db_config = {
+        "host": os.getenv("DB_HOST"),
+        "port": db_port,
+        "user": os.getenv("DB_USER"),
+        "password": os.getenv("DB_PASSWORD"),
+        "database": os.getenv("DB_NAME"),
+    }
+    return mysql.connector.connect(**db_config)
 
 
 def test_basic_stats():
     """Test 1: Check basic statistics"""
-    print("\n" + "="*70)
+    print("\n" + "=" * SECTION_WIDTH)
     print("TEST 1: BASIC STATISTICS")
-    print("="*70)
+    print("=" * SECTION_WIDTH)
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -53,31 +98,38 @@ def test_basic_stats():
 
 def test_sample_pages():
     """Test 2: View sample pages"""
-    print("\n" + "="*70)
+    print("\n" + "=" * SECTION_WIDTH)
     print("TEST 2: SAMPLE PAGES")
-    print("="*70)
+    print("=" * SECTION_WIDTH)
 
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Get 5 sample pages
-    cursor.execute("""
-        SELECT p.page_id, u.url, p.title, 
-               JSON_LENGTH(p.headings) as num_headings,
-               JSON_LENGTH(p.main_content) as num_paragraphs,
-               JSON_LENGTH(p.links) as num_links
-        FROM pages p
-        JOIN urls u ON p.url_id = u.url_id
-        LIMIT 5
-    """)
+    # Get sample pages
+    query_lines = []
+    query_lines.append("SELECT p.page_id, u.url, p.title,")
+    query_lines.append("       JSON_LENGTH(p.headings) as num_headings,")
+    query_lines.append("       JSON_LENGTH(p.main_content) as num_paragraphs,")
+    query_lines.append("       JSON_LENGTH(p.links) as num_links")
+    query_lines.append("FROM pages p")
+    query_lines.append("JOIN urls u ON p.url_id = u.url_id")
+    query_lines.append("LIMIT %s")
+    sample_pages_query = "\n".join(query_lines)
+    cursor.execute(sample_pages_query, (SAMPLE_LIMIT,))
 
     print("\nShowing 5 sample pages:\n")
     for row in cursor.fetchall():
-        page_id, url, title, num_headings, num_paragraphs, num_links = row
+        page_id = row[IDX_PAGE_ID]
+        url = row[IDX_URL]
+        title = row[IDX_TITLE]
+        num_headings = row[IDX_HEADINGS]
+        num_paragraphs = row[IDX_PARAGRAPHS]
+        num_links = row[IDX_LINKS]
         print(f"Page ID: {page_id}")
-        print(f"  URL: {url[:70]}...")
-        print(f"  Title: {title[:60]}...")
-        print(f"  Headings: {num_headings}, Paragraphs: {num_paragraphs}, Links: {num_links}")
+        print(f"  URL: {url[:URL_PREVIEW_LEN]}...")
+        print(f"  Title: {title[:TITLE_PREVIEW_LEN]}...")
+        print(f"  Headings: {num_headings}")
+        print(f"  Paragraphs: {num_paragraphs}, Links: {num_links}")
         print()
 
     cursor.close()
@@ -86,9 +138,9 @@ def test_sample_pages():
 
 def test_search_functionality():
     """Test 3: Search for a keyword"""
-    print("="*70)
+    print("=" * SECTION_WIDTH)
     print("TEST 3: SEARCH FUNCTIONALITY")
-    print("="*70)
+    print("=" * SECTION_WIDTH)
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -97,21 +149,29 @@ def test_search_functionality():
     search_term = "computer science"
     print(f"\nSearching for: '{search_term}'\n")
 
-    cursor.execute("""
-        SELECT p.page_id, u.url, p.title
-        FROM pages p
-        JOIN urls u ON p.url_id = u.url_id
-        WHERE p.cleaned_text LIKE %s
-        LIMIT 5
-    """, (f"%{search_term}%",))
+    query_lines = []
+    query_lines.append("SELECT p.page_id, u.url, p.title")
+    query_lines.append("FROM pages p")
+    query_lines.append("JOIN urls u ON p.url_id = u.url_id")
+    query_lines.append("WHERE p.cleaned_text LIKE %s")
+    query_lines.append("LIMIT %s")
+    search_query = "\n".join(query_lines)
+    search_like = f"%{search_term}%"
+    cursor.execute(search_query, (search_like, SAMPLE_LIMIT))
 
     results = cursor.fetchall()
 
     if results:
-        print(f" Found {len(results)} pages mentioning '{search_term}':\n")
-        for page_id, url, title in results:
-            print(f"  • {title[:60]}...")
-            print(f"    {url[:70]}...")
+        print(
+            f" Found {len(results)} pages mentioning "
+            f"'{search_term}':\n"
+        )
+        for result_row in results:
+            page_id = result_row[IDX_PAGE_ID]
+            url = result_row[IDX_URL]
+            title = result_row[IDX_TITLE]
+            print(f"  • {title[:TITLE_PREVIEW_LEN]}...")
+            print(f"    {url[:URL_PREVIEW_LEN]}...")
             print()
     else:
         print(f" No pages found with '{search_term}'")
@@ -122,25 +182,32 @@ def test_search_functionality():
 
 def test_data_content():
     """Test 4: Check actual content"""
-    print("="*70)
+    print("=" * SECTION_WIDTH)
     print("TEST 4: DATA CONTENT VERIFICATION")
-    print("="*70)
+    print("=" * SECTION_WIDTH)
 
     conn = get_connection()
     cursor = conn.cursor()
 
     # Get one page with full details
-    cursor.execute("""
-        SELECT p.page_id, u.url, p.title, p.headings, p.main_content, p.links
-        FROM pages p
-        JOIN urls u ON p.url_id = u.url_id
-        LIMIT 1
-    """)
+    query_lines = []
+    query_lines.append("SELECT p.page_id, u.url, p.title,")
+    query_lines.append("       p.headings, p.main_content, p.links")
+    query_lines.append("FROM pages p")
+    query_lines.append("JOIN urls u ON p.url_id = u.url_id")
+    query_lines.append("LIMIT 1")
+    content_query = "\n".join(query_lines)
+    cursor.execute(content_query)
 
     result = cursor.fetchone()
 
     if result:
-        page_id, url, title, headings_json, content_json, links_json = result
+        page_id = result[IDX_PAGE_ID]
+        url = result[IDX_URL]
+        title = result[IDX_TITLE]
+        headings_json = result[IDX_HEADINGS]
+        content_json = result[IDX_PARAGRAPHS]
+        links_json = result[IDX_LINKS]
 
         print(f"\nDetailed view of Page ID {page_id}:\n")
         print(f"URL: {url}")
@@ -151,21 +218,9 @@ def test_data_content():
         content = json.loads(content_json)
         links = json.loads(links_json)
 
-        print(f"\nHeadings ({len(headings)}):")
-        for i, heading in enumerate(headings[:3], 1):
-            print(f"  {i}. {heading}")
-        if len(headings) > 3:
-            print(f"  ... and {len(headings) - 3} more")
-
-        print(f"\nContent Paragraphs ({len(content)}):")
-        if content:
-            print(f"  First paragraph: {content[0][:100]}...")
-
-        print(f"\nLinks ({len(links)}):")
-        for i, link in enumerate(links[:3], 1):
-            print(f"  {i}. {link}")
-        if len(links) > 3:
-            print(f"  ... and {len(links) - 3} more")
+        _print_preview_list("Headings", headings)
+        _print_first_paragraph(content)
+        _print_preview_list("Links", links)
     else:
         print("No pages found in database")
 
@@ -175,38 +230,39 @@ def test_data_content():
 
 def test_by_scope():
     """Test 5: Check pages by scope"""
-    print("\n" + "="*70)
+    print("\n" + "=" * SECTION_WIDTH)
     print("TEST 5: PAGES BY SCOPE")
-    print("="*70)
+    print("=" * SECTION_WIDTH)
 
     conn = get_connection()
     cursor = conn.cursor()
 
-    scopes = {
-        "graduate": "https://www.dal.ca/academics/programs/graduate",
-        "programs": "https://www.dal.ca/academics/programs/",
-        "admin": "https://www.dal.ca/dept/",
-        "admissions": "https://www.dal.ca/admissions/",
-        "study": "https://www.dal.ca/study/program-sites",
-        "campus": "https://www.dal.ca/campus"
-    }
+    scopes = {}
+    scopes["graduate"] = SCOPE_GRADUATE
+    scopes["programs"] = SCOPE_PROGRAMS
+    scopes["admin"] = SCOPE_ADMIN
+    scopes["admissions"] = SCOPE_ADMISSIONS
+    scopes["study"] = SCOPE_STUDY
+    scopes["campus"] = SCOPE_CAMPUS
 
     print("\nPages per scope:\n")
 
     total = 0
     for scope_name, scope_prefix in scopes.items():
-        cursor.execute("""
-            SELECT COUNT(*) 
-            FROM urls u
-            JOIN pages p ON u.url_id = p.url_id
-            WHERE u.url LIKE %s
-        """, (f"{scope_prefix}%",))
+        query_lines = []
+        query_lines.append("SELECT COUNT(*)")
+        query_lines.append("FROM urls u")
+        query_lines.append("JOIN pages p ON u.url_id = p.url_id")
+        query_lines.append("WHERE u.url LIKE %s")
+        scope_query = "\n".join(query_lines)
+        scope_pattern = f"{scope_prefix}%"
+        cursor.execute(scope_query, (scope_pattern,))
 
         count = cursor.fetchone()[0]
         print(f"  {scope_name:15} : {count:4} pages")
         total += count
 
-    print(f"  {'-'*25}")
+    print(f"  {'-' * 25}")
     print(f"  {'TOTAL':15} : {total:4} pages")
 
     cursor.close()
@@ -215,9 +271,9 @@ def test_by_scope():
 
 def run_all_tests():
     """Run all tests"""
-    print("\n" + "#"*70)
+    print("\n" + "#" * SECTION_WIDTH)
     print("#" + " "*20 + "DATABASE VERIFICATION TESTS" + " "*22 + "#")
-    print("#"*70)
+    print("#" * SECTION_WIDTH)
 
     try:
         test_basic_stats()
@@ -226,9 +282,9 @@ def run_all_tests():
         test_data_content()
         test_by_scope()
 
-        print("\n" + "#"*70)
+        print("\n" + "#" * SECTION_WIDTH)
         print("#" + " "*24 + "ALL TESTS COMPLETED" + " "*26 + "#")
-        print("#"*70 + "\n")
+        print("#" * SECTION_WIDTH + "\n")
 
     except Exception as e:
         print(f"\n Error running tests: {e}")
