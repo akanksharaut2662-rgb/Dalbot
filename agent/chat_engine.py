@@ -209,7 +209,8 @@ def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS)
 
     try:
         parsed = json.loads(text)
-    except Exception:
+    except Exception as e:
+        # failed to parse LLM response as JSON
         return []
 
     if not isinstance(parsed, list):
@@ -241,9 +242,9 @@ def _build_clarification_questions_with_llm(query: str, max_options: int = MAX_F
         llm_options = _parse_llm_question_list(raw, max_options=max_options)
         if llm_options:
             return llm_options
-    except Exception:
-        pass
-    return _build_clarification_questions(query, max_options=max_options)
+    except Exception as e:
+        #LLM failed, fallback to rule-based questions
+        return _build_clarification_questions(query, max_options=max_options)
 
 def _refine_query(query, follow_up_selections, follow_up_other):
     refined_parts = []
