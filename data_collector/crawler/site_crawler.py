@@ -1,11 +1,4 @@
-"""
-Unified Web Scraper for Dalhousie University Website
-- Fetch seed URLs from sitemap (P1)
-- Scrape initial pages (P2)
-- Extract internal links & file links (P3)
-- Deep crawl discovered links (P4)
-- Output: JSON per scope for pages & JSON per scope for file links
-"""
+"""Dalhousie scraper for pages and file links."""
 
 import json
 import os
@@ -166,7 +159,11 @@ def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
 def get_already_scraped_urls(scraped_pages: List[Dict]) -> Set[str]:
     return {page["url"] for page in scraped_pages}
 
-def deep_crawl_new_links(internal_links: Set[str], already_scraped_urls: Set[str], max_pages: int = DEFAULT_MAX_PAGES) -> List[Dict]:
+def deep_crawl_new_links(
+    internal_links: Set[str],
+    already_scraped_urls: Set[str],
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> List[Dict]:
     print(f"[P4] Starting deep crawl...")
     urls_to_scrape = [url for url in internal_links if url not in already_scraped_urls][:max_pages]
     print(f"[P4] New pages to scrape: {len(urls_to_scrape)}")
@@ -218,55 +215,71 @@ class UnifiedDalScraper:
         file_links = extract_file_links(all_pages)
         return all_pages, file_links
 
-    def save_results(self, output_filename: Optional[str] = None) -> str:
-        if not output_filename:
-            output_filename = f"{self.scope}_pages.json"
-        pages_output_path = PAGES_OUTPUT_DIR / output_filename
-        files_output_path = FILES_OUTPUT_DIR / f"{self.scope}_file_links.json"  # separate file per scope
+    def _resolve_page_output(self, output_filename: Optional[str]) -> Path:
+        if output_filename:
+            return PAGES_OUTPUT_DIR / output_filename
+        return PAGES_OUTPUT_DIR / f"{self.scope}_pages.json"
 
-        # --- Pages ---
-        existing_data = None
-        if self.incremental:
-            existing_data = load_existing_data(pages_output_path)
+    def _build_final_pages(self, pages_output_path: Path, new_scraped_pages: List[Dict]) -> List[Dict]:
+        if not self.incremental:
+            return new_scraped_pages
 
-        new_scraped_pages, file_links = self.execute()
+        existing_data = load_existing_data(pages_output_path)
+        if not existing_data:
+            return new_scraped_pages
 
-        if existing_data and self.incremental:
-            existing_pages = existing_data.get("pages", [])
-            final_pages = merge_scraped_data(existing_pages, new_scraped_pages)
-        else:
-            final_pages = new_scraped_pages
+        existing_pages = existing_data.get("pages", [])
+        return merge_scraped_data(existing_pages, new_scraped_pages)
 
+    def _write_pages(self, pages_output_path: Path, final_pages: List[Dict]) -> None:
+        payload = {
+            "scope": self.scope,
+            "scraped_at": datetime.now().isoformat(),
+            "total_pages": len(final_pages),
+            "max_pages": self.max_pages,
+            "pages": final_pages,
+        }
         with open(pages_output_path, "w", encoding="utf-8") as f:
-            json.dump({
-                "scope": self.scope,
-                "scraped_at": datetime.now().isoformat(),
-                "total_pages": len(final_pages),
-                "max_pages": self.max_pages,
-                "pages": final_pages
-            }, f, indent=2, ensure_ascii=False)
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+
+    def _load_existing_file_links(self, files_output_path: Path) -> Dict[str, Dict]:
+        if not (self.incremental and files_output_path.exists()):
+            return {}
+
+        try:
+            with open(files_output_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return {item["file_url"]: item for item in data.get("files", [])}
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[INFO] Could not load existing file links: {exc}")
+            return {}
+
+    def _merge_file_links(self, existing_files: Dict[str, Dict], file_links: List[Dict]) -> Dict[str, Dict]:
+        for item in file_links:
+            if item["file_url"] not in existing_files:
+                existing_files[item["file_url"]] = item
+        return existing_files
+
+    def _write_file_links(self, files_output_path: Path, merged_files: Dict[str, Dict]) -> None:
+        payload = {
+            "scraped_at": datetime.now().isoformat(),
+            "total_files": len(merged_files),
+            "files": list(merged_files.values()),
+        }
+        with open(files_output_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+
+    def save_results(self, output_filename: Optional[str] = None) -> str:
+        pages_output_path = self._resolve_page_output(output_filename)
+        files_output_path = FILES_OUTPUT_DIR / f"{self.scope}_file_links.json"
+        new_scraped_pages, file_links = self.execute()
+        final_pages = self._build_final_pages(pages_output_path, new_scraped_pages)
+        self._write_pages(pages_output_path, final_pages)
         print(f"✓ Pages saved to: {pages_output_path}")
 
-        # --- File links ---
-        existing_files = {}
-        if self.incremental and files_output_path.exists():
-            try:
-                data = json.load(open(files_output_path, "r", encoding="utf-8"))
-                for f in data.get("files", []):
-                    existing_files[f["file_url"]] = f
-            except:
-                existing_files = {}
-
-        for f in file_links:
-            if f["file_url"] not in existing_files:
-                existing_files[f["file_url"]] = f
-
-        with open(files_output_path, "w", encoding="utf-8") as f:
-            json.dump({
-                "scraped_at": datetime.now().isoformat(),
-                "total_files": len(existing_files),
-                "files": list(existing_files.values())
-            }, f, indent=2, ensure_ascii=False)
+        existing_files = self._load_existing_file_links(files_output_path)
+        merged_files = self._merge_file_links(existing_files, file_links)
+        self._write_file_links(files_output_path, merged_files)
         print(f"✓ File links saved to: {files_output_path}")
 
         return str(pages_output_path)
@@ -291,14 +304,31 @@ def scrape_all_scopes(max_pages_per_scope: int = DEFAULT_MAX_PAGES, incremental:
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Unified Dalhousie Web Scraper (Pages + File Links)")
-    parser.add_argument("--scope", type=str, required=False, default="all",
-                        choices=list(SCOPE_PREFIXES.keys()) + ["all"],
-                        help="Scope to scrape (default: all)")
-    parser.add_argument("--max-pages", type=int, default=DEFAULT_MAX_PAGES,
-                        help="Maximum number of pages to scrape")
-    parser.add_argument("--full", action="store_true", default=False,
-                        help="Force full scrape (disable incremental updates)")
+
+    scope_arg_options = {
+        "type": str,
+        "required": False,
+        "default": "all",
+        "choices": list(SCOPE_PREFIXES.keys()) + ["all"],
+        "help": "Scope to scrape (default: all)",
+    }
+    max_pages_arg_options = {
+        "type": int,
+        "default": DEFAULT_MAX_PAGES,
+        "help": "Maximum number of pages to scrape",
+    }
+    full_arg_options = {
+        "action": "store_true",
+        "default": False,
+        "help": "Force full scrape (disable incremental updates)",
+    }
+
+    parser = argparse.ArgumentParser(
+        description="Unified Dalhousie Web Scraper (Pages + File Links)"
+    )
+    parser.add_argument("--scope", **scope_arg_options)
+    parser.add_argument("--max-pages", **max_pages_arg_options)
+    parser.add_argument("--full", **full_arg_options)
     args = parser.parse_args()
 
     incremental = not args.full

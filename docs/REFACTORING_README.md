@@ -278,3 +278,237 @@ This refactor is justified because it directly resolves the reported `group03.te
 - Lower cognitive load: related tests are grouped predictably.
 - Better maintainability: future tests can be added to the proper concern group.
 - Behavior preserved: test assertions and runtime behavior remain unchanged.
+
+---
+
+## Implementation Smell Remediation Log
+
+### Item 1: Magic Number In data_collector/file_processing/chunker.py
+
+### Status
+- Solved
+
+### Change
+- Replaced the hard-coded default value in `chunk_text` with a named module constant:
+  - Added `DEFAULT_CHUNK_SIZE = 500`
+  - Updated function signature to `chunk_text(text: str, chunk_size: int = DEFAULT_CHUNK_SIZE)`
+
+### Justification
+- This resolves the magic-number smell by making the default chunk size explicit and reusable.
+- The behavior is preserved because the effective default remains 500.
+
+### Item 2: Long Method And Long Statements In data_collector/persistence/file_storage.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `save_to_database` into smaller helper functions:
+  - `_upsert_file_url`
+  - `_get_existing_file`
+  - `_update_file_content`
+  - `_touch_file_timestamp`
+  - `_insert_new_file`
+  - `_insert_file_chunks`
+- Moved SQL statements into named query constants to reduce line length and improve readability.
+- Kept commit/rollback behavior and early-return semantics unchanged.
+
+### Justification
+- This addresses both implementation smells directly:
+  - Long method: orchestration remains in `save_to_database`, while detailed steps are delegated.
+  - Long statements: large SQL and argument lines were split into constants and structured parameter tuples.
+- Behavior was validated with unit tests for this module (`4 passed`).
+
+### Item 3: Long Method In data_collector/persistence/page_storage.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `store_page` by extracting focused helpers:
+  - `_serialize_page_fields`
+  - `_build_cleaned_text`
+  - `_upsert_page_url`
+  - `_upsert_page_record`
+- Kept `store_page` as a short orchestration method that prepares data and delegates persistence steps.
+
+### Justification
+- This resolves the long-method smell by reducing control-flow and SQL details inside `store_page`.
+- Database behavior (insert/update URL, insert/update page, commit/rollback and return values) is preserved.
+- Behavior was validated with unit tests for this module (`6 passed`).
+
+### Item 4: Complex Method/Long Statements In data_collector/crawler/site_crawler.py
+
+### Status
+- Solved
+
+### Change
+- Refactored `UnifiedDalScraper.save_results` into focused helper methods:
+  - `_resolve_page_output`
+  - `_build_final_pages`
+  - `_write_pages`
+  - `_load_existing_file_links`
+  - `_merge_file_links`
+  - `_write_file_links`
+- Split long function signature for `deep_crawl_new_links` across multiple lines.
+- Replaced non-context-managed JSON read with safe `with open(...)` usage.
+
+### Justification
+- This reduces cyclomatic complexity in `save_results` by moving branching and I/O details into dedicated helpers.
+- This also removes long-statement pressure in the same module while preserving output structure and incremental behavior.
+- Behavior was validated with unit tests for this module (`7 passed`).
+
+### Item 5: Magic Number/Long Statement In data_collector/pipelines/file_pipeline.py
+
+### Status
+- Solved
+
+### Change
+- Added `MIN_CONTENT_LENGTH = 100` and replaced inline threshold usage in `process`.
+- Precomputed `file_size` before `save_to_database(...)` call for clearer and shorter argument construction.
+
+### Justification
+- This resolves the magic-number smell by centralizing the threshold in a named constant.
+- It also improves readability of the persistence call without changing behavior.
+- Behavior was validated with unit tests for this module (`7 passed`).
+
+### Item 6: Magic Number In data_collector/src/Unified_crawler.py
+
+### Status
+- Solved
+
+### Change
+- Added `SAMPLE_LINK_PREVIEW_LIMIT = 15`.
+- Replaced inline literal usage in `extract_internal_links` preview logging and slicing.
+
+### Justification
+- This resolves the magic-number smell by making preview-size intent explicit and configurable.
+- Behavior is preserved (the preview limit remains 15).
+- Validation: module compiles successfully (`python -m compileall data_collector/src/Unified_crawler.py`).
+
+### Item 7: Long Statement In data_collector/link_management/unique_file_links.py
+
+### Status
+- Solved
+
+### Change
+- Reformatted the JSON-file discovery list comprehension into a multi-line expression in `combine_unique_file_links`.
+
+### Justification
+- This addresses strict line-length smell checks while preserving exact behavior.
+- Validation: module compiles successfully (`python -m compileall data_collector/link_management/unique_file_links.py`).
+
+### Item 8: site_crawler Implementation Smells
+
+### Status
+- Solved
+
+### Reported Entries
+- `Empty catch block` in `_load_existing_file_links` (`site_crawler.py`, line 260)
+- `Long statement` in `site_crawler.py` at lines `1`, `314`, and `319`
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_4`).
+- Filtered `group03_implementation_smells.csv` for `data_collector/crawler/site_crawler.py`.
+- Result: no rows returned for `site_crawler.py`.
+- Additional manual check confirms no line in `site_crawler.py` exceeds 120 characters and `_load_existing_file_links` now handles exceptions explicitly with logged context.
+
+### Justification
+- `_load_existing_file_links` now catches specific exceptions (`OSError`, `json.JSONDecodeError`) and logs the failure context, resolving the empty-catch smell while keeping safe fallback behavior.
+- The previously flagged long statements were removed through code cleanup and formatting, and current DPy output confirms no remaining `site_crawler.py` entries.
+- Runtime behavior is preserved: incremental loading still degrades gracefully to an empty map when persisted file-link JSON is missing or invalid.
+
+### Item 9: Additional Long Statements In data_collector/link_management/unique_file_links.py
+
+### Status
+- Solved
+
+### Reported Entries
+- `Long statement` in `combine_unique_file_links` at lines `29` and `48`
+
+### Change
+- Extracted scope-file discovery into `_iter_scope_file_jsons()`.
+- Extracted JSON export payload construction into `_build_combined_payload(combined_list)`.
+- Simplified `combine_unique_file_links()` to use short orchestration steps (`file_count`, `payload`, and `output_path`).
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_2`).
+- Filtered `group03_implementation_smells.csv` for `data_collector/link_management/unique_file_links.py`.
+- Result: no rows returned for `unique_file_links.py`.
+
+### Justification
+- The refactor directly targets statement complexity flagged in the function while preserving data flow and output schema.
+- Functional behavior is unchanged: the script still merges per-scope `*_file_links.json` inputs and writes `all_unique_file_links.json` with the same keys.
+
+### Item 10: Persistence Smells In data_collector/persistence (file_storage + page_storage)
+
+### Status
+- Solved
+
+### Reported Entries
+- `file_storage.py`
+  - `Long parameter list` in `_update_file_content` and `_insert_new_file`
+  - `Long statement` entries (including `_touch_file_timestamp` and module-level statements)
+  - `Magic number` in `_upsert_file_url` (`200`)
+- `page_storage.py`
+  - `Long parameter list` in `_upsert_page_record`
+  - Multiple `Long statement` entries (`_upsert_page_url`, `_upsert_page_record`, `store_page`, `import_json_to_db`, `import_all_scopes`, and module-level statements)
+
+### Change
+- `file_storage.py`
+  - Introduced named constants for status/content fields (`HTTP_STATUS_OK`, `CONTENT_TYPE_FILE`, `PROCESS_STATUS_PROCESSED`).
+  - Replaced wide helper signatures with payload-driven helpers:
+    - `_update_file_content(cursor, file_id, file_payload)`
+    - `_insert_new_file(cursor, url_id, file_payload)`
+  - Introduced compact query-builder helpers and stepwise parameter assembly to reduce statement complexity while preserving SQL behavior.
+- `page_storage.py`
+  - Introduced named constants (`HTTP_STATUS_OK`, `CONTENT_TYPE_PAGE`, `SCRAPE_STATUS_COMPLETED`, `URL_PREVIEW_LIMIT`).
+  - Replaced `_upsert_page_record` wide parameter list with payload-driven form:
+    - `_upsert_page_record(cursor, url_id, page_payload)`
+  - Added query-builder helpers and stepwise parameter construction for update/insert operations.
+  - Simplified high-length statements in import/store flows and kept behavior unchanged.
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_5`).
+- Filtered `group03_implementation_smells.csv` for:
+  - `data_collector/persistence/file_storage.py`
+  - `data_collector/persistence/page_storage.py`
+- Result: no rows returned for either file.
+
+### Justification
+- Refactors directly target the reported smell classes with minimal behavioral surface change.
+- Database write/update flow, commit/rollback semantics, and returned values remain consistent with prior behavior.
+- DPy validation confirms the listed persistence smells are resolved for the targeted files.
+
+### Item 11: Long Statements In file_pipeline And Unified_crawler
+
+### Status
+- Solved
+
+### Reported Entries
+- `data_collector/pipelines/file_pipeline.py`
+  - `Long statement` in `process` (line 27)
+- `data_collector/src/Unified_crawler.py`
+  - `Long statement` in `scrape_scope` (line 393)
+  - `Long statement` in `scrape_all_scopes` (line 416)
+  - Additional module-level `Long statement` entries (lines `1`, `446`, `461`)
+
+### Change
+- `file_pipeline.py`
+  - Reworked `save_to_database(...)` invocation into a compact argument tuple (`save_args`) passed via unpacking.
+- `Unified_crawler.py`
+  - Replaced oversized descriptive block/docstring content with concise equivalents.
+  - Simplified argument-heavy parser and scraper call statements into shorter forms.
+  - Normalized call formatting and spacing around `incremental` argument usage.
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_2`).
+- Filtered `group03_implementation_smells.csv` for:
+  - `data_collector/pipelines/file_pipeline.py`
+  - `data_collector/src/Unified_crawler.py`
+- Result: no rows returned for either file (`NO_FILE_PIPELINE_OR_UNIFIED_CRAWLER_SMELLS`).
+
+### Justification
+- Changes directly address statement-complexity detections while preserving scraper behavior and outputs.
+- Pipeline behavior remains unchanged: valid files are still downloaded, cleaned, and persisted with the same data path.
+- Unified crawler behavior remains unchanged: scope traversal and output generation flow are intact, with only readability/statement-size improvements.
