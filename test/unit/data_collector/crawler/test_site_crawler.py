@@ -7,6 +7,59 @@ from data_collector.crawler import site_crawler
 EXPECTED_TOTAL_FILES = 2
 
 
+def _write_json(path: Path, payload: dict):
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _seed_existing_outputs(pages_dir: Path, files_dir: Path):
+    existing_pages_path = pages_dir / "programs_pages.json"
+    existing_page_payload = {
+        "pages": [
+            {
+                "url": "https://x/old",
+                "title": "Old",
+                "main_content": ["content"],
+            }
+        ]
+    }
+    _write_json(existing_pages_path, existing_page_payload)
+
+    existing_files_path = files_dir / "programs_file_links.json"
+    existing_files_payload = {
+        "files": [
+            {
+                "file_url": "https://x/existing.pdf",
+                "source_page": "https://x/old",
+                "file_type": ".pdf",
+                "discovered_at": "t",
+            }
+        ]
+    }
+    _write_json(existing_files_path, existing_files_payload)
+    return existing_pages_path, existing_files_path
+
+
+def _build_execute_output():
+    execute_pages = [
+        {
+            "url": "https://x/new",
+            "title": "New",
+            "headings": [],
+            "main_content": ["new"],
+            "links": [],
+        }
+    ]
+    execute_files = [
+        {
+            "file_url": "https://x/new.pdf",
+            "source_page": "https://x/new",
+            "file_type": ".pdf",
+            "discovered_at": "now",
+        }
+    ]
+    return execute_pages, execute_files
+
+
 def test_load_data_and_hash(tmp_path):
     data_file = tmp_path / "pages.json"
     payload = {"pages": [{"url": "https://x", "title": "A", "main_content": ["B"]}]}
@@ -21,7 +74,13 @@ def test_load_data_and_hash(tmp_path):
 
 
 def test_merge_data_states():
-    existing = [{"url": "https://x/a", "title": "A", "main_content": ["old"]}]
+    existing = [
+        {
+            "url": "https://x/a",
+            "title": "A",
+            "main_content": ["old"],
+        }
+    ]
     new = [
         {"url": "https://x/a", "title": "A", "main_content": ["new"]},
         {"url": "https://x/b", "title": "B", "main_content": ["b"]},
@@ -52,7 +111,10 @@ def test_fetch_seed_urls_outcomes():
     with patch("data_collector.crawler.site_crawler.requests.get", return_value=response):
         assert site_crawler.fetch_seed_urls_from_sitemap("unknown") == []
 
-    with patch("data_collector.crawler.site_crawler.requests.get", side_effect=Exception("net")):
+    with patch(
+        "data_collector.crawler.site_crawler.requests.get",
+        side_effect=Exception("net"),
+    ):
         assert site_crawler.fetch_seed_urls_from_sitemap("programs") == []
 
 
@@ -81,7 +143,10 @@ def test_scrape_page_outcomes():
     assert "Paragraph one" in page["main_content"]
     assert page["links"] == ["http://example.com/a.pdf"]
 
-    with patch("data_collector.crawler.site_crawler.requests.get", side_effect=Exception("boom")):
+    with patch(
+        "data_collector.crawler.site_crawler.requests.get",
+        side_effect=Exception("boom"),
+    ):
         assert site_crawler.scrape_page("https://www.dal.ca/x") is None
 
 
@@ -124,7 +189,14 @@ def test_file_link_detection():
     assert site_crawler.is_file_link("https://x/a.html") is False
 
     pages = [
-        {"url": "https://x/page", "links": ["https://x/file.pdf", "https://x/file.pdf", "https://x/page2"]}
+        {
+            "url": "https://x/page",
+            "links": [
+                "https://x/file.pdf",
+                "https://x/file.pdf",
+                "https://x/page2",
+            ],
+        }
     ]
     files = site_crawler.extract_file_links(pages)
 
@@ -138,58 +210,16 @@ def test_unified_scraper_save(tmp_path):
     pages_dir.mkdir(parents=True)
     files_dir.mkdir(parents=True)
 
-    existing_pages_path = pages_dir / "programs_pages.json"
-    existing_page_payload = {
-        "pages": [
-            {
-                "url": "https://x/old",
-                "title": "Old",
-                "main_content": ["content"],
-            }
-        ]
-    }
-    existing_pages_path.write_text(
-        json.dumps(existing_page_payload),
-        encoding="utf-8",
-    )
-
-    existing_files_path = files_dir / "programs_file_links.json"
-    existing_files_payload = {
-        "files": [
-            {
-                "file_url": "https://x/existing.pdf",
-                "source_page": "https://x/old",
-                "file_type": ".pdf",
-                "discovered_at": "t",
-            }
-        ]
-    }
-    existing_files_path.write_text(
-        json.dumps(existing_files_payload),
-        encoding="utf-8",
-    )
+    _, existing_files_path = _seed_existing_outputs(pages_dir, files_dir)
+    execute_pages, execute_files = _build_execute_output()
 
     with patch.object(site_crawler, "PAGES_OUTPUT_DIR", pages_dir):
         with patch.object(site_crawler, "FILES_OUTPUT_DIR", files_dir):
-            scraper = site_crawler.UnifiedDalScraper(scope="programs", max_pages=10, incremental=True)
-
-            execute_pages = [
-                {
-                    "url": "https://x/new",
-                    "title": "New",
-                    "headings": [],
-                    "main_content": ["new"],
-                    "links": [],
-                }
-            ]
-            execute_files = [
-                {
-                    "file_url": "https://x/new.pdf",
-                    "source_page": "https://x/new",
-                    "file_type": ".pdf",
-                    "discovered_at": "now",
-                }
-            ]
+            scraper = site_crawler.UnifiedDalScraper(
+                scope="programs",
+                max_pages=10,
+                incremental=True,
+            )
             with patch.object(
                 scraper,
                 "execute",

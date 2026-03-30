@@ -551,3 +551,73 @@ This refactor is justified because it directly resolves the reported `group03.te
 ### Justification
 - The refactor addresses the exact DPy-reported long statements in test modules using minimal, behavior-preserving transformations.
 - Test intent and assertions are unchanged; only statement structure was simplified to reduce implementation-smell complexity.
+
+### Item 13: test_site_crawler Long Method And Long Statements
+
+### Status
+- Solved
+
+### Reported Entries
+- `test/unit/data_collector/crawler/test_site_crawler.py`
+  - `Long method` in `test_unified_scraper_save`
+  - `Long statement` in:
+    - `test_merge_data_states`
+    - `test_fetch_seed_urls_outcomes`
+    - `test_scrape_page_outcomes`
+    - `test_unified_scraper_save`
+
+### Change
+- Extracted reusable helpers to shrink test body size and improve readability:
+  - `_write_json(path, payload)`
+  - `_seed_existing_outputs(pages_dir, files_dir)`
+  - `_build_execute_output()`
+- Refactored `test_unified_scraper_save` into a shorter orchestration-style test using those helpers.
+- Reformatted long single-line literals and `patch(...)` calls into multi-line statements.
+
+### Verification
+- Ran focused tests:
+  - `pytest -q test/unit/data_collector/crawler/test_site_crawler.py`
+  - Result: `7 passed`.
+- Static verification for smell thresholds:
+  - no lines over 120 chars in the file
+  - `test_unified_scraper_save` reduced to 30 lines
+
+### Justification
+- This addresses the specific DPy implementation smells while preserving test behavior.
+- The refactor keeps assertions and flow intact, but removes oversized setup/statement blocks from a single test body.
+
+### Item 14: processing Tests Long Identifiers/Statements/Magic Numbers
+
+### Status
+- Solved
+
+### Reported Entries
+- `test/unit/data_collector/processing/test_file_utils.py`
+  - multiple `Long identifier` test names
+  - `Magic number` in `test_chunker_and_token_count` (value `5`)
+- `test/unit/data_collector/processing/test_link_management.py`
+  - multiple `Long identifier` test names
+  - `Long statement` in `test_combine_unique_file_links_deduplicates_and_writes`
+  - `Magic number` in `test_combine_unique_file_links_deduplicates_and_writes` (value `2`)
+
+### Change
+- Renamed long test functions to <= 30-character names in both files.
+- Replaced flagged numeric literals with named constants:
+  - `EXPECTED_TOKEN_COUNT = 5`
+  - `EXPECTED_TOTAL_FILES = 2`
+- Refactored long inline payload/statements into staged multi-line structures and compacted long patch calls.
+
+### Verification
+- Ran focused tests:
+  - `pytest -q test/unit/data_collector/processing/test_file_utils.py test/unit/data_collector/processing/test_link_management.py`
+  - Result: `10 passed`.
+- Re-ran DPy on the affected scope:
+  - `DPy.exe analyze -i .\\test\\unit\\data_collector\\processing -o .\\smell_folder -f csv`
+  - Implementation summary reported:
+    - `Long identifier: 0`
+    - `Long statement: 0`
+    - `Magic number: 0`
+
+### Justification
+- The updates directly target DPy-reported implementation smells with minimal behavioral impact.
+- Test intent and assertions are unchanged; only naming/statement structure/constants were adjusted for maintainability.

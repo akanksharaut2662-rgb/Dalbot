@@ -3,6 +3,8 @@ from unittest.mock import MagicMock, patch
 
 from data_collector.file_processing import chunker, cleaner, downloader, extractor
 
+EXPECTED_TOKEN_COUNT = 5
+
 
 def test_chunker_and_token_count():
     text = "one two three four five"
@@ -11,15 +13,15 @@ def test_chunker_and_token_count():
         "three four",
         "five",
     ]
-    assert chunker.token_count(text) == 5
+    assert chunker.token_count(text) == EXPECTED_TOKEN_COUNT
 
 
-def test_clean_text_removes_nulls_and_extra_spaces():
+def test_clean_text_removes_nulls():
     raw = "  hello\x00   world\n\t test  "
     assert cleaner.clean_text(raw) == "hello world test"
 
 
-def test_downloader_returns_cached_file(tmp_path):
+def test_downloader_cached_file(tmp_path):
     url = "https://example.com/report.pdf"
     file_path = tmp_path / "report.pdf"
     file_path.write_bytes(b"cached")
@@ -32,29 +34,35 @@ def test_downloader_returns_cached_file(tmp_path):
     mocked_get.assert_not_called()
 
 
-def test_downloader_saves_file_on_success(tmp_path):
+def test_downloader_saves_file(tmp_path):
     url = "https://example.com/new.pdf"
     response = MagicMock()
     response.content = b"pdf-bytes"
     response.raise_for_status = MagicMock()
 
     with patch.object(downloader, "DOWNLOAD_DIR", tmp_path):
-        with patch("data_collector.file_processing.downloader.requests.get", return_value=response):
+        with patch(
+            "data_collector.file_processing.downloader.requests.get",
+            return_value=response,
+        ):
             result = downloader.download(url)
 
     assert result == tmp_path / "new.pdf"
     assert result.read_bytes() == b"pdf-bytes"
 
 
-def test_downloader_returns_none_on_failure(tmp_path):
+def test_downloader_fails_none(tmp_path):
     with patch.object(downloader, "DOWNLOAD_DIR", tmp_path):
-        with patch("data_collector.file_processing.downloader.requests.get", side_effect=Exception("network")):
+        with patch(
+            "data_collector.file_processing.downloader.requests.get",
+            side_effect=Exception("network"),
+        ):
             result = downloader.download("https://example.com/fail.pdf")
 
     assert result is None
 
 
-def test_extractor_unsupported_extension_returns_empty(tmp_path):
+def test_extractor_bad_ext_empty(tmp_path):
     file_path = tmp_path / "notes.txt"
     file_path.write_text("ignored", encoding="utf-8")
 
