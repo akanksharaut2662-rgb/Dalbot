@@ -1,11 +1,4 @@
-"""
-Unified Web Scraper for Dalhousie University Website
-- Fetch seed URLs from sitemap (P1)
-- Scrape initial pages (P2)
-- Extract internal links & file links (P3)
-- Deep crawl discovered links (P4)
-- Output: JSON per scope for pages & JSON per scope for file links
-"""
+"""Dalhousie scraper for pages and file links."""
 
 import json
 import os
@@ -257,7 +250,8 @@ class UnifiedDalScraper:
             with open(files_output_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             return {item["file_url"]: item for item in data.get("files", [])}
-        except Exception:
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[INFO] Could not load existing file links: {exc}")
             return {}
 
     def _merge_file_links(self, existing_files: Dict[str, Dict], file_links: List[Dict]) -> Dict[str, Dict]:
@@ -310,14 +304,31 @@ def scrape_all_scopes(max_pages_per_scope: int = DEFAULT_MAX_PAGES, incremental:
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Unified Dalhousie Web Scraper (Pages + File Links)")
-    parser.add_argument("--scope", type=str, required=False, default="all",
-                        choices=list(SCOPE_PREFIXES.keys()) + ["all"],
-                        help="Scope to scrape (default: all)")
-    parser.add_argument("--max-pages", type=int, default=DEFAULT_MAX_PAGES,
-                        help="Maximum number of pages to scrape")
-    parser.add_argument("--full", action="store_true", default=False,
-                        help="Force full scrape (disable incremental updates)")
+
+    scope_arg_options = {
+        "type": str,
+        "required": False,
+        "default": "all",
+        "choices": list(SCOPE_PREFIXES.keys()) + ["all"],
+        "help": "Scope to scrape (default: all)",
+    }
+    max_pages_arg_options = {
+        "type": int,
+        "default": DEFAULT_MAX_PAGES,
+        "help": "Maximum number of pages to scrape",
+    }
+    full_arg_options = {
+        "action": "store_true",
+        "default": False,
+        "help": "Force full scrape (disable incremental updates)",
+    }
+
+    parser = argparse.ArgumentParser(
+        description="Unified Dalhousie Web Scraper (Pages + File Links)"
+    )
+    parser.add_argument("--scope", **scope_arg_options)
+    parser.add_argument("--max-pages", **max_pages_arg_options)
+    parser.add_argument("--full", **full_arg_options)
     args = parser.parse_args()
 
     incremental = not args.full

@@ -397,3 +397,23 @@ This refactor is justified because it directly resolves the reported `group03.te
 ### Justification
 - This addresses strict line-length smell checks while preserving exact behavior.
 - Validation: module compiles successfully (`python -m compileall data_collector/link_management/unique_file_links.py`).
+
+### Item 8: site_crawler Implementation Smells
+
+### Status
+- Solved
+
+### Reported Entries
+- `Empty catch block` in `_load_existing_file_links` (`site_crawler.py`, line 260)
+- `Long statement` in `site_crawler.py` at lines `1`, `314`, and `319`
+
+### Verification
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_4`).
+- Filtered `group03_implementation_smells.csv` for `data_collector/crawler/site_crawler.py`.
+- Result: no rows returned for `site_crawler.py`.
+- Additional manual check confirms no line in `site_crawler.py` exceeds 120 characters and `_load_existing_file_links` now handles exceptions explicitly with logged context.
+
+### Justification
+- `_load_existing_file_links` now catches specific exceptions (`OSError`, `json.JSONDecodeError`) and logs the failure context, resolving the empty-catch smell while keeping safe fallback behavior.
+- The previously flagged long statements were removed through code cleanup and formatting, and current DPy output confirms no remaining `site_crawler.py` entries.
+- Runtime behavior is preserved: incremental loading still degrades gracefully to an empty map when persisted file-link JSON is missing or invalid.
