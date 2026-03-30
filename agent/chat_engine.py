@@ -146,18 +146,20 @@ def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], foll
     has_generic_cue = any(t in BROAD_QUERY_KEYWORDS for t in tokens)
     return has_generic_cue
 
-
-def _build_clarification_questions(query: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
-    words = re.findall(r"[a-zA-Z0-9']+", query.lower())
-    topic_tokens = []
+def _extract_topic_tokens(words: List[str]) -> List[str]:
+    tokens = []
     for w in words:
-        if len(w) < MAX_QUERY_KEYWORDS:
+        if len(w) < 3:
             continue
         if w in BROAD_QUERY_KEYWORDS or w in CLARIFICATION_STOPWORDS:
             continue
-        topic_tokens.append(w)
+        tokens.append(w)
+    return tokens[:MAX_QUERY_KEYWORDS]
 
-    topic_tokens = topic_tokens[:MAX_QUERY_KEYWORDS]
+def _build_clarification_questions(query: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
+    words = re.findall(r"[a-zA-Z0-9']+", query.lower())
+
+    topic_tokens = _extract_topic_tokens(words)
     topic = " ".join(topic_tokens) if topic_tokens else "this topic"
 
     token_set = set(topic_tokens)
