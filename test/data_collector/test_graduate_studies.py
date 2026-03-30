@@ -23,17 +23,22 @@ class TestScrapingPipeline(unittest.TestCase):
 
     def test_scraped_page_structure(self):
         """Validate required keys exist in scraped page object"""
-        fake_pages = [{
+        page_data = {
             "url": "https://www.dal.ca/graduate",
             "title": "Graduate Studies",
-            "headings": ["Apply"],
-            "main_content": ["Content"],
-            "links": ["https://www.dal.ca/admissions"]
-        }]
+        }
+        page_data["headings"] = ["Apply"]
+        page_data["main_content"] = ["Content"]
+        page_data["links"] = ["https://www.dal.ca/admissions"]
+        fake_pages = [page_data]
 
-        with patch("builtins.open", mock_open(read_data=json.dumps(fake_pages))):
-            with open(STEP_E_OUTPUT, "r", encoding="utf-8") as f:
-                data = json.load(f)
+        patched_open = patch(
+            "builtins.open",
+            mock_open(read_data=json.dumps(fake_pages)),
+        )
+        with patched_open:
+            with open(STEP_E_OUTPUT, "r", encoding="utf-8") as file_handle:
+                data = json.load(file_handle)
 
         self.assertGreater(len(data), 0)
 

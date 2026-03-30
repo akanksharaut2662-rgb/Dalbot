@@ -512,3 +512,42 @@ This refactor is justified because it directly resolves the reported `group03.te
 - Changes directly address statement-complexity detections while preserving scraper behavior and outputs.
 - Pipeline behavior remains unchanged: valid files are still downloaded, cleaned, and persisted with the same data path.
 - Unified crawler behavior remains unchanged: scope traversal and output generation flow are intact, with only readability/statement-size improvements.
+
+### Item 12: test/data_collector Long Statement Remediation
+
+### Status
+- Solved
+
+### Reported Entries
+- `test/data_collector/test_graduate_studies.py`
+  - `Long statement` in `test_scraped_page_structure`
+- `test/data_collector/test_imported_data.py`
+  - `Long statement` in `test_sample_pages`
+  - `Long statement` in `test_search_functionality`
+  - `Long statement` in `test_data_content`
+  - `Long statement` in `test_by_scope`
+
+### Change
+- `test_graduate_studies.py`
+  - Reworked test fixture construction into staged assignments (`page_data` + keyed assignments) before wrapping into `fake_pages`.
+  - Split file-open patching into smaller statements to reduce statement-size complexity while preserving test behavior.
+- `test_imported_data.py`
+  - Replaced large list/dict/tuple literals with staged construction steps (`append`-based query assembly and incremental dictionary creation).
+  - Broke multi-target tuple unpacking into explicit indexed assignments.
+  - Added index constants (`IDX_PAGE_ID`, `IDX_URL`, etc.) to avoid new magic-number smells from row index access.
+  - Reworked scope query text assembly in `test_by_scope` into small joined fragments.
+
+### Verification
+- Re-ran focused tests:
+  - `pytest -q test/data_collector/test_imported_data.py test/data_collector/test_graduate_studies.py test/data_collector/test_program_pages_scraper.py`
+  - Result: `9 passed, 1 skipped`.
+- Re-ran DPy on March 30, 2026 with a fresh output folder (`smells_output_5`).
+- Filtered `group03_implementation_smells.csv` for:
+  - `test/data_collector/test_graduate_studies.py`
+  - `test/data_collector/test_imported_data.py`
+  - `test/data_collector/test_program_pages_scraper.py`
+- Result: no remaining `Long statement` rows for this batch.
+
+### Justification
+- The refactor addresses the exact DPy-reported long statements in test modules using minimal, behavior-preserving transformations.
+- Test intent and assertions are unchanged; only statement structure was simplified to reduce implementation-smell complexity.
