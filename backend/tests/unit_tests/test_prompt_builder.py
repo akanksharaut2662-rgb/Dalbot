@@ -9,19 +9,19 @@ from llm.prompt_builder import build_prompt
 def test_prompt_contains_query_and_context():
     query = "How do I check my timetable?"
     
-    context_chunks = [
-        "Students can view their timetable through Dal Online.",
-        "Login to Dal Online and navigate to Student Records."
-    ]
+    CONTEXT_1 = "Students can view their timetable through Dal Online."
+    CONTEXT_2 = "Login to Dal Online and navigate to Student Records."
+    context_chunks = [CONTEXT_1, CONTEXT_2]
 
     prompt = build_prompt(query, context_chunks)
 
     # Check query is included
-    assert "How do I check my timetable?" in prompt
+    assert query in prompt
 
     # Check context is included
-    assert "Students can view their timetable through Dal Online." in prompt
-    assert "Login to Dal Online and navigate to Student Records." in prompt
+    assert CONTEXT_1 in prompt
+    assert CONTEXT_2 in prompt
 
     # Check instruction text exists
-    assert "Use the context below to answer the student's question" in prompt
+    INSTRUCTION_TEXT = "Use the context below to answer the student's question"
+    assert INSTRUCTION_TEXT in prompt

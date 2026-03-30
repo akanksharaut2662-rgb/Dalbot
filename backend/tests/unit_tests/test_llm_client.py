@@ -14,9 +14,12 @@ def test_generate_answer_requires_host(monkeypatch):
 
 def test_generate_answer_returns_text(monkeypatch):
     class FakeResponse:
-        def raise_for_status(self): pass
+        def raise_for_status(self): 
+            pass        
         def json(self):
-            return {"response": "Hello student"}
+            return {
+                "response": "Hello student"
+            }
 
     def fake_post(*args, **kwargs):
         return FakeResponse()
