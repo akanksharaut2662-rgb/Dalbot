@@ -4,8 +4,10 @@ from unittest.mock import MagicMock, patch
 
 from data_collector.crawler import site_crawler
 
+EXPECTED_TOTAL_FILES = 2
 
-def test_load_existing_data_and_hash(tmp_path):
+
+def test_load_data_and_hash(tmp_path):
     data_file = tmp_path / "pages.json"
     payload = {"pages": [{"url": "https://x", "title": "A", "main_content": ["B"]}]}
     data_file.write_text(json.dumps(payload), encoding="utf-8")
@@ -18,7 +20,7 @@ def test_load_existing_data_and_hash(tmp_path):
     assert h1 == h2
 
 
-def test_merge_scraped_data_new_updated_unchanged():
+def test_merge_data_states():
     existing = [{"url": "https://x/a", "title": "A", "main_content": ["old"]}]
     new = [
         {"url": "https://x/a", "title": "A", "main_content": ["new"]},
@@ -31,7 +33,7 @@ def test_merge_scraped_data_new_updated_unchanged():
     assert urls == {"https://x/a", "https://x/b"}
 
 
-def test_fetch_seed_urls_from_sitemap_success_and_failures():
+def test_fetch_seed_urls_outcomes():
     xml = """
     <urlset>
       <url><loc>https://www.dal.ca/academics/programs/cs.html</loc></url>
@@ -54,7 +56,7 @@ def test_fetch_seed_urls_from_sitemap_success_and_failures():
         assert site_crawler.fetch_seed_urls_from_sitemap("programs") == []
 
 
-def test_scrape_page_success_and_error():
+def test_scrape_page_outcomes():
     html = """
     <html>
       <head><title>Title</title></head>
@@ -83,10 +85,17 @@ def test_scrape_page_success_and_error():
         assert site_crawler.scrape_page("https://www.dal.ca/x") is None
 
 
-def test_initial_scrape_extract_links_normalize_and_deep_crawl():
+def test_initial_and_deep_crawl():
     seed_urls = ["https://www.dal.ca/a", "https://www.dal.ca/b"]
 
-    with patch("data_collector.crawler.site_crawler.scrape_page", side_effect=[{"url": seed_urls[0], "links": ["https://www.dal.ca/c/"]}, None]):
+    initial_side_effect = [
+        {"url": seed_urls[0], "links": ["https://www.dal.ca/c/"]},
+        None,
+    ]
+    with patch(
+        "data_collector.crawler.site_crawler.scrape_page",
+        side_effect=initial_side_effect,
+    ):
         with patch("data_collector.crawler.site_crawler.time.sleep", return_value=None):
             initial = site_crawler.scrape_initial_pages(seed_urls)
 
@@ -99,14 +108,18 @@ def test_initial_scrape_extract_links_normalize_and_deep_crawl():
     assert "https://www.dal.ca/c" in links
 
     already = site_crawler.get_already_scraped_urls(initial)
-    with patch("data_collector.crawler.site_crawler.scrape_page", return_value={"url": "https://www.dal.ca/c", "links": []}):
+    deep_page = {"url": "https://www.dal.ca/c", "links": []}
+    with patch(
+        "data_collector.crawler.site_crawler.scrape_page",
+        return_value=deep_page,
+    ):
         with patch("data_collector.crawler.site_crawler.time.sleep", return_value=None):
             deep = site_crawler.deep_crawl_new_links(links, already, max_pages=10)
 
     assert len(deep) == 1
 
 
-def test_file_link_detection_and_extraction():
+def test_file_link_detection():
     assert site_crawler.is_file_link("https://x/a.pdf") is True
     assert site_crawler.is_file_link("https://x/a.html") is False
 
@@ -119,21 +132,40 @@ def test_file_link_detection_and_extraction():
     assert files[0]["file_type"] == ".pdf"
 
 
-def test_unified_scraper_execute_and_save_results(tmp_path):
+def test_unified_scraper_save(tmp_path):
     pages_dir = tmp_path / "pages"
     files_dir = tmp_path / "files"
     pages_dir.mkdir(parents=True)
     files_dir.mkdir(parents=True)
 
     existing_pages_path = pages_dir / "programs_pages.json"
+    existing_page_payload = {
+        "pages": [
+            {
+                "url": "https://x/old",
+                "title": "Old",
+                "main_content": ["content"],
+            }
+        ]
+    }
     existing_pages_path.write_text(
-        json.dumps({"pages": [{"url": "https://x/old", "title": "Old", "main_content": ["content"]}]}),
+        json.dumps(existing_page_payload),
         encoding="utf-8",
     )
 
     existing_files_path = files_dir / "programs_file_links.json"
+    existing_files_payload = {
+        "files": [
+            {
+                "file_url": "https://x/existing.pdf",
+                "source_page": "https://x/old",
+                "file_type": ".pdf",
+                "discovered_at": "t",
+            }
+        ]
+    }
     existing_files_path.write_text(
-        json.dumps({"files": [{"file_url": "https://x/existing.pdf", "source_page": "https://x/old", "file_type": ".pdf", "discovered_at": "t"}]}),
+        json.dumps(existing_files_payload),
         encoding="utf-8",
     )
 
@@ -141,10 +173,28 @@ def test_unified_scraper_execute_and_save_results(tmp_path):
         with patch.object(site_crawler, "FILES_OUTPUT_DIR", files_dir):
             scraper = site_crawler.UnifiedDalScraper(scope="programs", max_pages=10, incremental=True)
 
-            with patch.object(scraper, "execute", return_value=(
-                [{"url": "https://x/new", "title": "New", "headings": [], "main_content": ["new"], "links": []}],
-                [{"file_url": "https://x/new.pdf", "source_page": "https://x/new", "file_type": ".pdf", "discovered_at": "now"}],
-            )):
+            execute_pages = [
+                {
+                    "url": "https://x/new",
+                    "title": "New",
+                    "headings": [],
+                    "main_content": ["new"],
+                    "links": [],
+                }
+            ]
+            execute_files = [
+                {
+                    "file_url": "https://x/new.pdf",
+                    "source_page": "https://x/new",
+                    "file_type": ".pdf",
+                    "discovered_at": "now",
+                }
+            ]
+            with patch.object(
+                scraper,
+                "execute",
+                return_value=(execute_pages, execute_files),
+            ):
                 out_path = scraper.save_results()
 
     assert Path(out_path).exists()
@@ -153,4 +203,4 @@ def test_unified_scraper_execute_and_save_results(tmp_path):
     assert saved_pages["total_pages"] >= 1
 
     saved_files = json.loads(existing_files_path.read_text(encoding="utf-8"))
-    assert saved_files["total_files"] == 2
+    assert saved_files["total_files"] == EXPECTED_TOTAL_FILES

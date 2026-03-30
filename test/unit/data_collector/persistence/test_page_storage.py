@@ -6,8 +6,16 @@ import mysql.connector
 
 from data_collector.persistence import page_storage
 
+PAGE_STORAGE_PATH = "data_collector.persistence.page_storage"
+EXISTING_URL_ID = 10
+EXISTING_PAGE_ID = 99
+NEW_PAGE_ID = 123
+TOTAL_PAGES = 10
+TOTAL_FILES = 8
+PAGE_TYPE_COUNT = 9
 
-def test_store_page_updates_existing_records():
+
+def test_store_page_updates():
     page_data = {
         "url": "https://x/page",
         "title": "T",
@@ -17,11 +25,14 @@ def test_store_page_updates_existing_records():
     }
 
     mock_cursor = MagicMock()
-    mock_cursor.fetchone.side_effect = [(10,), (99,)]
+    mock_cursor.fetchone.side_effect = [
+        (EXISTING_URL_ID,),
+        (EXISTING_PAGE_ID,),
+    ]
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+    with patch(f"{PAGE_STORAGE_PATH}.get_connection", return_value=mock_conn):
         ok = page_storage.store_page(page_data)
 
     assert ok is True
@@ -30,7 +41,7 @@ def test_store_page_updates_existing_records():
     assert mock_conn.close.called
 
 
-def test_store_page_inserts_new_records():
+def test_store_page_inserts():
     page_data = {
         "url": "https://x/new",
         "title": "New",
@@ -41,18 +52,18 @@ def test_store_page_inserts_new_records():
 
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [None, None]
-    mock_cursor.lastrowid = 123
+    mock_cursor.lastrowid = NEW_PAGE_ID
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+    with patch(f"{PAGE_STORAGE_PATH}.get_connection", return_value=mock_conn):
         ok = page_storage.store_page(page_data)
 
     assert ok is True
     assert mock_conn.commit.called
 
 
-def test_store_page_mysql_error_rolls_back():
+def test_store_page_mysql_error():
     page_data = {"url": "https://x/err"}
 
     mock_cursor = MagicMock()
@@ -60,14 +71,14 @@ def test_store_page_mysql_error_rolls_back():
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+    with patch(f"{PAGE_STORAGE_PATH}.get_connection", return_value=mock_conn):
         ok = page_storage.store_page(page_data)
 
     assert ok is False
     assert mock_conn.rollback.called
 
 
-def test_import_json_to_db_success_and_failures(tmp_path):
+def test_import_json_outcomes(tmp_path):
     json_file = tmp_path / "pages.json"
     payload = {
         "scope": "programs",
@@ -75,7 +86,7 @@ def test_import_json_to_db_success_and_failures(tmp_path):
     }
     json_file.write_text(json.dumps(payload), encoding="utf-8")
 
-    with patch("data_collector.persistence.page_storage.store_page", side_effect=[True, False]):
+    with patch(f"{PAGE_STORAGE_PATH}.store_page", side_effect=[True, False]):
         count = page_storage.import_json_to_db(str(json_file))
     assert count == 1
 
@@ -87,11 +98,20 @@ def test_import_json_to_db_success_and_failures(tmp_path):
     assert page_storage.import_json_to_db(str(bad_json)) == 0
 
 
-def test_import_all_scopes_and_missing_dir(tmp_path):
-    for scope in ["graduate", "programs", "admin", "admissions", "study", "campus"]:
-        (tmp_path / f"{scope}_pages_content.json").write_text(json.dumps({"pages": []}), encoding="utf-8")
+def test_import_scopes_outcomes(tmp_path):
+    scopes = [
+        "graduate",
+        "programs",
+        "admin",
+        "admissions",
+        "study",
+        "campus",
+    ]
+    for scope in scopes:
+        scope_file = tmp_path / f"{scope}_pages_content.json"
+        scope_file.write_text(json.dumps({"pages": []}), encoding="utf-8")
 
-    with patch("data_collector.persistence.page_storage.import_json_to_db", return_value=3):
+    with patch(f"{PAGE_STORAGE_PATH}.import_json_to_db", return_value=3):
         results = page_storage.import_all_scopes(str(tmp_path))
 
     assert all(v == 3 for v in results.values())
@@ -99,15 +119,21 @@ def test_import_all_scopes_and_missing_dir(tmp_path):
     assert page_storage.import_all_scopes(str(tmp_path / "does_not_exist")) == {}
 
 
-def test_get_stats_success_and_error():
+def test_get_stats_outcomes():
     mock_cursor = MagicMock()
-    mock_cursor.fetchone.side_effect = [(10,), (8,)]
-    mock_cursor.fetchall.return_value = [("page", 9), ("file", 1)]
+    mock_cursor.fetchone.side_effect = [
+        (TOTAL_PAGES,),
+        (TOTAL_FILES,),
+    ]
+    mock_cursor.fetchall.return_value = [
+        ("page", PAGE_TYPE_COUNT),
+        ("file", 1),
+    ]
 
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
-    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn):
+    with patch(f"{PAGE_STORAGE_PATH}.get_connection", return_value=mock_conn):
         page_storage.get_stats()
 
     mock_cursor_error = MagicMock()
@@ -115,5 +141,5 @@ def test_get_stats_success_and_error():
     mock_conn_error = MagicMock()
     mock_conn_error.cursor.return_value = mock_cursor_error
 
-    with patch("data_collector.persistence.page_storage.get_connection", return_value=mock_conn_error):
+    with patch(f"{PAGE_STORAGE_PATH}.get_connection", return_value=mock_conn_error):
         page_storage.get_stats()
