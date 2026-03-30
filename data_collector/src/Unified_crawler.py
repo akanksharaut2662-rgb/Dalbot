@@ -48,6 +48,7 @@ SCOPE_PREFIXES = {
 # Crawling limits
 DEFAULT_MAX_DEPTH = 5
 DEFAULT_MAX_PAGES = 1000
+SAMPLE_LINK_PREVIEW_LIMIT = 15
 
 # Elements to exclude
 EXCLUDE_ELEMENTS = ["nav", "footer", "script", "style", "aside"]
@@ -250,8 +251,8 @@ def extract_internal_links(pages: List[Dict], scope: str) -> Set[str]:
     
     # Show sample links
     if unique_links:
-        print(f"\n[P3] Sample links to be crawled (first 15):")
-        for link in list(unique_links)[:15]:
+        print(f"\n[P3] Sample links to be crawled (first {SAMPLE_LINK_PREVIEW_LIMIT}):")
+        for link in list(unique_links)[:SAMPLE_LINK_PREVIEW_LIMIT]:
             print(f"     - {link}")
     
     print(f"\n[P3] Found {len(unique_links)} unique links to crawl")

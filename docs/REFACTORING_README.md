@@ -371,3 +371,17 @@ This refactor is justified because it directly resolves the reported `group03.te
 - This resolves the magic-number smell by centralizing the threshold in a named constant.
 - It also improves readability of the persistence call without changing behavior.
 - Behavior was validated with unit tests for this module (`7 passed`).
+
+### Item 6: Magic Number In data_collector/src/Unified_crawler.py
+
+### Status
+- Solved
+
+### Change
+- Added `SAMPLE_LINK_PREVIEW_LIMIT = 15`.
+- Replaced inline literal usage in `extract_internal_links` preview logging and slicing.
+
+### Justification
+- This resolves the magic-number smell by making preview-size intent explicit and configurable.
+- Behavior is preserved (the preview limit remains 15).
+- Validation: module compiles successfully (`python -m compileall data_collector/src/Unified_crawler.py`).
