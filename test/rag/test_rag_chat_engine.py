@@ -190,11 +190,13 @@ class TestGetReply(unittest.TestCase):
 
         out = get_reply(
             "Tell me about campus life",
-            conversation_history=[
-                {"role": "user", "text": "Tell me about campus life"},
-                {"role": "assistant", "text": "Could you narrow this down?"},
-                {"role": "user", "text": "Tell me more"},
-            ],
+            context={
+                "conversation_history": [
+                    {"role": "user", "text": "Tell me about campus life"},
+                    {"role": "assistant", "text": "Could you narrow this down?"},
+                    {"role": "user", "text": "Tell me more"},
+                ]
+            },
         )
 
         self.assertTrue(out["needs_clarification"])
@@ -257,8 +259,10 @@ class TestGetReply(unittest.TestCase):
 
         get_reply(
             "Tell me more",
-            follow_up_selections=["Tuition", "Scholarships"],
-            follow_up_other="co-op options",
+            follow_up={
+                "selections": ["Tuition", "Scholarships"],
+                "other": "co-op options"
+            },
         )
 
         args, kwargs = mock_search.call_args
