@@ -1,7 +1,4 @@
-"""
-Chat API - Sprint 1
-POST /chat - Natural language Q&A with source links and session memory.
-"""
+"""Chat API - Q&A with source links."""
 
 import json
 from pathlib import Path
@@ -13,8 +10,6 @@ from agent.chat_engine import get_reply
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
-#Load DalOnline Navigation Map
-
 NAV_PATH = Path("backend/knowledge/dal_navigation.json")
 
 try:
@@ -22,11 +17,10 @@ try:
         DAL_NAVIGATION = json.load(f)
 except FileNotFoundError:
     DAL_NAVIGATION = {}
-    print("⚠ DalOnline navigation file not found.")
 
 
 class ChatMessage(BaseModel):
-    role: str  # "user" | "assistant"
+    role: str
     text: str
 
 
@@ -45,36 +39,37 @@ class ChatResponse(BaseModel):
     follow_up_options: Optional[List[str]] = None
     needs_clarification: bool = False
 
-def match_navigation(query: str):
-    query_lower = query.lower()
 
-    for key, value in DAL_NAVIGATION.items():
-        for keyword in value["keywords"]:
-            if keyword in query_lower:
-                return value["path"]
-
+def match_navigation(query):
+    """Return nav path if query matches a keyword."""
+    lower = query.lower()
+    for _key, val in DAL_NAVIGATION.items():
+        for kw in val["keywords"]:
+            if kw in lower:
+                return val["path"]
     return None
+
 
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
-    """
-    Send a message and get AI response with source links.
-    Supports session history for follow-up questions.
-    """
-    if not request.message or not request.message.strip():
-        raise HTTPException(status_code=400, detail="Message cannot be empty")
-    
-    query = request.message.strip()
+    """AI response with source links."""
+    msg = request.message
+    if not msg or not msg.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty",
+        )
 
-    # Only use navigation shortcut for standalone first-turn queries.
-    nav_path = None
+    query = msg.strip()
+
+    nav = None
     if not request.history:
-        nav_path = match_navigation(query)
+        nav = match_navigation(query)
 
-    if nav_path:
-        formatted_path = " > ".join(nav_path)
+    if nav:
+        text = " > ".join(nav)
         return ChatResponse(
-            text=formatted_path,
+            text=text,
             sources=[],
             follow_up_options=[],
             needs_clarification=False,
@@ -82,10 +77,13 @@ def chat(request: ChatRequest):
 
     history = []
     if request.history:
-        history = [{"role": m.role, "text": m.text} for m in request.history]
+        history = [
+            {"role": m.role, "text": m.text}
+            for m in request.history
+        ]
 
     result = get_reply(
-        query=request.message.strip(),
+        query=query,
         session_id=request.session_id,
         conversation_history=history,
         category_filter=request.category,
@@ -93,10 +91,11 @@ def chat(request: ChatRequest):
         follow_up_other=request.follow_up_other,
     )
 
+    fup = result.get("follow_up_options", [])
+    clarify = result.get("needs_clarification", False)
     return ChatResponse(
         text=result["text"],
         sources=result["sources"],
-        follow_up_options=result.get("follow_up_options", []),
-        needs_clarification=result.get("needs_clarification", False),
+        follow_up_options=fup,
+        needs_clarification=clarify,
     )
-

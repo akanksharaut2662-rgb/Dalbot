@@ -126,19 +126,22 @@ const GREETING_MESSAGE = {
 };
 
 const DUMMY_FAQ = [
-  { q: "How do I apply for admission?", a: "Visit the admissions page." },
-  { q: "Where is the academic calendar?", a: "See the academics section." },
-  { q: "How do I contact student services?", a: "Check campus life links." },
-  { q: "What are the tuition fees?", a: "Fees are listed on the finance page." },
-  { q: "How do I reset my password?", a: "Use the IT self-service portal." },
+  { q: "How do I apply for admission?", a: "Visit dal.ca/admissions to start your application." },
+  { q: "Where is the academic calendar?", a: "Find key dates at dal.ca/academics/academic-calendar." },
+  { q: "How do I contact student services?", a: "Reach out via dal.ca/campus-life/student-services." },
+  { q: "What are the tuition fees?", a: "See dal.ca/admissions/money-matters for fee details." },
+  { q: "How do I reset my password?", a: "Use the IT self-service portal at passwords.dal.ca." },
 ];
 
-const DUMMY_QUICK_LINKS = [
-  { label: "Admissions", href: "#" },
-  { label: "Academic Calendar", href: "#" },
-  { label: "Student Services", href: "#" },
-  { label: "Library", href: "#" },
-  { label: "Campus Map", href: "#" },
+const QUICK_LINKS = [
+  { label: "Admissions", href: "https://www.dal.ca/admissions.html" },
+  { label: "Academic Calendar", href: "https://self-service.dal.ca/BannerExtensibility/customPage/page/dal.stuweb_academicTimetable" },
+  { label: "Dal Life", href: "https://www.dal.ca/campus_life.html" },
+  { label: "Library", href: "https://libraries.dal.ca/" },
+  { label: "Campus Map", href: "https://www.dal.ca/campus-maps.html" },
+  { label: "Tuition & Fees", href: "https://www.dal.ca/admissions/money_matters.html" },
+  { label: "DalOnline", href: "https://dalonline.dal.ca/" },
+  { label: "Brightspace", href: "https://dal.brightspace.com/" },
 ];
 
 function ReactionRow({ messageKey, reaction, onHelpful, onSupport }) {
@@ -840,9 +843,9 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         </Typography>
       </Box>
       <List dense disablePadding sx={{ overflow: "auto", py: 1 }}>
-        {DUMMY_QUICK_LINKS.map((link, i) => (
+        {QUICK_LINKS.map((link, i) => (
           <ListItem key={i} disablePadding>
-            <ListItemButton component="a" href={link.href} sx={{ borderRadius: 1, mx: 1 }}>
+            <ListItemButton component="a" href={link.href} target="_blank" rel="noopener noreferrer" sx={{ borderRadius: 1, mx: 1 }}>
               <LinkIcon fontSize="small" sx={{ mr: 1 }} />
               <Typography variant="body2">{link.label}</Typography>
             </ListItemButton>

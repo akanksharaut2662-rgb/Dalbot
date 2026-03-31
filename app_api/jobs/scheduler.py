@@ -1,14 +1,13 @@
-"""
-Weekly auto-refresh scheduler.
-Uses APScheduler to trigger a full scrape every Monday at 3 AM so the
-knowledge database stays current without manual intervention.
-"""
+"""Weekly auto-refresh scheduler."""
 
 import logging
 
-from apscheduler.schedulers.background import BackgroundScheduler
-from data_collector.crawler.site_crawler import UnifiedDalScraper
-from database.connection import get_connection
+from apscheduler.schedulers.background import (
+    BackgroundScheduler,
+)
+from data_collector.crawler.site_crawler import (
+    UnifiedDalScraper,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -16,18 +15,18 @@ scheduler = BackgroundScheduler()
 
 
 def run_weekly_scrape():
-    """Execute a full scrape of all scopes. Called by the cron trigger."""
+    """Execute a full scrape of all scopes."""
     logger.info("Weekly auto-refresh started")
     try:
         scraper = UnifiedDalScraper()
         scraper.run()
         logger.info("Weekly auto-refresh completed")
-    except Exception as e:
-        logger.error(f"Weekly auto-refresh failed: {e}", exc_info=True)
+    except Exception as exc:
+        logger.error("Weekly refresh failed: %s", exc)
 
 
 def start_scheduler():
-    """Register the weekly cron job and start the scheduler."""
+    """Register the weekly cron job and start."""
     scheduler.add_job(
         run_weekly_scrape,
         trigger="cron",
@@ -37,4 +36,4 @@ def start_scheduler():
         replace_existing=True,
     )
     scheduler.start()
-    logger.info("Scheduler started -- weekly scrape scheduled for Monday 3 AM")
+    logger.info("Scheduler started (Monday 3 AM)")

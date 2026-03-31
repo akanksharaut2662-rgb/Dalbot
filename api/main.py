@@ -14,7 +14,7 @@ from app_api.routes.support import router as support_router
 from app_api.routes.chat import router as chat_router
 from app_api.jobs.scheduler import start_scheduler
 import logging
-from app_api.routes.suggestions import router as suggestions_router 
+from app_api.routes.suggestions import router as suggestions_router
 
 
 
