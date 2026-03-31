@@ -114,7 +114,7 @@ def _build_follow_up_options(results: List[Dict], max_options: int = MAX_FOLLOW_
     return options
 
 
-def _build_query_aware_follow_up_options(query: str, max_options: int = MAX_QUERY_KEYWORDS) -> List[str]:
+def _build_query_followups(query: str, max_options: int = MAX_QUERY_KEYWORDS) -> List[str]:
     words = [w.strip(".,!?;:()[]{}\"'").lower() for w in query.split()]
     keywords = []
     seen = set()
@@ -229,7 +229,7 @@ def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS)
     return options
 
 
-def _build_clarification_questions_with_llm(query: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
+def _build_llm_clarifications(query: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
     prompt = (
         "Generate concise and query-relevant clarification questions for a broad student query about Dalhousie University. "
         "Keep the questions in the same topical domain as the user's query (for example, campus life should stay about housing, clubs, facilities, wellness, services, or safety). "
@@ -268,7 +268,7 @@ def _no_results_response(refined_query):
         "text": "I couldn't find relevant information in the Dalhousie database. "
                 "Try rephrasing your question, or use the Refresh button to update content.",
         "sources": [],
-        "follow_up_options": _build_query_aware_follow_up_options(refined_query),
+        "follow_up_options": _build_query_followups(refined_query),
         "needs_clarification": False,
     }    
 
@@ -303,7 +303,7 @@ def get_reply(
         return {
             "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
             "sources": [],
-            "follow_up_options": _build_clarification_questions_with_llm(query),
+            "follow_up_options": _build_llm_clarifications(query),
             "needs_clarification": True,
         }
 
