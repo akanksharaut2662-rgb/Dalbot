@@ -3,38 +3,46 @@ from unittest.mock import MagicMock, patch
 from app_api.core import utils
 
 
-def test_chunk_text_empty_and_small_input():
+def test_chunk_text_empty_small():
+    TOKEN_COUNT = 3
     assert utils.chunk_text("") == []
     assert utils.chunk_text("a b c", chunk_size=10) == [
-        {"chunk_index": 0, "chunk_text": "a b c", "token_count": 3}
+        {"chunk_index": 0, "chunk_text": "a b c", "token_count": TOKEN_COUNT}
     ]
 
 
-def test_chunk_text_multiple_chunks():
+def test_chunk_text_multi():
     text = "one two three four five six"
-    chunks = utils.chunk_text(text, chunk_size=8)
+    CHUNK_SIZE = 8
+    EXPECTED_CHUNKS = 4
+    chunks = utils.chunk_text(text, chunk_size=CHUNK_SIZE)
 
-    assert len(chunks) == 4
+    assert len(chunks) == EXPECTED_CHUNKS
     assert chunks[0]["chunk_index"] == 0
     assert chunks[1]["chunk_index"] == 1
     assert chunks[2]["chunk_index"] == 2
 
 
-def test_save_file_to_db_success_commits():
+def test_save_file_db_commit():
+    FILE_SIZE = 123
+    TOKEN_ONE = 1
+    TOKEN_TWO = 2
+    FETCH_ONE = (11,)
+    FETCH_TWO = (22,)
     file_data = {
         "url": "https://example.com/file.pdf",
         "file_name": "file.pdf",
         "file_type": ".pdf",
-        "file_size": 123,
+        "file_size": FILE_SIZE,
         "extracted_text": "alpha beta gamma",
         "chunks": [
-            {"chunk_text": "alpha", "chunk_index": 0, "token_count": 1},
-            {"chunk_text": "beta gamma", "chunk_index": 1, "token_count": 2},
+            {"chunk_text": "alpha", "chunk_index": 0, "token_count": TOKEN_ONE},
+            {"chunk_text": "beta gamma", "chunk_index": 1, "token_count": TOKEN_TWO},
         ],
     }
 
     mock_cursor = MagicMock()
-    mock_cursor.fetchone.side_effect = [(11,), (22,)]
+    mock_cursor.fetchone.side_effect = [FETCH_ONE, FETCH_TWO]
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
 
@@ -48,12 +56,13 @@ def test_save_file_to_db_success_commits():
     assert mock_conn.close.called
 
 
-def test_save_file_to_db_failure_rolls_back():
+def test_save_file_db_rollback():
+    FILE_SIZE = 123
     file_data = {
         "url": "https://example.com/file.pdf",
         "file_name": "file.pdf",
         "file_type": ".pdf",
-        "file_size": 123,
+        "file_size": FILE_SIZE,
         "extracted_text": "alpha",
         "chunks": [],
     }
