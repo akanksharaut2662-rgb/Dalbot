@@ -86,11 +86,15 @@ def chat(request: ChatRequest):
 
     result = get_reply(
         query=request.message.strip(),
-        session_id=request.session_id,
-        conversation_history=history,
+        context={
+            "session_id": request.session_id,
+            "conversation_history": history
+        },
         category_filter=request.category,
-        follow_up_selections=request.follow_up_selections,
-        follow_up_other=request.follow_up_other,
+        follow_up={
+            "selections": request.follow_up_selections,
+            "other": request.follow_up_other
+        }
     )
 
     return ChatResponse(

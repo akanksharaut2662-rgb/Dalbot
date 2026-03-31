@@ -285,13 +285,21 @@ def _generate_answer_with_fallback(query, results):
 
 def get_reply(
     query: str,
-    session_id: Optional[str] = None,
-    conversation_history: Optional[List[Dict]] = None,
+    context: Optional[Dict] = None,
     category_filter: Optional[str] = None,
-    follow_up_selections: Optional[List[str]] = None,
-    follow_up_other: Optional[str] = None,
+    follow_up: Optional[Dict] = None,
     top_k: int = TOP_K_RESULTS
 ) -> Dict:
+
+    # Extract grouped parameters
+    context = context or {}
+    session_id = context.get("session_id")
+    conversation_history = context.get("conversation_history")
+
+    follow_up = follow_up or {}
+    follow_up_selections = follow_up.get("selections")
+    follow_up_other = follow_up.get("other")
+
     refined_query = _refine_query(query, follow_up_selections, follow_up_other)
 
     try:
