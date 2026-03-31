@@ -3,7 +3,8 @@ TDD tests for Weekly auto-refresh scheduler.
 The app must start an APScheduler cron job that triggers a scrape every Monday
 at 3 AM, so data refreshes automatically without user interaction.
 
-Run: python -m unittest discover -s test -p "test_scheduler.py" -v
+Run:
+    python -m unittest discover -s test -p "test_scheduler.py" -v
 """
 
 import sys
@@ -25,7 +26,7 @@ class TestSchedulerSetup(unittest.TestCase):
         from apscheduler.schedulers.background import BackgroundScheduler
         self.assertIsInstance(sched_mod.scheduler, BackgroundScheduler)
 
-    def test_start_scheduler_adds_weekly_cron_job(self):
+    def test_adds_weekly_cron_job(self):
         mock_scheduler = MagicMock()
         with patch.object(sched_mod, "scheduler", mock_scheduler):
             sched_mod.start_scheduler()
@@ -36,7 +37,7 @@ class TestSchedulerSetup(unittest.TestCase):
         self.assertEqual(call_kwargs.get("day_of_week"), "mon")
         self.assertEqual(call_kwargs.get("hour"), 3)
 
-    def test_start_scheduler_starts_the_scheduler(self):
+    def test_starts_scheduler(self):
         mock_scheduler = MagicMock()
         with patch.object(sched_mod, "scheduler", mock_scheduler):
             sched_mod.start_scheduler()
@@ -48,7 +49,7 @@ class TestScheduledScrapeJob(unittest.TestCase):
     """The scheduled job function must trigger a scrape via the crawler."""
 
     @patch("app_api.jobs.scheduler.UnifiedDalScraper")
-    def test_run_weekly_scrape_calls_scraper(self, mock_scraper_cls):
+    def test_weekly_scrape_calls_scraper(self, mock_scraper_cls):
         mock_scraper = MagicMock()
         mock_scraper_cls.return_value = mock_scraper
 
