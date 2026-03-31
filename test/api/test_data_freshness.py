@@ -44,7 +44,8 @@ class TestStatsLastUpdated(unittest.TestCase):
                 [{"date": "2026-03-10", "count": 10}],
             ],
         )
-        mock_conn.return_value.cursor.return_value = mock_cursor
+        conn = mock_conn.return_value
+        conn.cursor.return_value = mock_cursor
 
         response = client.get("/crawler/stats")
         self.assertEqual(response.status_code, 200)
@@ -66,7 +67,8 @@ class TestStatsLastUpdated(unittest.TestCase):
                 [{"date": "2026-03-10", "count": 10}],
             ],
         )
-        mock_conn.return_value.cursor.return_value = mock_cursor
+        conn = mock_conn.return_value
+        conn.cursor.return_value = mock_cursor
 
         response = client.get("/crawler/stats")
         self.assertEqual(response.status_code, 200)
@@ -75,7 +77,7 @@ class TestStatsLastUpdated(unittest.TestCase):
         self.assertIsNotNone(data["next_scheduled"])
 
     @patch("app_api.routes.crawler.get_connection")
-    def test_last_updated_none_no_scrapes(self, mock_conn):
+    def test_last_updated_none(self, mock_conn):
         mock_cursor = _make_mock_cursor(
             fetchone_values=[
                 {"count": 0},
@@ -85,7 +87,8 @@ class TestStatsLastUpdated(unittest.TestCase):
             ],
             fetchall_values=[[], []],
         )
-        mock_conn.return_value.cursor.return_value = mock_cursor
+        conn = mock_conn.return_value
+        conn.cursor.return_value = mock_cursor
 
         response = client.get("/crawler/stats")
         self.assertEqual(response.status_code, 200)
@@ -104,7 +107,8 @@ class TestStatsLastUpdated(unittest.TestCase):
             ],
             fetchall_values=[[], []],
         )
-        mock_conn.return_value.cursor.return_value = mock_cursor
+        conn = mock_conn.return_value
+        conn.cursor.return_value = mock_cursor
 
         response = client.get("/crawler/stats")
         data = response.json()

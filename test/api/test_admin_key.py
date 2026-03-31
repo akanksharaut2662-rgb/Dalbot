@@ -1,8 +1,8 @@
 """
 TDD tests for Admin Key protection on POST /crawler/scrape.
 The scrape endpoint must require a valid X-Admin-Key header that matches
-the ADMIN_KEY environment variable. Requests without it get 403.
-
+the ADMIN_KEY environment variable.
+Requests without it get 403.
 """
 
 import sys
@@ -41,7 +41,7 @@ class TestAdminKeyProtection(unittest.TestCase):
 
     @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {"ADMIN_KEY": "secret123"})
-    def test_scrape_correct_key_not_403(self, mock_task):
+    def test_scrape_correct_key(self, mock_task):
         response = client.post(
             "/crawler/scrape",
             json={"scope": "graduate"},
@@ -51,7 +51,7 @@ class TestAdminKeyProtection(unittest.TestCase):
 
     @patch("app_api.routes.crawler.run_scraping_task")
     @patch.dict(os.environ, {}, clear=True)
-    def test_scrape_reject_no_admin_key(self, mock_task):
+    def test_scrape_no_env_key(self, mock_task):
         """If ADMIN_KEY is not set in env, all scrape requests should be rejected."""
         response = client.post(
             "/crawler/scrape",

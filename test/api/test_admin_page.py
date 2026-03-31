@@ -1,9 +1,8 @@
 """
 TDD tests for Feature: Frontend /admin page.
 The app must have a /admin page that prompts for a passphrase,
-stores it in sessionStorage, and shows a Refresh button that
-sends the key as X-Admin-Key header.
-
+stores it in sessionStorage, and shows a Refresh button.
+The button sends the key as X-Admin-Key header.
 """
 
 import os
