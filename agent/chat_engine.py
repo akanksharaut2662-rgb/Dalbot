@@ -169,8 +169,14 @@ def _build_clarification_questions(query: str, max_options: int = MAX_FOLLOW_UP_
         options = [
             f"Do you want information about housing and residence options for {topic}?",
             f"Are you asking about clubs, societies, and student activities for {topic}?",
-            f"Should I focus on campus facilities, recreation, and daily student services for {topic}?",
-            f"Are you interested in student support, wellness, and campus safety for {topic}?",
+            (
+                f"Should I focus on campus facilities, "
+                f"recreation, and daily student services for {topic}?"
+            ),    
+            (
+                f"Are you interested in student support, "
+                f"wellness, and campus safety for {topic}?"
+            ),
         ]
     else:
         options = [
@@ -231,8 +237,10 @@ def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS)
 
 def _build_llm_clarifications(query: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
     prompt = (
-        "Generate concise and query-relevant clarification questions for a broad student query about Dalhousie University. "
-        "Keep the questions in the same topical domain as the user's query (for example, campus life should stay about housing, clubs, facilities, wellness, services, or safety). "
+        "Generate concise and query-relevant clarification questions for a broad student query "
+        "about Dalhousie University. "
+        "Keep the questions in the same topical domain as the user's query " 
+        "(for example, campus life should stay about housing, clubs, facilities, wellness, services, or safety). "
         "Do not switch to unrelated domains like admissions or tuition unless the query is about them. "
         "Return ONLY a JSON array of strings. Each item must be a question ending with '?'. "
         f"Limit to {max_options} items. Query: {query}"
@@ -334,10 +342,7 @@ def get_reply(
     #Generate answer 
     answer_text = _generate_answer_with_fallback(query, results)
 
-    text = (
-        "Here's what I found from Dalhousie University:\n\n"
-        + answer_text
-    )
+    text = f"Here's what I found from Dalhousie University:\n\n{answer_text}"
 
     return {
         "text": text,
