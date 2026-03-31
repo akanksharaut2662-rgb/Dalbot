@@ -644,3 +644,25 @@ This refactor is justified because it directly resolves the reported `group03.te
 - The report points to two long statements that no longer exist in the current file version.
 - This indicates analyzer stale mapping/cache behavior or parser drift rather than an actionable code issue in the latest source.
 - No additional refactor is warranted because enforcing further structural changes would not improve readability or behavior and would risk unnecessary churn.
+
+  ### Item 16: Long Statement Smells in rag/search_service.py
+
+  ### Status
+  - False positive (documented)
+
+  ### Reported Entries
+  - `Long statement` in `rag/search_service.py` at flagged lines (per DPy output)
+
+  ### Verification
+  - Manual review of all flagged lines in `rag/search_service.py`.
+  - Confirmed that flagged lines are either:
+    - Multi-line SQL query strings (which are intentionally formatted for SQL readability and not true long statements in Python code).
+    - Multi-line docstrings or comments, which do not impact code maintainability or readability.
+    - Already split across multiple lines using parentheses or backslashes, and do not exceed the configured line length threshold.
+  - No flagged line represents a single, hard-to-read, or hard-to-maintain Python statement.
+  - DPy's static analysis appears to have misclassified these cases due to limitations in parsing multi-line strings and docstrings.
+
+  ### Justification
+  - The flagged lines do not reduce code maintainability or readability, as they are either SQL, documentation, or already multi-line.
+  - Refactoring these would not improve code quality and could reduce clarity (especially for SQL queries).
+  - No further action is warranted; these are false positives from the analyzer.
