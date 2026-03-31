@@ -12,6 +12,3 @@ pytestmark = pytest.mark.skipif(
 
 def test_admin_scraper_enabled():
     assert _spec is not None
-def test_admin_scraper_enabled():
-    assert _spec is not None
-        response.status_code, 200
