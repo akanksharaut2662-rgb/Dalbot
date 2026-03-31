@@ -125,7 +125,7 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_broad_query_clarify_prompt(self, mock_search, _mock_generate_answer):
+    def test_clarify_prompt(self, mock_search, _mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Some broad content.",
@@ -149,7 +149,7 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_broad_query_clean_topic(self, mock_search, _mock_generate_answer):
+    def test_clean_topic(self, mock_search, _mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Campus life content.",
@@ -172,7 +172,7 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_campus_life_fallback(self, mock_search, _mock_generate_answer):
+    def test_campus_fallback(self, mock_search, _mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Campus life content.",
@@ -202,7 +202,7 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")
-    def test_broad_query_clarify_again(self, mock_search, _mock_generate_answer):
+    def test_clarify_again(self, mock_search, _mock_generate_answer):
         mock_search.return_value = []
 
         out = get_reply(
@@ -221,7 +221,7 @@ class TestGetReply(unittest.TestCase):
 
     @patch("agent.chat_engine.generate_answer")
     @patch("agent.chat_engine.search")
-    def test_broad_query_llm_clarify(self, mock_search, mock_generate_answer):
+    def test_llm_clarify(self, mock_search, mock_generate_answer):
         mock_search.return_value = [
             {
                 "chunk_text": "Broad content.",
@@ -244,7 +244,7 @@ class TestGetReply(unittest.TestCase):
         self.assertEqual(len(out["follow_up_options"]), 3)
 
     @patch("agent.chat_engine.search")
-    def test_dynamic_follow_up_options(self, mock_search):
+    def test_follow_up_opts(self, mock_search):
         mock_search.return_value = [
             {
                 "chunk_text": "Admissions overview.",
@@ -273,7 +273,7 @@ class TestGetReply(unittest.TestCase):
         )
 
     @patch("agent.chat_engine.search")
-    def test_follow_up_refine_query(self, mock_search):
+    def test_refine_query(self, mock_search):
         mock_search.return_value = []
 
         get_reply(
@@ -291,14 +291,14 @@ class TestGetReply(unittest.TestCase):
         self.assertEqual(kwargs["top_k"], 5)
 
     @patch("agent.chat_engine.search")
-    def test_no_results_fallback(self, mock_search):
+    def test_no_results(self, mock_search):
         mock_search.return_value = []
         out = get_reply("nonexistent query")
         self.assertIn("couldn't find relevant", out["text"])
         self.assertEqual(out["sources"], [])
 
     @patch("agent.chat_engine.search")
-    def test_no_results_query_follow_up(self, mock_search):
+    def test_no_results_follow_up(self, mock_search):
         mock_search.return_value = []
         out = get_reply("admissions deadlines")
 
@@ -309,7 +309,7 @@ class TestGetReply(unittest.TestCase):
         )
 
     @patch("agent.chat_engine.search")
-    def test_with_results_top_chunk(self, mock_search):
+    def test_with_results(self, mock_search):
         mock_search.return_value = [
             {"chunk_text": "Dalhousie offers a CS program.", "url": "https://dal.ca/cs", "title": "CS", "category": "Programs", "source_type": "page"},
         ]
