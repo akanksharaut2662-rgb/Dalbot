@@ -7,7 +7,13 @@ from llm.prompt_builder import build_prompt
 
 
 BROAD_QUERY_KEYWORDS = {
-    "about", "info", "information", "tell", "explain", "overview", "details"
+    "about", 
+    "info", 
+    "information", 
+    "tell", 
+    "explain", 
+    "overview", 
+    "details"
 }
 
 CLARIFICATION_STOPWORDS = {
@@ -17,10 +23,31 @@ CLARIFICATION_STOPWORDS = {
 }
 
 CAMPUS_LIFE_KEYWORDS = {
-    "campus", "life", "student", "students", "club", "clubs", "society",
-    "societies", "residence", "residences", "housing", "accommodation",
-    "event", "events", "community", "wellness", "support", "services",
-    "recreation", "athletics", "gym", "library", "safety", "food", "dining",
+    "campus", 
+    "life", 
+    "student", 
+    "students", 
+    "club", 
+    "clubs", 
+    "society",
+    "societies", 
+    "residence", 
+    "residences", 
+    "housing", 
+    "accommodation",
+    "event", 
+    "events", 
+    "community", 
+    "wellness", 
+    "support", 
+    "services",
+    "recreation", 
+    "athletics", 
+    "gym", 
+    "library", 
+    "safety", 
+    "food", 
+    "dining",
 }
 
 # ----------------------------
