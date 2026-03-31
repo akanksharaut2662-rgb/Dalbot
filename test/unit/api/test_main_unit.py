@@ -5,40 +5,46 @@ from fastapi.testclient import TestClient
 from api.main import app
 
 
+HTTP_OK = 200
+FILE_SIZE = 10
+
 client = TestClient(app)
 
 
-def test_root_endpoint_returns_status():
+def test_root_returns_status():
     res = client.get("/")
-    assert res.status_code == 200
+    assert res.status_code == HTTP_OK
     body = res.json()
     assert body["status"] == "running"
 
 
-def test_save_file_generates_chunks_when_missing():
+def test_save_file_chunks():
     payload = {
         "url": "https://x/file.pdf",
         "file_name": "file.pdf",
         "file_type": ".pdf",
-        "file_size": 10,
+        "file_size": FILE_SIZE,
         "extracted_text": "one two three",
         "chunks": [],
     }
 
-    with patch("api.main.chunk_text", return_value=[{"chunk_text": "x", "chunk_index": 0, "token_count": 1}]):
+    with patch(
+        "api.main.chunk_text",
+        return_value=[{"chunk_text": "x", "chunk_index": 0, "token_count": 1}],
+    ):
         with patch("api.main.save_file_to_db", return_value=True):
             res = client.post("/files/save", json=payload)
 
-    assert res.status_code == 200
+    assert res.status_code == HTTP_OK
     assert res.json()["success"] is True
 
 
-def test_save_file_uses_existing_chunks_without_rechunking():
+def test_save_file_existing():
     payload = {
         "url": "https://x/file.pdf",
         "file_name": "file.pdf",
         "file_type": ".pdf",
-        "file_size": 10,
+        "file_size": FILE_SIZE,
         "extracted_text": "one two three",
         "chunks": [{"chunk_text": "one", "chunk_index": 0, "token_count": 1}],
     }
@@ -47,6 +53,6 @@ def test_save_file_uses_existing_chunks_without_rechunking():
         with patch("api.main.save_file_to_db", return_value=False):
             res = client.post("/files/save", json=payload)
 
-    assert res.status_code == 200
+    assert res.status_code == HTTP_OK
     assert res.json()["success"] is False
     chunk_mock.assert_not_called()

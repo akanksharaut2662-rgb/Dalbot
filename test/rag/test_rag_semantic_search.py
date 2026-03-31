@@ -1,5 +1,9 @@
 MAX_SCORE = 1.0
 ZERO_SCORE = 0.0
+VEC_A = [1.0, 2.0, 3.0]
+VEC_B = [2.0, 4.0, 6.0]
+ORTHO_A = [1.0, 0.0, 0.0]
+ORTHO_B = [0.0, 1.0, 0.0]
 """
 TDD tests for RAG semantic search (keyword scoring, cosine similarity, category inference).
 Run from project root: python -m unittest test.test_rag_semantic_search
@@ -58,14 +62,18 @@ class TestCosineSimilarity(unittest.TestCase):
         self.assertAlmostEqual(sem._cosine_similarity(v, v), MAX_SCORE, places=5)
 
     def test_orthogonal_vectors_zero(self):
-        a = [1.0, 0.0, 0.0]
-        b = [0.0, 1.0, 0.0]
-        self.assertAlmostEqual(sem._cosine_similarity(a, b), ZERO_SCORE, places=5)
+        self.assertAlmostEqual(
+            sem._cosine_similarity(ORTHO_A, ORTHO_B),
+            ZERO_SCORE,
+            places=5
+        )
 
     def test_same_direction_positive(self):
-        a = [1.0, 2.0, 3.0]
-        b = [2.0, 4.0, 6.0]
-        self.assertAlmostEqual(sem._cosine_similarity(a, b), MAX_SCORE, places=5)
+        self.assertAlmostEqual(
+            sem._cosine_similarity(VEC_A, VEC_B),
+            MAX_SCORE,
+            places=5
+        )
 
     def test_empty_vectors_zero(self):
         self.assertEqual(sem._cosine_similarity([], [1, 2, 3]), ZERO_SCORE)

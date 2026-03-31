@@ -4,7 +4,7 @@ from unittest.mock import mock_open, patch
 from app_api.routes.support import get_support_contacts
 
 
-def test_get_support_contacts_formats_content():
+def test_support_contacts_format():
     fake_data = {
         "student_services": {
             "admissions": {
@@ -35,7 +35,7 @@ def test_get_support_contacts_formats_content():
     assert "Contact registrar" in content
 
 
-def test_get_support_contacts_uses_database_json_path():
+def test_support_json_path():
     fake_data = {
         "student_services": {
             "admissions": {
@@ -52,4 +52,6 @@ def test_get_support_contacts_uses_database_json_path():
         with patch("json.load", return_value=fake_data):
             get_support_contacts()
 
-    mocked_open.assert_called_once_with("database\\support_contacts.json", "r", encoding="utf-8")
+    mocked_open.assert_called_once_with(
+        "database\\support_contacts.json", "r", encoding="utf-8"
+    )

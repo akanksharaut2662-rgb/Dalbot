@@ -98,8 +98,10 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["follow_up"]["selections"], ["Tuition", "Scholarships"])
             self.assertEqual(call_kw["follow_up"]["other"], "co-op options")
 
-    def test_skip_nav_match_with_history(self):
-        with patch("app_api.routes.chat.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("app_api.routes.chat.get_reply") as mock_get_reply:
+    def test_skip_nav_match(self):
+        with patch(
+            "app_api.routes.chat.match_navigation", return_value=["Admissions", "Apply"]
+        ) as mock_nav, patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Contextual answer", "sources": []}
 
             response = client.post(

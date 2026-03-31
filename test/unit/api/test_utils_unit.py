@@ -3,32 +3,39 @@ from unittest.mock import MagicMock, patch
 from app_api.core import utils
 
 
+# Magic number constants
+TOKEN_COUNT_3 = 3
+CHUNK_SIZE = 8
+EXPECTED_CHUNKS = 4
+FILE_SIZE = 123
+TOKEN_ONE = 1
+TOKEN_TWO = 2
+FETCH_ONE = (11,)
+FETCH_TWO = (22,)
+
+
 def test_chunk_text_empty_small():
-    TOKEN_COUNT = 3
     assert utils.chunk_text("") == []
     assert utils.chunk_text("a b c", chunk_size=10) == [
-        {"chunk_index": 0, "chunk_text": "a b c", "token_count": TOKEN_COUNT}
+        {
+            "chunk_index": 0,
+            "chunk_text": "a b c",
+            "token_count": TOKEN_COUNT_3,
+        }
     ]
 
 
 def test_chunk_text_multi():
     text = "one two three four five six"
-    CHUNK_SIZE = 8
-    EXPECTED_CHUNKS = 4
     chunks = utils.chunk_text(text, chunk_size=CHUNK_SIZE)
 
     assert len(chunks) == EXPECTED_CHUNKS
     assert chunks[0]["chunk_index"] == 0
     assert chunks[1]["chunk_index"] == 1
-    assert chunks[2]["chunk_index"] == 2
+    assert chunks[2]["chunk_index"] == TOKEN_TWO
 
 
 def test_save_file_db_commit():
-    FILE_SIZE = 123
-    TOKEN_ONE = 1
-    TOKEN_TWO = 2
-    FETCH_ONE = (11,)
-    FETCH_TWO = (22,)
     file_data = {
         "url": "https://example.com/file.pdf",
         "file_name": "file.pdf",
@@ -57,7 +64,6 @@ def test_save_file_db_commit():
 
 
 def test_save_file_db_rollback():
-    FILE_SIZE = 123
     file_data = {
         "url": "https://example.com/file.pdf",
         "file_name": "file.pdf",
@@ -70,7 +76,7 @@ def test_save_file_db_rollback():
     mock_cursor = MagicMock()
     mock_cursor.execute.side_effect = Exception("db failure")
     mock_conn = MagicMock()
-    mock_conn.cursor.return_value = mock_cursor
+    mock_conn.cursor.return_value = mock_conn
 
     with patch("app_api.core.utils.get_connection", return_value=mock_conn):
         result = utils.save_file_to_db(file_data)
