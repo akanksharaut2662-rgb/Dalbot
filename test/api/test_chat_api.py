@@ -70,9 +70,9 @@ class TestChatEndpointIntegration(unittest.TestCase):
             mock_get_reply.assert_called_once()
             call_kw = mock_get_reply.call_args[1]
             self.assertEqual(call_kw["query"], "Programs?")
-            self.assertEqual(call_kw["session_id"], "s1")
+            self.assertEqual(call_kw["context"]["session_id"], "s1")
             self.assertEqual(call_kw["category_filter"], "Programs")
-            self.assertEqual(len(call_kw["conversation_history"]), 2)
+            self.assertEqual(len(call_kw["context"]["conversation_history"]), 2)
 
     def test_passes_follow_up_selections_and_other(self):
         with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
@@ -90,8 +90,8 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             mock_get_reply.assert_called_once()
             call_kw = mock_get_reply.call_args[1]
-            self.assertEqual(call_kw["follow_up_selections"], ["Tuition", "Scholarships"])
-            self.assertEqual(call_kw["follow_up_other"], "co-op options")
+            self.assertEqual(call_kw["follow_up"]["selections"], ["Tuition", "Scholarships"])
+            self.assertEqual(call_kw["follow_up"]["other"], "co-op options")
 
     def test_skips_navigation_match_when_history_present(self):
         with patch("app_api.routes.chat.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("app_api.routes.chat.get_reply") as mock_get_reply:
