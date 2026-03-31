@@ -4,7 +4,10 @@ The app must start an APScheduler cron job that triggers a scrape every Monday
 at 3 AM, so data refreshes automatically without user interaction.
 
 Run:
-    python -m unittest discover -s test -p "test_scheduler.py" -v
+    python -m unittest discover \
+        -s test \
+        -p "test_scheduler.py" \
+        -v
 """
 
 import sys
@@ -49,7 +52,7 @@ class TestScheduledScrapeJob(unittest.TestCase):
     """The scheduled job function must trigger a scrape via the crawler."""
 
     @patch("app_api.jobs.scheduler.UnifiedDalScraper")
-    def test_weekly_scrape_calls_scraper(self, mock_scraper_cls):
+    def test_weekly_scrape_triggers(self, mock_scraper_cls):
         mock_scraper = MagicMock()
         mock_scraper_cls.return_value = mock_scraper
 
