@@ -26,7 +26,7 @@ class TestChatEndpointValidation(unittest.TestCase):
         response = client.post("/chat", json={"message": ""})
         self.assertEqual(response.status_code, 400)
 
-    def test_whitespace_only_message_returns_400(self):
+    def test_whitespace_msg_400(self):
         response = client.post("/chat", json={"message": "   \n\t  "})
         self.assertEqual(response.status_code, 400)
 
@@ -36,7 +36,7 @@ class TestChatEndpointValidation(unittest.TestCase):
             response = client.post("/chat", json={"message": "What programs do you offer?"})
             self.assertEqual(response.status_code, 200)
 
-    def test_response_has_text_and_sources(self):
+    def test_response_has_text_sources(self):
         with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {
                 "text": "Here is the answer.",
@@ -54,7 +54,7 @@ class TestChatEndpointValidation(unittest.TestCase):
 class TestChatEndpointIntegration(unittest.TestCase):
     """Chat delegates to get_reply with correct arguments."""
 
-    def test_passes_message_and_optional_history_category(self):
+    def test_passes_msg_and_history(self):
         with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Ok.", "sources": []}
             response = client.post(
@@ -62,7 +62,10 @@ class TestChatEndpointIntegration(unittest.TestCase):
                 json={
                     "message": "Programs?",
                     "session_id": "s1",
-                    "history": [{"role": "user", "text": "Hi"}, {"role": "assistant", "text": "Hello!"}],
+                    "history": [
+                        {"role": "user", "text": "Hi"},
+                        {"role": "assistant", "text": "Hello!"}
+                    ],
                     "category": "Programs",
                 },
             )
@@ -74,7 +77,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["category_filter"], "Programs")
             self.assertEqual(len(call_kw["conversation_history"]), 2)
 
-    def test_passes_follow_up_selections_and_other(self):
+    def test_passes_followup_and_other(self):
         with patch("app_api.routes.chat.match_navigation", return_value=None), patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Ok.", "sources": []}
             response = client.post(
@@ -82,7 +85,9 @@ class TestChatEndpointIntegration(unittest.TestCase):
                 json={
                     "message": "Tell me more",
                     "session_id": "s2",
-                    "history": [{"role": "user", "text": "I need help"}],
+                    "history": [
+                        {"role": "user", "text": "I need help"}
+                    ],
                     "follow_up_selections": ["Tuition", "Scholarships"],
                     "follow_up_other": "co-op options",
                 },
@@ -93,7 +98,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
             self.assertEqual(call_kw["follow_up_selections"], ["Tuition", "Scholarships"])
             self.assertEqual(call_kw["follow_up_other"], "co-op options")
 
-    def test_skips_navigation_match_when_history_present(self):
+    def test_skip_nav_match_with_history(self):
         with patch("app_api.routes.chat.match_navigation", return_value=["Admissions", "Apply"]) as mock_nav, patch("app_api.routes.chat.get_reply") as mock_get_reply:
             mock_get_reply.return_value = {"text": "Contextual answer", "sources": []}
 
@@ -103,7 +108,7 @@ class TestChatEndpointIntegration(unittest.TestCase):
                     "message": "How about deadlines?",
                     "history": [
                         {"role": "user", "text": "I need admissions info"},
-                        {"role": "assistant", "text": "I can help with that."},
+                        {"role": "assistant", "text": "I can help with that."}
                     ],
                 },
             )

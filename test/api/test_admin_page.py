@@ -34,11 +34,11 @@ class TestAdminPageContent(unittest.TestCase):
         with open(ADMIN_PAGE_PATH, encoding="utf-8") as f:
             cls.source = f.read()
 
-    def test_page_references_session_storage(self):
+    def test_page_refs_session_storage(self):
         """Passphrase should be stored in sessionStorage."""
         self.assertIn("sessionStorage", self.source)
 
-    def test_page_sends_x_admin_key_header(self):
+    def test_page_sends_admin_key(self):
         """Refresh request must include X-Admin-Key header."""
         self.assertIn("X-Admin-Key", self.source)
 
