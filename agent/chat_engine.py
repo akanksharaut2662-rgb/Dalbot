@@ -366,7 +366,7 @@ def get_reply(
     nav_path = _match_dalonline_navigation(query)
     if nav_path:
         steps_str = "\n".join([f"{i+1}. {s}" for i, s in enumerate(nav_path)])
-        nav_context = f"DALONLINE_NAVIGATION_STEPS:\n{steps_str}\n\nSTRICT_INSTRUCTION: Follow the above steps EXACTLY. Do not add generic steps."
+        nav_context = f"Navigation Path:\n{steps_str}\n\nSTRICT_INSTRUCTION: Provide the above steps to the user exactly. Do not add generic outside information."
         try:
             prompt = build_prompt(query, [nav_context])
             answer = generate_answer(prompt)

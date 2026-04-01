@@ -8,7 +8,7 @@ def build_prompt(query: str, context_chunks: list[str]) -> str:
 
     rules = [
         "- Use ONLY the provided context to answer the student's question.",
-        "- If the context contains navigation steps (DALONLINE_NAVIGATION_STEPS), you MUST follow them EXACTLY.",
+        "- If the context contains specific navigation steps, you MUST follow them EXACTLY. Do not add generic steps.",
         "- Do not use external knowledge or suggest generic steps for DalOnline if manual paths are provided.",
         "- If information is not found in the context, say: 'I couldn't find this information'.",
         "- Keep the answer concise (under 10 lines) and prefer bullet points or numbered steps."
