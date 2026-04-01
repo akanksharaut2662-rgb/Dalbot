@@ -28,6 +28,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Profile",
       "Academic Timetable"
     ]
@@ -42,6 +43,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Record",
       "View Grades"
     ]
@@ -57,6 +59,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Registration",
       "Select Term",
       "Registration for Classes"
@@ -72,6 +75,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Registration",
       "Registration Fee Assessment"
     ]
@@ -89,6 +93,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Record",
       "Student Account Balances, Tuition & Fees"
     ]
@@ -102,6 +107,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Record",
       "Request Official Transcripts"
     ]
@@ -115,6 +121,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Record",
       "Apply to Graduate"
     ]
@@ -128,6 +135,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Record",
       "Declare your Major/Minor/Certificate"
     ]
@@ -141,6 +149,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Profile",
       "Degree Audit"
     ]
@@ -155,6 +164,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Profile",
       "Enter Banking Information for Direct Deposit"
     ]
@@ -170,6 +180,7 @@
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
+      "Web for Students",
       "Student Accounts",
       "Canada Tax Forms",
       "T2202A Tax Credit Form"

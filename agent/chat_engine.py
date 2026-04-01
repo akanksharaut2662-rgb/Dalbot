@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 from typing import List, Dict, Optional
 from rag.search_service import search
 from llm.client import generate_answer
@@ -15,6 +16,14 @@ BROAD_QUERY_KEYWORDS = {
     "overview", 
     "details"
 }
+
+# DalOnline Navigation Data
+NAV_PATH = Path("backend/knowledge/dal_navigation.json")
+try:
+    with open(NAV_PATH, "r", encoding="utf-8") as f:
+        DAL_NAVIGATION = json.load(f)
+except Exception:
+    DAL_NAVIGATION = {}
 
 CLARIFICATION_STOPWORDS = {
     "tell", "me", "something", "about", "at", "for", "the", "a", "an", "in",
@@ -77,6 +86,21 @@ def _format_sources(sources: List[Dict]) -> str:
         seen.add(key)
         lines.append(f"- {s['title']} ({s['category']}): {s['url']}")
     return "\n".join(lines) if lines else "No sources available."
+
+
+def _match_dalonline_navigation(query: str) -> Optional[List[str]]:
+    """Return navigation steps if query matches DalOnline keywords."""
+    lower_query = query.lower()
+    # Check if the query is specifically about DalOnline or its variants
+    is_dalonline = "dalonline" in lower_query or "dal online" in lower_query
+    
+    if is_dalonline:
+        for _key, val in DAL_NAVIGATION.items():
+            for kw in val.get("keywords", []):
+                # Ensure it's a word match or controlled substring to avoid false positives
+                if kw.lower() in lower_query:
+                    return val.get("path")
+    return None
 
 
 def _build_context(results: List[Dict], max_chars: int = MAX_CONTEXT_CHARS) -> str:
@@ -335,7 +359,34 @@ def get_reply(
     follow_up_selections = follow_up.get("selections")
     follow_up_other = follow_up.get("other")
 
+
     refined_query = _refine_query(query, follow_up_selections, follow_up_other)
+
+    # Priority 1: Check for specialized DalOnline navigation steps
+    nav_path = _match_dalonline_navigation(query)
+    if nav_path:
+        steps_str = "\n".join([f"{i+1}. {s}" for i, s in enumerate(nav_path)])
+        nav_context = f"DALONLINE_NAVIGATION_STEPS:\n{steps_str}\n\nSTRICT_INSTRUCTION: Follow the above steps EXACTLY. Do not add generic steps."
+        try:
+            prompt = build_prompt(query, [nav_context])
+            answer = generate_answer(prompt)
+            # Add a specific prefix for clarity if not already there
+            if not answer.startswith("To"):
+                answer = f"To complete this on DalOnline, please follow these steps:\n\n{answer}"
+            return {
+                "text": answer,
+                "sources": [{"title": "DalOnline Navigation Guide", "url": "https://dalonline.dal.ca/", "category": "Navigation"}],
+                "follow_up_options": [],
+                "needs_clarification": False,
+            }
+        except Exception:
+            # Fallback if LLM fails
+            return {
+                "text": f"To complete this on DalOnline, please follow these steps:\n\n{steps_str}",
+                "sources": [],
+                "follow_up_options": [],
+                "needs_clarification": False,
+            }
 
     try:
         results = search(refined_query, top_k=top_k, category_filter=category_filter)
