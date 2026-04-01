@@ -1,7 +1,5 @@
 """Chat API - Q&A with source links."""
 
-import json
-from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
@@ -9,14 +7,6 @@ from typing import List, Optional
 from agent.chat_engine import get_reply
 
 router = APIRouter(prefix="/chat", tags=["chat"])
-
-NAV_PATH = Path("backend/knowledge/dal_navigation.json")
-
-try:
-    with open(NAV_PATH, "r", encoding="utf-8") as f:
-        DAL_NAVIGATION = json.load(f)
-except FileNotFoundError:
-    DAL_NAVIGATION = {}
 
 
 class ChatMessage(BaseModel):
@@ -40,25 +30,6 @@ class ChatResponse(BaseModel):
     needs_clarification: bool = False
 
 
-def match_navigation(query):
-    """Return nav path if query matches a keyword."""
-    lower = query.lower()
-    for _key, val in DAL_NAVIGATION.items():
-        for kw in val["keywords"]:
-            if kw in lower:
-                return val["path"]
-    return None
-
-
-def _format_nav_steps(nav_path):
-    """Build numbered navigation steps string."""
-    lines = [
-        f"{i+1}. {step}"
-        for i, step in enumerate(nav_path)
-    ]
-    return "\n".join(lines)
-
-
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """AI response with source links."""
@@ -70,23 +41,6 @@ def chat(request: ChatRequest):
         )
 
     query = msg.strip()
-
-    nav_path = None
-    if not request.history:
-        nav_path = match_navigation(query)
-
-    if nav_path:
-        steps = _format_nav_steps(nav_path)
-        nav_context = "DalOnline Navigation Steps:\n" + steps
-        from agent.prompt_builder import build_prompt
-        from agent.llm_client import generate_answer
-        prompt = build_prompt(query, [nav_context])
-        try:
-            answer = generate_answer(prompt)
-        except Exception:
-            fallback = "Here's how to find it on DalOnline:\n"
-            answer = fallback + steps
-        return ChatResponse(text=answer, sources=[])
 
     history = []
     if request.history:

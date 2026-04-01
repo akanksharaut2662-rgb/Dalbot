@@ -8,7 +8,8 @@ def build_prompt(query: str, context_chunks: list[str]) -> str:
 
     instruction = (
         "Use the context below to answer the student's question. "
-        "If the context contains navigation steps, explain them in a friendly, step-by-step way. "
+        "If the context contains navigation steps (DALONLINE_NAVIGATION_STEPS), you MUST follow them exactly. "
+        "Do not use external knowledge or suggest generic steps if provided with manual navigation paths."
     )
 
     context_section = f"Context:\n{context_text}"
@@ -16,7 +17,7 @@ def build_prompt(query: str, context_chunks: list[str]) -> str:
 
     closing = (
         "Answer clearly and concisely. "
-        "If the context contains navigation steps, explain them in a friendly, step-by-step way."
+        "If navigation steps are present, list them clearly and do not deviate from the provided path."
     )
 
     prompt = "\n\n".join([
