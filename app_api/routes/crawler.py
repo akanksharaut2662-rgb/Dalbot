@@ -17,7 +17,10 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from database.connection import get_connection
-from app_api.tasks.scraping import run_scraping_task
+from app_api.tasks.scraping import (
+    run_scraping_task,
+    ScrapeConfig,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -116,22 +119,24 @@ async def trigger_scrape(
         for scope in INDIVIDUAL_SCOPES:
             sid = f"{scope}_{ts}"
             _new_job(sid, scope)
+            cfg = ScrapeConfig(
+                scope=scope,
+                max_pages=request.max_pages,
+                incremental=request.incremental,
+                do_files=request.download_files,
+            )
             background_tasks.add_task(
-                run_scraping_task,
-                sid, scope,
-                request.max_pages,
-                request.incremental,
-                request.download_files,
-                jobs,
+                run_scraping_task, sid, cfg, jobs,
             )
     else:
+        cfg = ScrapeConfig(
+            scope=request.scope,
+            max_pages=request.max_pages,
+            incremental=request.incremental,
+            do_files=request.download_files,
+        )
         background_tasks.add_task(
-            run_scraping_task,
-            job_id, request.scope,
-            request.max_pages,
-            request.incremental,
-            request.download_files,
-            jobs,
+            run_scraping_task, job_id, cfg, jobs,
         )
 
     logger.info("Created job %s", job_id)
@@ -192,6 +197,59 @@ async def clear_all_jobs():
     }
 
 
+def _count_table(cur, table: str) -> int:
+    """Return row count for a given table."""
+    cur.execute(f"SELECT COUNT(*) as count FROM {table}")
+    return cur.fetchone()["count"]
+
+
+def _active_url_count(cur) -> int:
+    """Count active URLs."""
+    cur.execute(
+        "SELECT COUNT(*) as count "
+        "FROM urls WHERE is_active = 1"
+    )
+    return cur.fetchone()["count"]
+
+
+def _urls_by_content_type(cur) -> Dict:
+    """Group URL counts by content_type."""
+    cur.execute(
+        "SELECT content_type, COUNT(*) as count "
+        "FROM urls GROUP BY content_type"
+    )
+    return {
+        r["content_type"]: r["count"]
+        for r in cur.fetchall()
+    }
+
+
+def _recent_scrapes(cur, limit: int) -> List[Dict]:
+    """Return recent daily scrape counts."""
+    cur.execute(
+        "SELECT DATE(last_scraped) as date, "
+        "COUNT(*) as count FROM pages "
+        "WHERE last_scraped IS NOT NULL "
+        "GROUP BY DATE(last_scraped) "
+        "ORDER BY date DESC LIMIT %s",
+        (limit,),
+    )
+    return [
+        {"date": str(r["date"]), "count": r["count"]}
+        for r in cur.fetchall()
+    ]
+
+
+def _last_updated_iso(cur) -> Optional[str]:
+    """ISO timestamp of the most recent scrape."""
+    cur.execute(
+        "SELECT MAX(last_scraped) as val FROM pages"
+    )
+    row = cur.fetchone()
+    val = row["val"] if row else None
+    return val.isoformat() if val else None
+
+
 @router.get("/stats")
 async def get_database_stats():
     """Get database statistics."""
@@ -199,68 +257,22 @@ async def get_database_stats():
         conn = get_connection()
         cur = conn.cursor(dictionary=True)
 
-        cur.execute(
-            "SELECT COUNT(*) as count FROM pages"
-        )
-        total_pages = cur.fetchone()["count"]
-
-        cur.execute(
-            "SELECT COUNT(*) as count FROM files"
-        )
-        total_files = cur.fetchone()["count"]
-
-        cur.execute(
-            "SELECT COUNT(*) as count "
-            "FROM urls WHERE is_active = 1"
-        )
-        active_urls = cur.fetchone()["count"]
-
-        cur.execute(
-            "SELECT content_type, COUNT(*) as count "
-            "FROM urls GROUP BY content_type"
-        )
-        rows = cur.fetchall()
-        urls_by_type = {
-            r["content_type"]: r["count"]
-            for r in rows
+        stats = {
+            "total_pages": _count_table(cur, "pages"),
+            "total_files": _count_table(cur, "files"),
+            "urls_by_type": _urls_by_content_type(cur),
+            "active_urls": _active_url_count(cur),
+            "recent_scrapes": _recent_scrapes(
+                cur, RECENT_SCRAPE_DAYS
+            ),
+            "last_updated": _last_updated_iso(cur),
+            "next_scheduled": _next_monday_3am(),
+            "timestamp": datetime.now().isoformat(),
         }
-
-        limit = RECENT_SCRAPE_DAYS
-        cur.execute(
-            "SELECT DATE(last_scraped) as date, "
-            "COUNT(*) as count FROM pages "
-            "WHERE last_scraped IS NOT NULL "
-            "GROUP BY DATE(last_scraped) "
-            "ORDER BY date DESC LIMIT %s",
-            (limit,),
-        )
-        scrapes = [
-            {"date": str(r["date"]), "count": r["count"]}
-            for r in cur.fetchall()
-        ]
-
-        cur.execute(
-            "SELECT MAX(last_scraped) as val FROM pages"
-        )
-        row = cur.fetchone()
-        val = row["val"] if row else None
-        last_updated = val.isoformat() if val else None
-
-        next_scheduled = _next_monday_3am()
 
         cur.close()
         conn.close()
-
-        return {
-            "total_pages": total_pages,
-            "total_files": total_files,
-            "urls_by_type": urls_by_type,
-            "active_urls": active_urls,
-            "recent_scrapes": scrapes,
-            "last_updated": last_updated,
-            "next_scheduled": next_scheduled,
-            "timestamp": datetime.now().isoformat(),
-        }
+        return stats
 
     except Exception as exc:
         logger.error("Stats error: %s", exc)

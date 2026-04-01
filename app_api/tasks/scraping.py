@@ -1,8 +1,9 @@
 """Background scraping task and helpers."""
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime
-from typing import List
+from typing import Dict, List
 
 import sys
 from pathlib import Path
@@ -22,6 +23,15 @@ from data_collector.persistence.file_storage import (
 from data_collector.persistence.page_storage import store_page
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ScrapeConfig:
+    """Bundles scraping parameters to avoid long arg lists."""
+    scope: str
+    max_pages: int = 1000
+    incremental: bool = True
+    do_files: bool = True
 
 
 def _store_pages(job_id, pages, jobs):
@@ -95,19 +105,22 @@ def _process_files(job_id, file_links):
 
 
 async def run_scraping_task(
-    job_id, scope, max_pages, incremental, do_files, jobs
+    job_id: str,
+    config: ScrapeConfig,
+    jobs: Dict[str, dict],
 ):
     """Background task: full scraping pipeline."""
     try:
         jobs[job_id]["status"] = "running"
         logger.info(
-            "[%s] Starting scrape: %s", job_id, scope
+            "[%s] Starting scrape: %s",
+            job_id, config.scope,
         )
 
         scraper = UnifiedDalScraper(
-            scope=scope,
-            max_pages=max_pages,
-            incremental=incremental,
+            scope=config.scope,
+            max_pages=config.max_pages,
+            incremental=config.incremental,
         )
         all_pages, file_links = scraper.execute()
         pg_count = len(all_pages)
@@ -123,7 +136,7 @@ async def run_scraping_task(
 
         fl_ok = 0
         fl_err: List[str] = []
-        if do_files and file_links:
+        if config.do_files and file_links:
             fl_ok, fl_err = _process_files(
                 job_id, file_links
             )
