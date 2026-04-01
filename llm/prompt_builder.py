@@ -4,28 +4,26 @@
 def build_prompt(query: str, context_chunks: list[str]) -> str:
     context_text = "\n\n".join(context_chunks)
 
-    intro = "You are a helpful university assistant."
+    intro = "You are a Dalhousie University assistant."
 
-    instruction = (
-        "Use the context below to answer the student's question. "
-        "If the context contains navigation steps (DALONLINE_NAVIGATION_STEPS), you MUST follow them exactly. "
-        "Do not use external knowledge or suggest generic steps if provided with manual navigation paths."
-    )
+    rules = [
+        "- Use ONLY the provided context to answer the student's question.",
+        "- If the context contains navigation steps (DALONLINE_NAVIGATION_STEPS), you MUST follow them EXACTLY.",
+        "- Do not use external knowledge or suggest generic steps for DalOnline if manual paths are provided.",
+        "- If information is not found in the context, say: 'I couldn't find this information'.",
+        "- Keep the answer concise (under 10 lines) and prefer bullet points or numbered steps."
+    ]
 
+    rules_section = "Rules:\n" + "\n".join(rules)
     context_section = f"Context:\n{context_text}"
     question_section = f"Question:\n{query}"
 
-    closing = (
-        "Answer clearly and concisely. "
-        "If navigation steps are present, list them clearly and do not deviate from the provided path."
-    )
-
     prompt = "\n\n".join([
         intro,
-        instruction,
+        rules_section,
         context_section,
         question_section,
-        closing,
+        "Answer:"
     ])
 
     return prompt

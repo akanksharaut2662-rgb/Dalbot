@@ -1,6 +1,17 @@
 {
   "update_personal_information": {
-    "keywords": ["update address", "change mailing address", "update phone", "update email", "personal information", "address", "mailing address", "phone", "Contact Number", "Personal"],
+    "keywords": [
+      "update address",
+      "change mailing address",
+      "update phone",
+      "update email",
+      "personal information",
+      "address",
+      "mailing address",
+      "phone",
+      "Contact Number",
+      "Personal"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -8,9 +19,12 @@
       "View/Update Personal Information"
     ]
   },
-
   "view_timetable": {
-    "keywords": ["timetable", "class schedule", "academic timetable"],
+    "keywords": [
+      "timetable",
+      "class schedule",
+      "academic timetable"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -18,9 +32,13 @@
       "Academic Timetable"
     ]
   },
-
   "view_grades": {
-    "keywords": ["view grades", "final grades", "check grades", "scores"],
+    "keywords": [
+      "view grades",
+      "final grades",
+      "check grades",
+      "scores"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -28,9 +46,14 @@
       "View Grades"
     ]
   },
-
   "register_for_classes": {
-    "keywords": ["add class", "drop class", "registration", "register courses", "courses"],
+    "keywords": [
+      "add class",
+      "drop class",
+      "registration",
+      "register courses",
+      "courses"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -39,9 +62,13 @@
       "Registration for Classes"
     ]
   },
-
   "view_registration_fees": {
-    "keywords": ["registration fees", "fee assessment", "fees", "cost"],
+    "keywords": [
+      "registration fees",
+      "fee assessment",
+      "fees",
+      "cost"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -49,9 +76,16 @@
       "Registration Fee Assessment"
     ]
   },
-
   "student_account_balance": {
-    "keywords": ["tuition", "fees", "account balance", "charges and payments", "payment", "balance", "charges"],
+    "keywords": [
+      "tuition",
+      "fees",
+      "account balance",
+      "charges and payments",
+      "payment",
+      "balance",
+      "charges"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -59,9 +93,12 @@
       "Student Account Balances, Tuition & Fees"
     ]
   },
-
   "request_transcript": {
-    "keywords": ["official transcript", "request transcript", "transcript"],
+    "keywords": [
+      "official transcript",
+      "request transcript",
+      "transcript"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -69,9 +106,12 @@
       "Request Official Transcripts"
     ]
   },
-
   "apply_to_graduate": {
-    "keywords": ["apply to graduate", "graduation application", "application"],
+    "keywords": [
+      "apply to graduate",
+      "graduation application",
+      "application"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -79,9 +119,12 @@
       "Apply to Graduate"
     ]
   },
-
   "declare_major": {
-    "keywords": ["declare major", "minor", "certificate"],
+    "keywords": [
+      "declare major",
+      "minor",
+      "certificate"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -89,9 +132,12 @@
       "Declare your Major/Minor/Certificate"
     ]
   },
-
   "degree_audit": {
-    "keywords": ["degree audit", "dars", "outstanding requirements"],
+    "keywords": [
+      "degree audit",
+      "dars",
+      "outstanding requirements"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -99,9 +145,13 @@
       "Degree Audit"
     ]
   },
-
   "enter_banking_information": {
-    "keywords": ["direct deposit", "banking information", "banking", "bank"],
+    "keywords": [
+      "direct deposit",
+      "banking information",
+      "banking",
+      "bank"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -109,9 +159,14 @@
       "Enter Banking Information for Direct Deposit"
     ]
   },
-
   "tax_forms": {
-    "keywords": ["t2202a", "tax form", "income tax", "releve8", "tax"],
+    "keywords": [
+      "t2202a",
+      "tax form",
+      "income tax",
+      "releve8",
+      "tax"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -120,9 +175,12 @@
       "T2202A Tax Credit Form"
     ]
   },
-
   "apply_student_aid": {
-    "keywords": ["student aid", "financial aid", "apply aid"],
+    "keywords": [
+      "student aid",
+      "financial aid",
+      "apply aid"
+    ],
     "audience": "student",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -130,9 +188,11 @@
       "Apply for Student Aid"
     ]
   },
-
   "faculty_grade_submission": {
-    "keywords": ["submit grades", "grade submission"],
+    "keywords": [
+      "submit grades",
+      "grade submission"
+    ],
     "audience": "faculty",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -140,9 +200,11 @@
       "Grade Submission"
     ]
   },
-
   "faculty_class_lists": {
-    "keywords": ["class list", "student list"],
+    "keywords": [
+      "class list",
+      "student list"
+    ],
     "audience": "faculty",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -151,9 +213,12 @@
       "Class Lists"
     ]
   },
-
   "employee_pay_information": {
-    "keywords": ["pay information", "salary", "pay statement"],
+    "keywords": [
+      "pay information",
+      "salary",
+      "pay statement"
+    ],
     "audience": "employee",
     "path": [
       "Login to https://dalonline.dal.ca/",
@@ -161,9 +226,11 @@
       "Pay Information"
     ]
   },
-
   "administrator_security_profile": {
-    "keywords": ["security profile", "user role"],
+    "keywords": [
+      "security profile",
+      "user role"
+    ],
     "audience": "admin",
     "path": [
       "Login to https://dalonline.dal.ca/",

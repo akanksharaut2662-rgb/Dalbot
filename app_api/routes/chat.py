@@ -30,6 +30,7 @@ class ChatResponse(BaseModel):
     needs_clarification: bool = False
 
 
+
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """AI response with source links."""
@@ -41,6 +42,7 @@ def chat(request: ChatRequest):
         )
 
     query = msg.strip()
+
 
     history = []
     if request.history:
