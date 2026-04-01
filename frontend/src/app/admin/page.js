@@ -34,7 +34,7 @@ export default function AdminPage() {
           setNextScheduled(data.next_scheduled ?? null);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleLogin = (e) => {

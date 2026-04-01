@@ -1,18 +1,10 @@
 const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
 console.log("FASTAPI_URL =", FASTAPI_URL);
 
-const CHAT_API_TIMEOUT_MS = Number(process.env.CHAT_API_TIMEOUT_MS || 120000);
+const CHAT_API_TIMEOUT_MS = Number(process.env.CHAT_API_TIMEOUT_MS || 300000);
 
 function getBackendCandidates() {
-  const candidates = [];
-  if (FASTAPI_URL) candidates.push(FASTAPI_URL);
-  if (!candidates.includes("http://localhost:8000")) {
-    candidates.push("http://localhost:8000");
-  }
-  if (!candidates.includes("http://127.0.0.1:8000")) {
-    candidates.push("http://127.0.0.1:8000");
-  }
-  return candidates;
+  return [FASTAPI_URL].filter(Boolean);
 }
 
 async function safeJson(res) {

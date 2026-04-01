@@ -8,7 +8,7 @@ export async function POST(request) {
     const res = await fetch(`${FASTAPI_URL}/suggestions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({user_query, bot_response }),
+      body: JSON.stringify({ user_query, bot_response }),
     });
 
     let data;
