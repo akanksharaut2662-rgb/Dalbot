@@ -1,4 +1,4 @@
-image: python:3.10
+image: mirror.gcr.io/library/python:3.10
 
 stages:
   - build
@@ -58,7 +58,7 @@ test-job:
 # --------------------
 run-dpy-job:
   stage: run-dpy
-  image: python:3.12
+  image: mirror.gcr.io/library/python:3.12
   before_script: []
   script:
     - echo "===== RUN-DPY STAGE ====="
@@ -82,7 +82,7 @@ run-dpy-job:
 # --------------------
 submit-dcode-job:
   stage: submit-dcode
-  image: python:3.10-alpine
+  image: mirror.gcr.io/library/python:3.10-alpine
   before_script: []
   needs:
     - run-dpy-job

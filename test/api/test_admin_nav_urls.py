@@ -10,6 +10,5 @@ pytestmark = pytest.mark.skipif(
     reason="Legacy admin_service_recursive_scraper module not present in this codebase",
 )
 
-
-def test_admin_scraper_module_exists_when_enabled():
+def test_admin_scraper_enabled():
     assert _spec is not None

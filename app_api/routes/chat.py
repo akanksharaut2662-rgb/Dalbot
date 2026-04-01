@@ -50,6 +50,15 @@ def match_navigation(query):
     return None
 
 
+def _format_nav_steps(nav_path):
+    """Build numbered navigation steps string."""
+    lines = [
+        f"{i+1}. {step}"
+        for i, step in enumerate(nav_path)
+    ]
+    return "\n".join(lines)
+
+
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """AI response with source links."""
@@ -62,18 +71,22 @@ def chat(request: ChatRequest):
 
     query = msg.strip()
 
-    nav = None
+    nav_path = None
     if not request.history:
-        nav = match_navigation(query)
+        nav_path = match_navigation(query)
 
-    if nav:
-        text = " > ".join(nav)
-        return ChatResponse(
-            text=text,
-            sources=[],
-            follow_up_options=[],
-            needs_clarification=False,
-        )
+    if nav_path:
+        steps = _format_nav_steps(nav_path)
+        nav_context = "DalOnline Navigation Steps:\n" + steps
+        from agent.prompt_builder import build_prompt
+        from agent.llm_client import generate_answer
+        prompt = build_prompt(query, [nav_context])
+        try:
+            answer = generate_answer(prompt)
+        except Exception:
+            fallback = "Here's how to find it on DalOnline:\n"
+            answer = fallback + steps
+        return ChatResponse(text=answer, sources=[])
 
     history = []
     if request.history:
@@ -83,12 +96,16 @@ def chat(request: ChatRequest):
         ]
 
     result = get_reply(
-        query=query,
-        session_id=request.session_id,
-        conversation_history=history,
+        query=request.message.strip(),
+        context={
+            "session_id": request.session_id,
+            "conversation_history": history,
+        },
         category_filter=request.category,
-        follow_up_selections=request.follow_up_selections,
-        follow_up_other=request.follow_up_other,
+        follow_up={
+            "selections": request.follow_up_selections,
+            "other": request.follow_up_other,
+        },
     )
 
     fup = result.get("follow_up_options", [])
