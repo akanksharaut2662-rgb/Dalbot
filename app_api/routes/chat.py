@@ -77,6 +77,7 @@ def chat(request: ChatRequest):
 
     nav_path = None
 
+    #Bug :  still fixing
     nav_path = match_navigation(query)
     is_dalonline = "dalonline" in query.lower() or "dal online" in query.lower()
 
