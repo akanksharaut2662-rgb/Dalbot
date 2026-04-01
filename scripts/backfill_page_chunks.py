@@ -37,15 +37,15 @@ def main():
     conn.commit()
     print("Cleared existing page chunks.")
 
-        cursor.execute(
-                """
-                SELECT page_id, cleaned_text
-                FROM pages
-                WHERE cleaned_text IS NOT NULL
-                    AND LENGTH(cleaned_text) > %s
-                """,
-                (MIN_PAGE_TEXT_LENGTH,),
-        )
+    cursor.execute(
+        """
+        SELECT page_id, cleaned_text
+        FROM pages
+        WHERE cleaned_text IS NOT NULL
+          AND LENGTH(cleaned_text) > %s
+        """,
+        (MIN_PAGE_TEXT_LENGTH,),
+    )
     rows = cursor.fetchall()
     print(f"Processing {len(rows)} pages...")
 
