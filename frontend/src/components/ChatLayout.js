@@ -43,6 +43,7 @@ import { useThemeMode } from "@/components/ThemeRegistry";
 import PinnedMessagesPanel from "./PinnedMessagesPanel";
 import { createMessagePinManager } from "../lib/messagePinning.mjs";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import ExtensionIcon from "@mui/icons-material/Extension";
 
 const SIDEBAR_LEFT_WIDTH = 260;
 const SIDEBAR_RIGHT_WIDTH = 260;
@@ -74,7 +75,7 @@ async function getSuggestions(userQuery, botResponse) {
 
     if (!res.ok) return [];
     return data.suggestions || [];
-  } catch (err){
+  } catch (err) {
     console.error("SUGGESTIONS ERROR:", err);
     return [];
   }
@@ -226,6 +227,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   const recognitionRef = useRef(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const listRef = useRef(null);
+  const [extensionModalOpen, setExtensionModalOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/dal-info")
@@ -236,7 +238,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           setNextScheduled(data.next_scheduled ?? null);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -301,7 +303,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   );
   const canSubmitClarification = Boolean(
     selectedClarifyOptions.length > 0 &&
-      (!selectedClarifyOptions.includes("__other__") || clarifyOtherText.trim())
+    (!selectedClarifyOptions.includes("__other__") || clarifyOtherText.trim())
   );
 
   const toggleClarifyOption = (option) => {
@@ -344,7 +346,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     return () => {
       try {
         recognition.abort();
-      } catch (_) {}
+      } catch (_) { }
       recognitionRef.current = null;
     };
   }, []);
@@ -414,7 +416,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           prev.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, botMsg] } : c))
         );
         return getSuggestions(userText, text);
-       })
+      })
       .then((suggestions) => {
         setSuggestions(suggestions);
       })
@@ -553,12 +555,12 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
           prev.map((c) =>
             c.id === conversationId
               ? {
-                  ...c,
-                  messages: [
-                    ...c.messages,
-                    { role: "assistant", text: "Sorry, I couldn't connect.", sources: [], suggestions: [] },
-                  ],
-                }
+                ...c,
+                messages: [
+                  ...c.messages,
+                  { role: "assistant", text: "Sorry, I couldn't connect.", sources: [], suggestions: [] },
+                ],
+              }
               : c
           )
         );
@@ -666,41 +668,41 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   }, []);
 
   const handleReaction = async (messageKey, type) => {
-  setReactions((prev) => ({ ...prev, [messageKey]: type }));
+    setReactions((prev) => ({ ...prev, [messageKey]: type }));
 
-  if (type === "helpful") {
-    setSnack({ open: true, message: "Thanks for your feedback." });
-    return;
-  }
-
-  // SUPPORT BUTTON LOGIC
-  try {
-    const res = await fetch("/api/support");
-
-    if (!res.ok) {
-      setSnack({ open: true, message: "Could not load support info." });
+    if (type === "helpful") {
+      setSnack({ open: true, message: "Thanks for your feedback." });
       return;
     }
 
-    const data = await res.json();
+    // SUPPORT BUTTON LOGIC
+    try {
+      const res = await fetch("/api/support");
 
-    const supportMessage = {
-      role: "assistant",
-      text: data.content || "Support information unavailable."
-    };
+      if (!res.ok) {
+        setSnack({ open: true, message: "Could not load support info." });
+        return;
+      }
 
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === activeConversationId
-          ? { ...c, messages: [...c.messages, supportMessage] }
-          : c
-      )
-    );
+      const data = await res.json();
 
-  } catch (error) {
-    setSnack({ open: true, message: "Error connecting to support service." });
-  }
-};
+      const supportMessage = {
+        role: "assistant",
+        text: data.content || "Support information unavailable."
+      };
+
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversationId
+            ? { ...c, messages: [...c.messages, supportMessage] }
+            : c
+        )
+      );
+
+    } catch (error) {
+      setSnack({ open: true, message: "Error connecting to support service." });
+    }
+  };
 
   // Refresh handler kept for admin page (not shown to regular users)
   const handleRefreshClick = async () => {
@@ -761,62 +763,62 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
   };
 
   const leftSidebarContent = (
-  <>
-    <Box
-      sx={{
-        px: 2,
-        py: 1.5,
-        borderBottom: 1,
-        borderColor: "divider",
-        display: "flex",
-        alignItems: "center",
-        gap: 1,
-      }}
-    >
-      <HistoryIcon fontSize="small" color="action" />
-      <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
-        Chat history
-      </Typography>
-    </Box>
-    <List dense disablePadding sx={{ overflow: "auto", py: 1, flex: 1, minHeight: 0 }}>
-      <ListItem disablePadding sx={{ mb: 0.5 }}>
-        <ListItemButton
-          selected={activeConversationId === null}
-          onClick={handleNewChat}
-          sx={{ borderRadius: 1, mx: 1, py: 1.25 }}
-        >
-          <AddIcon fontSize="small" sx={{ mr: 1.5 }} />
-          <Typography variant="body2" fontWeight={500}>
-            New chat
-          </Typography>
-        </ListItemButton>
-      </ListItem>
-      {conversations.map((conv) => (
-        <ListItem key={conv.id} disablePadding sx={{ mb: 0.5 }}>
+    <>
+      <Box
+        sx={{
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "divider",
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+        }}
+      >
+        <HistoryIcon fontSize="small" color="action" />
+        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+          Chat history
+        </Typography>
+      </Box>
+      <List dense disablePadding sx={{ overflow: "auto", py: 1, flex: 1, minHeight: 0 }}>
+        <ListItem disablePadding sx={{ mb: 0.5 }}>
           <ListItemButton
-            selected={activeConversationId === conv.id}
-            onClick={() => handleSelectConversation(conv.id)}
-            sx={{ borderRadius: 1, mx: 1, py: 1, flex: 1, minWidth: 0 }}
+            selected={activeConversationId === null}
+            onClick={handleNewChat}
+            sx={{ borderRadius: 1, mx: 1, py: 1.25 }}
           >
-            <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
-              {getConversationTitle(conv.messages)}
+            <AddIcon fontSize="small" sx={{ mr: 1.5 }} />
+            <Typography variant="body2" fontWeight={500}>
+              New chat
             </Typography>
           </ListItemButton>
-          <Tooltip title="Download chat history" placement="right">
-            <IconButton
-              size="small"
-              aria-label="Download chat history"
-              onClick={(e) => { e.stopPropagation(); handleDownload(conv); }}
-              sx={{ mr: 1, flexShrink: 0 }}
-            >
-              <DownloadIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
         </ListItem>
-      ))}
-    </List>
-  </>
-);
+        {conversations.map((conv) => (
+          <ListItem key={conv.id} disablePadding sx={{ mb: 0.5 }}>
+            <ListItemButton
+              selected={activeConversationId === conv.id}
+              onClick={() => handleSelectConversation(conv.id)}
+              sx={{ borderRadius: 1, mx: 1, py: 1, flex: 1, minWidth: 0 }}
+            >
+              <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
+                {getConversationTitle(conv.messages)}
+              </Typography>
+            </ListItemButton>
+            <Tooltip title="Download chat history" placement="right">
+              <IconButton
+                size="small"
+                aria-label="Download chat history"
+                onClick={(e) => { e.stopPropagation(); handleDownload(conv); }}
+                sx={{ mr: 1, flexShrink: 0 }}
+              >
+                <DownloadIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </ListItem>
+        ))}
+      </List>
+    </>
+  );
 
   const rightSidebarContent = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
@@ -871,6 +873,68 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
     </Box>
   );
 
+  const ExtensionInstallModal = (
+    <Drawer
+      anchor="bottom"
+      open={extensionModalOpen}
+      onClose={() => setExtensionModalOpen(false)}
+      sx={{ "& .MuiDrawer-paper": { borderTopLeftRadius: 12, borderTopRightRadius: 12, p: 3, maxWidth: 520, mx: "auto" } }}
+    >
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+        <Typography variant="h6" fontWeight={600}>🧩 Install the Browser Extension</Typography>
+        <IconButton size="small" onClick={() => setExtensionModalOpen(false)}><CloseIcon /></IconButton>
+      </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        The Dalbot extension lets you ask questions without opening this page, it lives in your Chrome toolbar.
+      </Typography>
+      <Box component="ol" sx={{ pl: 2.5, m: 0, "& li": { mb: 1.5 } }}>
+        <li>
+          <Typography variant="body2">
+            <Link href="/downloads/browser-extension.zip" download sx={{ fontWeight: 600 }}>
+              Download the extension ZIP
+            </Link>
+            {" "}- save it somewhere easy to find
+          </Typography>
+        </li>
+        <li>
+          <Typography variant="body2">Unzip (extract) the downloaded file</Typography>
+        </li>
+        <li>
+          <Typography variant="body2">
+            Open Chrome and go to{" "}
+            <Box component="code" sx={{ bgcolor: "action.selected", px: 0.75, py: 0.25, borderRadius: 1, fontSize: "0.8rem" }}>
+              chrome://extensions
+            </Box>
+          </Typography>
+        </li>
+        <li>
+          <Typography variant="body2">
+            Toggle on <strong>Developer Mode</strong> in the top-right corner
+          </Typography>
+        </li>
+        <li>
+          <Typography variant="body2">
+            Click <strong>Load unpacked</strong> and select the unzipped folder
+          </Typography>
+        </li>
+        <li>
+          <Typography variant="body2">
+            The 🐯 Dalbot icon will appear in your Chrome toolbar - click it to start chatting!
+          </Typography>
+        </li>
+      </Box>
+      <Button
+        variant="contained"
+        href="/downloads/browser-extension.zip"
+        download
+        startIcon={<DownloadIcon />}
+        sx={{ mt: 3, borderRadius: 2, textTransform: "none" }}
+      >
+        Download Extension
+      </Button>
+    </Drawer>
+  );
+
   return (
     <Box
       sx={{
@@ -919,6 +983,11 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Tooltip title="Get browser extension">
+            <IconButton size="small" aria-label="Install browser extension" onClick={() => setExtensionModalOpen(true)}>
+              <ExtensionIcon />
+            </IconButton>
+          </Tooltip>
           <Tooltip title={mode === "light" ? "Switch to dark mode" : "Switch to light mode"}>
             <IconButton
               size="small"
@@ -1066,64 +1135,64 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                   const showTextHighlight =
                     searchActive && searchMatchIndices.includes(i) && typeof msg.text === "string";
                   return (
-                  <Box
-                    key={i}
-                    ref={(el) => {
-                      if (el) {
-                        messageRefs.current[messageKey] = el;
-                      } else {
-                        delete messageRefs.current[messageKey];
-                      }
-                    }}
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: msg.role === "user" ? "flex-end" : "flex-start",
-                      mb: 2,
-                      opacity: rowDimmed ? 0.38 : 1,
-                      transition: "opacity 0.2s ease",
-                    }}
-                  >
                     <Box
+                      key={i}
+                      ref={(el) => {
+                        if (el) {
+                          messageRefs.current[messageKey] = el;
+                        } else {
+                          delete messageRefs.current[messageKey];
+                        }
+                      }}
                       sx={{
-                        maxWidth: { xs: "92%", sm: "85%" },
-                        px: 2,
-                        py: 1.25,
-                        pr: msg.role === "assistant" ? 6 : 2,
-                        borderRadius: 2,
-                        bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
-                        color: msg.role === "user" ? "primary.contrastText" : "text.primary",
-                        position: "relative",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: msg.role === "user" ? "flex-end" : "flex-start",
+                        mb: 2,
+                        opacity: rowDimmed ? 0.38 : 1,
+                        transition: "opacity 0.2s ease",
                       }}
                     >
-                      {msg.role === "assistant" && canPinMessage && (
-                        <Tooltip title={messagePinned ? "Unpin message" : "Pin message"}>
-                          <IconButton
-                            size="small"
-                            onClick={() => handleTogglePin(messageKey, msg)}
-                            aria-label={messagePinned ? "Unpin message" : "Pin message"}
-                            sx={{
-                              position: "absolute",
-                              top: 6,
-                              right: 6,
-                              color: messagePinned ? "warning.main" : "text.secondary",
-                            }}
-                          >
-                            {messagePinned ? <PushPinIcon fontSize="small" /> : <PushPinOutlinedIcon fontSize="small" />}
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      <Typography
-                        variant="body2"
-                        component="div"
+                      <Box
                         sx={{
-                          wordBreak: "break-word",
-                          fontSize: { xs: "0.875rem", sm: "0.9rem" },
-                          whiteSpace: "pre-line",
+                          maxWidth: { xs: "92%", sm: "85%" },
+                          px: 2,
+                          py: 1.25,
+                          pr: msg.role === "assistant" ? 6 : 2,
+                          borderRadius: 2,
+                          bgcolor: msg.role === "user" ? "primary.main" : "action.selected",
+                          color: msg.role === "user" ? "primary.contrastText" : "text.primary",
+                          position: "relative",
                         }}
                       >
-                        {showTextHighlight
-                          ? splitTextForHighlight(msg.text, conversationSearchQuery).map((part, j) =>
+                        {msg.role === "assistant" && canPinMessage && (
+                          <Tooltip title={messagePinned ? "Unpin message" : "Pin message"}>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleTogglePin(messageKey, msg)}
+                              aria-label={messagePinned ? "Unpin message" : "Pin message"}
+                              sx={{
+                                position: "absolute",
+                                top: 6,
+                                right: 6,
+                                color: messagePinned ? "warning.main" : "text.secondary",
+                              }}
+                            >
+                              {messagePinned ? <PushPinIcon fontSize="small" /> : <PushPinOutlinedIcon fontSize="small" />}
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        <Typography
+                          variant="body2"
+                          component="div"
+                          sx={{
+                            wordBreak: "break-word",
+                            fontSize: { xs: "0.875rem", sm: "0.9rem" },
+                            whiteSpace: "pre-line",
+                          }}
+                        >
+                          {showTextHighlight
+                            ? splitTextForHighlight(msg.text, conversationSearchQuery).map((part, j) =>
                               part.highlight ? (
                                 <Box
                                   key={`hl-${j}`}
@@ -1141,42 +1210,42 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
                                 <span key={`tx-${j}`}>{part.text}</span>
                               )
                             )
-                          : msg.text}
-                      </Typography>
-                      {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
-                        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
-                          <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
-                            Sources:
-                          </Typography>
-                          {msg.sources.map((s, idx) => (
-                            <Typography key={idx} variant="caption" component="div" sx={{ mb: 0.25 }}>
-                              <Link
-                                href={s.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                sx={{
-                                  color: "inherit",
-                                  textDecoration: "underline",
-                                  "&:hover": { opacity: 0.8 },
-                                }}
-                              >
-                                {s.title} ({s.category})
-                              </Link>
+                            : msg.text}
+                        </Typography>
+                        {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
+                          <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
+                            <Typography variant="caption" sx={{ fontWeight: 600, display: "block", mb: 0.5 }}>
+                              Sources:
                             </Typography>
-                          ))}
-                        </Box>
+                            {msg.sources.map((s, idx) => (
+                              <Typography key={idx} variant="caption" component="div" sx={{ mb: 0.25 }}>
+                                <Link
+                                  href={s.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  sx={{
+                                    color: "inherit",
+                                    textDecoration: "underline",
+                                    "&:hover": { opacity: 0.8 },
+                                  }}
+                                >
+                                  {s.title} ({s.category})
+                                </Link>
+                              </Typography>
+                            ))}
+                          </Box>
+                        )}
+                      </Box>
+                      {msg.role === "assistant" && (
+                        <ReactionRow
+                          messageKey={`${activeConversationId}-${i}`}
+                          reaction={reactions[`${activeConversationId}-${i}`]}
+                          onHelpful={(k) => handleReaction(k, "helpful")}
+                          onSupport={(k) => handleReaction(k, "support")}
+                        />
                       )}
                     </Box>
-                    {msg.role === "assistant" && (
-                      <ReactionRow
-                        messageKey={`${activeConversationId}-${i}`}
-                        reaction={reactions[`${activeConversationId}-${i}`]}
-                        onHelpful={(k) => handleReaction(k, "helpful")}
-                        onSupport={(k) => handleReaction(k, "support")}
-                      />
-                    )}
-                  </Box>
-                );
+                  );
                 })}
                 {isTyping && (
                   <Box sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
@@ -1215,64 +1284,64 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
             )}
           </List>
 
-            {showScrollButton && (
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  pb: 1,
-                }}
-              >
-                <Tooltip title="Scroll to latest message">
-                  <IconButton
-                    size="small"
-                    onClick={scrollToBottom}
-                    aria-label="Scroll to bottom"
-                    sx={{
-                      bgcolor: "background.paper",
-                      border: 1,
-                      borderColor: "divider",
-                      boxShadow: 2,
-                      "&:hover": { bgcolor: "action.hover" },
-                    }}
-                  >
-                    <KeyboardArrowDownIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              </Box>
-            )}
+          {showScrollButton && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                pb: 1,
+              }}
+            >
+              <Tooltip title="Scroll to latest message">
+                <IconButton
+                  size="small"
+                  onClick={scrollToBottom}
+                  aria-label="Scroll to bottom"
+                  sx={{
+                    bgcolor: "background.paper",
+                    border: 1,
+                    borderColor: "divider",
+                    boxShadow: 2,
+                    "&:hover": { bgcolor: "action.hover" },
+                  }}
+                >
+                  <KeyboardArrowDownIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+          )}
 
-            {!isTyping && suggestions.length > 0 && (
-              <Box
-                sx={{
-                  px: 2,
-                  pb: 1,
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 1,
-                  justifyContent: "center",
-                }}
-              >
-                {suggestions.map((q, i) => (
-                  <Button
-                    key={i}
-                    size="small"
-                    variant="outlined"
-                    onClick={() => handleSuggestionClick(q)}
-                    disabled={isTyping}
-                    sx={{
-                      borderRadius: 4,
-                      textTransform: "none",
-                      fontSize: "0.75rem",
-                      px: 1.5,
-                      py: 0.5,
-                    }}
-                  >
-                    {q}
-                  </Button>
-                ))}
-              </Box>
-            )}
+          {!isTyping && suggestions.length > 0 && (
+            <Box
+              sx={{
+                px: 2,
+                pb: 1,
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 1,
+                justifyContent: "center",
+              }}
+            >
+              {suggestions.map((q, i) => (
+                <Button
+                  key={i}
+                  size="small"
+                  variant="outlined"
+                  onClick={() => handleSuggestionClick(q)}
+                  disabled={isTyping}
+                  sx={{
+                    borderRadius: 4,
+                    textTransform: "none",
+                    fontSize: "0.75rem",
+                    px: 1.5,
+                    py: 0.5,
+                  }}
+                >
+                  {q}
+                </Button>
+              ))}
+            </Box>
+          )}
           <Box
             component="form"
             onSubmit={handleSend}
@@ -1397,6 +1466,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         </Drawer>
       </Box>
 
+      {ExtensionInstallModal}
       <Snackbar
         open={snack.open}
         autoHideDuration={3000}

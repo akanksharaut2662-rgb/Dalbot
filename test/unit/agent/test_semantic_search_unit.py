@@ -4,16 +4,33 @@ from unittest.mock import MagicMock, patch
 from rag import search_service as semantic_search
 
 
-def test_keyword_score_phrase_bonus_and_empty_query():
+# Score constants
+SCORE_ZERO = 0.0
+SCORE_ONE = 1.0
+SCORE_HALF = 0.5
+SCORE_NINE_TENTHS = 0.9
+
+# Magic number constants
+PAGE_SOURCE_ID = 1
+FILE_SOURCE_ID = 2
+EXPECTED_SOURCE_COUNT = 2
+EXPECTED_RESULT_COUNT = 2
+EXPECTED_VECTOR_RESULT_COUNT = 1
+EXPECTED_MIN_RESULTS = 1
+
+
+def test_keyword_score_bonus_empty():
     assert semantic_search._keyword_score("", "some text") == 0.0
-    score = semantic_search._keyword_score("software development", "Best software development program")
-    assert score > 0.5
+    score = semantic_search._keyword_score(
+        "software development", "Best software development program"
+    )
+    assert score > SCORE_HALF
 
 
-def test_cosine_similarity_valid_and_invalid_vectors():
-    assert semantic_search._cosine_similarity([1.0, 0.0], [1.0, 0.0]) == 1.0
-    assert semantic_search._cosine_similarity([], [1.0]) == 0.0
-    assert semantic_search._cosine_similarity([1.0], [1.0, 2.0]) == 0.0
+def test_cosine_similarity():
+    assert semantic_search._cosine_similarity([1.0, 0.0], [1.0, 0.0]) == SCORE_ONE
+    assert semantic_search._cosine_similarity([], [1.0]) == SCORE_ZERO
+    assert semantic_search._cosine_similarity([1.0], [1.0, 2.0]) == SCORE_ZERO
 
 
 def test_infer_category_branches():
@@ -27,11 +44,25 @@ def test_infer_category_branches():
     assert semantic_search._infer_category("https://x/other") == "General"
 
 
-def test_get_sources_with_urls_builds_mapping():
+def test_sources_url_mapping():
     mock_cursor = MagicMock()
     mock_cursor.fetchall.side_effect = [
-        [{"id": 1, "url": "https://x/admissions", "title": "Admissions", "typ": "page"}],
-        [{"id": 2, "url": "https://x/file.pdf", "title": "Guide.pdf", "typ": "file"}],
+        [
+            {
+                "id": PAGE_SOURCE_ID,
+                "url": "https://x/admissions",
+                "title": "Admissions",
+                "typ": "page",
+            }
+        ],
+        [
+            {
+                "id": FILE_SOURCE_ID,
+                "url": "https://x/file.pdf",
+                "title": "Guide.pdf",
+                "typ": "file",
+            }
+        ],
     ]
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
@@ -39,21 +70,21 @@ def test_get_sources_with_urls_builds_mapping():
     with patch("rag.search_service.get_connection", return_value=mock_conn):
         sources = semantic_search.get_sources_with_urls()
 
-    assert ("page", 1) in sources
-    assert sources[("page", 1)]["category"] == "Admissions"
-    assert ("file", 2) in sources
-    assert sources[("file", 2)]["title"] == "Guide.pdf"
+    assert ("page", PAGE_SOURCE_ID) in sources
+    assert sources[("page", PAGE_SOURCE_ID)]["category"] == "Admissions"
+    assert ("file", FILE_SOURCE_ID) in sources
+    assert sources[("file", FILE_SOURCE_ID)]["title"] == "Guide.pdf"
 
 
-def test_vector_search_import_error_returns_empty():
+def test_vector_search_import_err():
     with patch("builtins.__import__", side_effect=ImportError):
         result = semantic_search._vector_search("q", 5, None, {})
     assert result == []
 
 
-def test_vector_search_with_embeddings_and_filters():
+def test_vector_search_with_embed():
     sources = {
-        ("page", 1): {
+        ("page", PAGE_SOURCE_ID): {
             "url": "https://x/admissions",
             "title": "Admissions",
             "category": "Admissions",
@@ -62,16 +93,16 @@ def test_vector_search_with_embeddings_and_filters():
 
     rows = [
         {
-            "chunk_id": 1,
+            "chunk_id": PAGE_SOURCE_ID,
             "source_type": "page",
-            "source_id": 1,
+            "source_id": PAGE_SOURCE_ID,
             "chunk_text": "admissions details",
             "embedding_json": json.dumps([1.0, 0.0]),
         },
         {
-            "chunk_id": 2,
+            "chunk_id": FILE_SOURCE_ID,
             "source_type": "page",
-            "source_id": 1,
+            "source_id": PAGE_SOURCE_ID,
             "chunk_text": "bad embedding",
             "embedding_json": "not-json",
         },
@@ -85,21 +116,23 @@ def test_vector_search_with_embeddings_and_filters():
     with patch("rag.search_service.embeddings_available", return_value=True):
         with patch("rag.search_service.get_embedding", return_value=[1.0, 0.0]):
             with patch("rag.search_service.get_connection", return_value=mock_conn):
-                result = semantic_search._vector_search("admissions", 5, "Admissions", sources)
+                result = semantic_search._vector_search(
+                    "admissions", 5, "Admissions", sources
+                )
 
-    assert len(result) == 1
+    assert len(result) == EXPECTED_VECTOR_RESULT_COUNT
     assert result[0]["url"] == "https://x/admissions"
-    assert result[0]["score"] == 1.0
+    assert result[0]["score"] == SCORE_ONE
 
 
-def test_search_keyword_fallback_and_source_type_boost():
+def test_keyword_fallback_type_boost():
     sources = {
-        ("page", 1): {
+        ("page", PAGE_SOURCE_ID): {
             "url": "https://x/programs/cs",
             "title": "CS Program",
             "category": "Programs",
         },
-        ("file", 2): {
+        ("file", FILE_SOURCE_ID): {
             "url": "https://x/file.pdf",
             "title": "Handbook",
             "category": "Programs",
@@ -107,8 +140,18 @@ def test_search_keyword_fallback_and_source_type_boost():
     }
 
     rows = [
-        {"chunk_id": 1, "source_type": "page", "source_id": 1, "chunk_text": "program degree study course"},
-        {"chunk_id": 2, "source_type": "file", "source_id": 2, "chunk_text": "program study"},
+        {
+            "chunk_id": PAGE_SOURCE_ID,
+            "source_type": "page",
+            "source_id": PAGE_SOURCE_ID,
+            "chunk_text": "program degree study course",
+        },
+        {
+            "chunk_id": FILE_SOURCE_ID,
+            "source_type": "file",
+            "source_id": FILE_SOURCE_ID,
+            "chunk_text": "program study",
+        },
     ]
 
     mock_cursor = MagicMock()
@@ -119,15 +162,28 @@ def test_search_keyword_fallback_and_source_type_boost():
     with patch("rag.search_service.get_sources_with_urls", return_value=sources):
         with patch("rag.search_service._vector_search", return_value=[]):
             with patch("rag.search_service.get_connection", return_value=mock_conn):
-                results = semantic_search.search("program degree", top_k=2, category_filter="Programs")
+                results = semantic_search.search(
+                    "program degree",
+                    top_k=EXPECTED_RESULT_COUNT,
+                    category_filter="Programs",
+                )
 
-    assert len(results) >= 1
+    assert len(results) >= EXPECTED_MIN_RESULTS
     assert results[0]["source_type"] in {"page", "file"}
     assert all(r["category"] == "Programs" for r in results)
 
 
-def test_search_returns_vector_results_when_available():
-    vector_results = [{"chunk_text": "x", "url": "u", "title": "t", "category": "General", "source_type": "file", "score": 0.9}]
+def test_search_returns_vector_res():
+    vector_results = [
+        {
+            "chunk_text": "x",
+            "url": "u",
+            "title": "t",
+            "category": "General",
+            "source_type": "file",
+            "score": SCORE_NINE_TENTHS,
+        }
+    ]
 
     with patch("rag.search_service.get_sources_with_urls", return_value={}):
         with patch("rag.search_service._vector_search", return_value=vector_results):

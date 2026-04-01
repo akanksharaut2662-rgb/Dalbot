@@ -8,6 +8,7 @@ def build_prompt(query: str, context_chunks: list[str]) -> str:
 You are a helpful university assistant.
 
 Use the context below to answer the student's question.
+If the context contains navigation steps, explain them in a friendly, step-by-step way.
 
 Context:
 {context_text}
@@ -15,7 +16,7 @@ Context:
 Question:
 {query}
 
-Answer clearly and concisely.
+Answer clearly and concisely. If the context contains navigation steps, explain them in a friendly, step-by-step way.
 """
 
     return prompt

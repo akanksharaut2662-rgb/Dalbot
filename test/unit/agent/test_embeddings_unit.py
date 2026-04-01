@@ -2,35 +2,39 @@ from unittest.mock import MagicMock, patch
 
 from rag import embeddings_service as embeddings
 
+EMBEDDING_VEC = [0.1, 0.2]
 
-def test_get_embedding_empty_text_returns_none():
+
+def test_empty_text_none():
+    # test_empty_text_none
     assert embeddings.get_embedding("") is None
     assert embeddings.get_embedding("   ") is None
 
 
-def test_get_embedding_success_uses_model_and_tolist():
+def test_success_uses_model():
+    # test_success_uses_model
     fake_vec = MagicMock()
-    fake_vec.tolist.return_value = [0.1, 0.2]
+    fake_vec.tolist.return_value = EMBEDDING_VEC
     fake_model = MagicMock()
     fake_model.encode.return_value = fake_vec
 
     with patch("rag.embeddings_service._get_local_model", return_value=fake_model):
         result = embeddings.get_embedding("hello world")
 
-    assert result == [0.1, 0.2]
+    assert result == EMBEDDING_VEC
 
 
-def test_get_embedding_exception_returns_none():
+def test_exception_returns_none():
     with patch("rag.embeddings_service._get_local_model", side_effect=Exception("no model")):
         assert embeddings.get_embedding("hello") is None
 
 
-def test_embeddings_available_import_paths():
+def test_import_paths():
     with patch("builtins.__import__", side_effect=ImportError):
         assert embeddings.embeddings_available() is False
 
 
-def test_get_local_model_lazy_loading(monkeypatch):
+def test_lazy_loading(monkeypatch):
     class FakeSentenceTransformer:
         def __init__(self, name):
             self.name = name

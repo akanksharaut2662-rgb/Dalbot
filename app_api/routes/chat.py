@@ -66,14 +66,22 @@ def chat(request: ChatRequest):
     if not request.history:
         nav = match_navigation(query)
 
-    if nav:
-        text = " > ".join(nav)
-        return ChatResponse(
-            text=text,
-            sources=[],
-            follow_up_options=[],
-            needs_clarification=False,
+    if nav_path:
+    # Build context from navigation steps and send to LLM
+        nav_context = "DalOnline Navigation Steps:\n" + "\n".join(
+            f"{i+1}. {step}" for i, step in enumerate(nav_path)
         )
+        from agent.prompt_builder import build_prompt
+        from agent.llm_client import generate_answer
+        prompt = build_prompt(query, [nav_context])
+        try:
+            answer = generate_answer(prompt)
+        except Exception:
+            # Fallback to plain steps if LLM fails
+            answer = "Here's how to find it on DalOnline:\n" + "\n".join(
+                f"{i+1}. {step}" for i, step in enumerate(nav_path)
+            )
+        return ChatResponse(text=answer, sources=[])
 
     history = []
     if request.history:

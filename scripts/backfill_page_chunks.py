@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from database.connection import get_connection
 
 CHUNK_SIZE = 1000
+MIN_PAGE_TEXT_LENGTH = 100
+COMMIT_INTERVAL = 100
 
 
 def chunk_text(text: str) -> list:
@@ -35,7 +37,15 @@ def main():
     conn.commit()
     print("Cleared existing page chunks.")
 
-    cursor.execute("SELECT page_id, cleaned_text FROM pages WHERE cleaned_text IS NOT NULL AND LENGTH(cleaned_text) > 100")
+    cursor.execute(
+        """
+        SELECT page_id, cleaned_text
+        FROM pages
+        WHERE cleaned_text IS NOT NULL
+          AND LENGTH(cleaned_text) > %s
+        """,
+        (MIN_PAGE_TEXT_LENGTH,),
+    )
     rows = cursor.fetchall()
     print(f"Processing {len(rows)} pages...")
 
@@ -46,12 +56,20 @@ def main():
         chunks = chunk_text(text)
         for chunk_text_val, idx, tok in chunks:
             cursor.execute(
-                """INSERT INTO content_chunks (source_type, source_id, chunk_text, chunk_index, token_count)
-                   VALUES ('page', %s, %s, %s, %s)""",
-                (page_id, chunk_text_val, idx, tok)
+                """
+                INSERT INTO content_chunks (
+                    source_type,
+                    source_id,
+                    chunk_text,
+                    chunk_index,
+                    token_count
+                )
+                VALUES ('page', %s, %s, %s, %s)
+                """,
+                (page_id, chunk_text_val, idx, tok),
             )
             inserted += 1
-        if inserted % 100 == 0 and inserted > 0:
+        if inserted > 0 and inserted % COMMIT_INTERVAL == 0:
             conn.commit()
             print(f"  {inserted} chunks...")
 

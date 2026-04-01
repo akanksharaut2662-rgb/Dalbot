@@ -1,4 +1,16 @@
-import os
+FILE_SIZE = 123
+HTTP_FORBIDDEN = 403
+HTTP_OK = 200
+HTTP_BAD_REQUEST = 400
+HTTP_NOT_FOUND = 404
+HTTP_INTERNAL_ERROR = 500
+TOTAL_PAGES = 5
+TOTAL_FILES = 2
+COUNT_4 = 4
+COUNT_3 = 3
+MAX_PAGES = 10
+JOB_ID_PREFIX = "programs_"
+
 from unittest.mock import MagicMock, patch
 
 from fastapi import FastAPI
@@ -13,58 +25,74 @@ def _build_client():
     return TestClient(app)
 
 
-def test_trigger_scrape_rejects_invalid_admin_key(monkeypatch):
+def test_scrape_rejects_key(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
-    res = client.post("/crawler/scrape", json={"scope": "programs"}, headers={"X-Admin-Key": "wrong"})
+    res = client.post(
+        "/crawler/scrape",
+        json={"scope": "programs"},
+        headers={"X-Admin-Key": "wrong"},
+    )
 
-    assert res.status_code == 403
+    assert res.status_code == HTTP_FORBIDDEN
 
 
-def test_trigger_scrape_accepts_valid_admin_key_and_schedules_task(monkeypatch):
+def test_scrape_accepts_valid_key(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
     with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
-        res = client.post("/crawler/scrape", json={"scope": "programs", "max_pages": 10}, headers={"X-Admin-Key": "secret"})
+        res = client.post(
+            "/crawler/scrape",
+            json={"scope": "programs", "max_pages": MAX_PAGES},
+            headers={"X-Admin-Key": "secret"},
+        )
 
-    assert res.status_code == 200
+    assert res.status_code == HTTP_OK
     body = res.json()
     assert body["status"] == "pending"
-    assert body["job_id"].startswith("programs_")
+    assert body["job_id"].startswith(JOB_ID_PREFIX)
 
 
-def test_trigger_scrape_invalid_scope(monkeypatch):
+def test_scrape_invalid_scope(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
-    res = client.post("/crawler/scrape", json={"scope": "invalid"}, headers={"X-Admin-Key": "secret"})
+    res = client.post(
+        "/crawler/scrape",
+        json={"scope": "invalid"},
+        headers={"X-Admin-Key": "secret"},
+    )
 
-    assert res.status_code == 400
+    assert res.status_code == HTTP_BAD_REQUEST
 
 
-def test_job_endpoints_and_clear_job(monkeypatch):
+def test_job_endpoints_and_clear(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
 
     with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
-        create = client.post("/crawler/scrape", json={"scope": "programs"}, headers={"X-Admin-Key": "secret"})
+        create = client.post(
+            "/crawler/scrape",
+            json={"scope": "programs"},
+            headers={"X-Admin-Key": "secret"},
+        )
     job_id = create.json()["job_id"]
 
     status = client.get(f"/crawler/jobs/{job_id}")
-    assert status.status_code == 200
+    assert status.status_code == HTTP_OK
     assert status.json()["job_id"] == job_id
 
     listing = client.get("/crawler/jobs")
-    assert listing.status_code == 200
+    assert listing.status_code == HTTP_OK
     assert isinstance(listing.json(), list)
 
     clear = client.delete(f"/crawler/jobs/{job_id}")
-    assert clear.status_code == 200
+    assert clear.status_code == HTTP_OK
 
     missing = client.get(f"/crawler/jobs/{job_id}")
-    assert missing.status_code == 404
+    assert missing.status_code == HTTP_NOT_FOUND
 
 
 def test_clear_all_jobs():
@@ -90,24 +118,27 @@ def test_clear_all_jobs():
 
     res = client.delete("/crawler/jobs")
 
-    assert res.status_code == 200
+    assert res.status_code == HTTP_OK
     assert "run" in crawler_api.jobs
     assert "done" not in crawler_api.jobs
 
 
-def test_get_database_stats_success_and_error():
+def test_db_stats_ok_err():
     client = _build_client()
 
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [
-        {"count": 5},
-        {"count": 2},
-        {"count": 4},
+        {"count": TOTAL_PAGES},
+        {"count": TOTAL_FILES},
+        {"count": COUNT_4},
         {"last_updated": None},
     ]
     mock_cursor.fetchall.side_effect = [
-        [{"content_type": "page", "count": 5}, {"content_type": "file", "count": 2}],
-        [{"date": "2026-03-20", "count": 3}],
+        [
+            {"content_type": "page", "count": TOTAL_PAGES},
+            {"content_type": "file", "count": TOTAL_FILES},
+        ],
+        [{"date": "2026-03-20", "count": COUNT_3}],
     ]
     mock_conn = MagicMock()
     mock_conn.cursor.return_value = mock_cursor
@@ -115,15 +146,18 @@ def test_get_database_stats_success_and_error():
     with patch("app_api.routes.crawler.get_connection", return_value=mock_conn):
         ok = client.get("/crawler/stats")
 
-    assert ok.status_code == 200
+    assert ok.status_code == HTTP_OK
     body = ok.json()
-    assert body["total_pages"] == 5
-    assert body["total_files"] == 2
+    assert body["total_pages"] == TOTAL_PAGES
+    assert body["total_files"] == TOTAL_FILES
 
-    with patch("app_api.routes.crawler.get_connection", side_effect=Exception("db error")):
+    with patch(
+        "app_api.routes.crawler.get_connection",
+        side_effect=Exception("db error"),
+    ):
         fail = client.get("/crawler/stats")
 
-    assert fail.status_code == 500
+    assert fail.status_code == HTTP_INTERNAL_ERROR
 
 
 @patch("app_api.routes.crawler.save_to_database")
@@ -131,7 +165,13 @@ def test_get_database_stats_success_and_error():
 @patch("app_api.routes.crawler.download")
 @patch("app_api.routes.crawler.store_page", return_value=True)
 @patch("app_api.routes.crawler.UnifiedDalScraper")
-def test_run_scraping_task_with_mocks(mock_scraper_cls, mock_store_page, mock_download, mock_extract, mock_save):
+def test_scraping_task_with_mocks(
+    mock_scraper_cls,
+    mock_store_page,
+    mock_download,
+    mock_extract,
+    mock_save,
+):
     job_id = "job1"
     crawler_api.jobs[job_id] = {
         "job_id": job_id,
@@ -153,12 +193,17 @@ def test_run_scraping_task_with_mocks(mock_scraper_cls, mock_store_page, mock_do
     fake_path = MagicMock()
     fake_path.name = "file.pdf"
     fake_path.exists.return_value = True
-    fake_path.stat.return_value.st_size = 123
+    stat_result = fake_path.stat.return_value
+    stat_result.st_size = FILE_SIZE
     mock_download.return_value = fake_path
 
     import asyncio
 
-    asyncio.run(crawler_api.run_scraping_task(job_id, "programs", 10, True, True))
+    asyncio.run(
+        crawler_api.run_scraping_task(
+            job_id, "programs", MAX_PAGES, True, True
+        )
+    )
 
     assert crawler_api.jobs[job_id]["status"] == "completed"
     assert crawler_api.jobs[job_id]["pages_scraped"] == 1
@@ -166,7 +211,7 @@ def test_run_scraping_task_with_mocks(mock_scraper_cls, mock_store_page, mock_do
 
 
 @patch("app_api.routes.crawler.UnifiedDalScraper", side_effect=Exception("boom"))
-def test_run_scraping_task_failure_sets_failed(_mock_scraper):
+def test_scraping_task_sets_failed(_mock_scraper):
     job_id = "job_fail"
     crawler_api.jobs[job_id] = {
         "job_id": job_id,
@@ -180,7 +225,9 @@ def test_run_scraping_task_failure_sets_failed(_mock_scraper):
 
     import asyncio
 
-    asyncio.run(crawler_api.run_scraping_task(job_id, "programs", 10, True, False))
+    asyncio.run(
+        crawler_api.run_scraping_task(job_id, "programs", MAX_PAGES, True, False)
+    )
 
     assert crawler_api.jobs[job_id]["status"] == "failed"
     assert crawler_api.jobs[job_id]["errors"]
