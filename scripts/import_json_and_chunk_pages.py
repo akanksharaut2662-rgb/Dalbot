@@ -2,7 +2,8 @@
 """
 Import page content from JSON files into the database and populate content_chunks.
 
-This gets page data (from e.g. graduate_pages_content.json) into content_chunks
+This gets page data (from e.g. graduate_pages_content.json)
+into content_chunks
 so the chat can search both web pages AND files.
 
 Usage:
@@ -21,6 +22,8 @@ from database.connection import get_connection
 from data_collector.persistence.page_storage import import_json_to_db
 
 CHUNK_SIZE = 1000
+MIN_PAGE_TEXT_LENGTH = 50
+COMMIT_INTERVAL = 100
 
 SCOPES = ["graduate", "programs", "admin", "admissions", "study", "campus"]
 
@@ -47,7 +50,13 @@ def backfill_page_chunks():
     print("Cleared existing page chunks.")
 
     cursor.execute(
-        "SELECT page_id, cleaned_text FROM pages WHERE cleaned_text IS NOT NULL AND LENGTH(cleaned_text) > 50"
+        """
+        SELECT page_id, cleaned_text
+        FROM pages
+        WHERE cleaned_text IS NOT NULL
+          AND LENGTH(cleaned_text) > %s
+        """,
+        (MIN_PAGE_TEXT_LENGTH,),
     )
     rows = cursor.fetchall()
     print(f"Processing {len(rows)} pages into chunks...")
@@ -59,12 +68,20 @@ def backfill_page_chunks():
         chunks = chunk_text(text)
         for chunk_text_val, idx, tok in chunks:
             cursor.execute(
-                """INSERT INTO content_chunks (source_type, source_id, chunk_text, chunk_index, token_count)
-                   VALUES ('page', %s, %s, %s, %s)""",
+                """
+                INSERT INTO content_chunks (
+                    source_type,
+                    source_id,
+                    chunk_text,
+                    chunk_index,
+                    token_count
+                )
+                VALUES ('page', %s, %s, %s, %s)
+                """,
                 (page_id, chunk_text_val, idx, tok),
             )
             inserted += 1
-        if inserted % 100 == 0 and inserted > 0:
+        if inserted > 0 and inserted % COMMIT_INTERVAL == 0:
             conn.commit()
             print(f"  {inserted} chunks...")
 
@@ -98,7 +115,10 @@ def main():
 
     print(f"\nImported {total_imported} pages. Now creating content chunks...")
     backfill_page_chunks()
-    print("\nPage content is now in content_chunks. The chat can search both pages and files.")
+    print(
+        "\nPage content is now in content_chunks. "
+        "The chat can search both pages and files."
+    )
 
 
 if __name__ == "__main__":
