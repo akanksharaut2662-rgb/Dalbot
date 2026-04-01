@@ -33,6 +33,8 @@ before_script:
 # --------------------
 build-job:
   stage: build
+  tags:
+    - dalbot
   script:
     - echo "===== BUILD STAGE ====="
     - echo "Listing project structure:"
@@ -46,6 +48,8 @@ build-job:
 # --------------------
 test-job:
   stage: test
+  tags:
+    - dalbot
   script:
     - echo "===== TEST STAGE ====="
     - python -m compileall api
@@ -59,6 +63,8 @@ test-job:
 run-dpy-job:
   stage: run-dpy
   image: mirror.gcr.io/library/python:3.12
+  tags:
+    - dalbot
   before_script: []
   script:
     - echo "===== RUN-DPY STAGE ====="
@@ -83,6 +89,8 @@ run-dpy-job:
 submit-dcode-job:
   stage: submit-dcode
   image: mirror.gcr.io/library/python:3.10-alpine
+  tags:
+    - dalbot
   before_script: []
   needs:
     - run-dpy-job
@@ -96,6 +104,8 @@ submit-dcode-job:
 # --------------------
 deploy-job:
   stage: deploy
+  tags:
+    - dalbot
   before_script: []
   environment: production
   script:
