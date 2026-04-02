@@ -87,6 +87,10 @@ def _format_sources(sources: List[Dict]) -> str:
         lines.append(f"- {s['title']} ({s['category']}): {s['url']}")
     return "\n".join(lines) if lines else "No sources available."
 
+def format_sources(sources: List[Dict]) -> str:
+    """Public wrapper for source formatting."""
+    return _format_sources(sources)
+
 
 def _match_dalonline_navigation(query: str) -> Optional[List[str]]:
     """Return navigation steps if query matches DalOnline keywords."""
@@ -115,6 +119,10 @@ def _build_context(results: List[Dict], max_chars: int = MAX_CONTEXT_CHARS) -> s
         total += len(text)
     return "\n\n---\n\n".join(parts)
 
+def build_context(results: List[Dict], max_chars: int = MAX_CONTEXT_CHARS) -> str:
+    """Public wrapper for context building."""
+    return _build_context(results, max_chars)
+
 def _clean_chunk_text(text: str) -> str:
     """Remove short navigation/breadcrumb lines from scraped page content."""
     lines = text.split("\n")
@@ -127,6 +135,10 @@ def _clean_chunk_text(text: str) -> str:
             continue
         cleaned.append(line)
     return "\n".join(cleaned).strip()
+
+def clean_chunk_text(text: str) -> str:
+    """Public wrapper for chunk cleaning."""
+    return _clean_chunk_text(text)
 
 def _extract_answer_from_top_chunk(results: List[Dict], max_chars: int = MAX_EXCERPT_CHARS) -> str:
     page_results = [r for r in results if r.get("source_type") == "page"]
@@ -147,6 +159,10 @@ def _extract_answer_from_top_chunk(results: List[Dict], max_chars: int = MAX_EXC
     elif "\n\n" in excerpt:
         excerpt = excerpt[: excerpt.rfind("\n\n") + 1].rstrip()
     return excerpt
+
+def extract_answer_from_top_chunk(results: List[Dict], max_chars: int = MAX_EXCERPT_CHARS) -> str:
+    """Public wrapper for top-chunk answer extraction."""
+    return _extract_answer_from_top_chunk(results, max_chars)
 
 
 def _build_follow_up_options(results: List[Dict], max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
