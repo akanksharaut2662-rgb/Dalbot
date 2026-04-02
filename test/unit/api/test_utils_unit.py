@@ -10,6 +10,7 @@ EXPECTED_CHUNKS = 4
 FILE_SIZE = 123
 TOKEN_ONE = 1
 TOKEN_TWO = 2
+INDEX_TWO = 2 # dummy data
 FETCH_ONE = (11,)
 FETCH_TWO = (22,)
 
@@ -32,7 +33,7 @@ def test_chunk_text_multi():
     assert len(chunks) == EXPECTED_CHUNKS
     assert chunks[0]["chunk_index"] == 0
     assert chunks[1]["chunk_index"] == 1
-    assert chunks[2]["chunk_index"] == TOKEN_TWO
+    assert chunks[INDEX_TWO]["chunk_index"] == TOKEN_TWO
 
 
 def test_save_file_db_commit():

@@ -3,6 +3,8 @@ import os
 import requests
 
 
+DEFAULT_TIMEOUT = 300
+
 def generate_answer(prompt: str) -> str:
     host = os.getenv("OLLAMA_HOST")
 
@@ -15,12 +17,10 @@ def generate_answer(prompt: str) -> str:
         "prompt": prompt,
         "stream": False,
     }
-    timeout=300
-
     response = requests.post(
         url, 
         json=payload, 
-        timeout=timeout,
+        timeout=DEFAULT_TIMEOUT,
     )
     response.raise_for_status()
 
