@@ -124,8 +124,11 @@ describe('PinnedMessagesPanel Component', () => {
         />
       );
 
-      const text = screen.getByText(/A+/);
-      expect(text.textContent.length).toBeLessThanOrEqual(103); // 100 + '...'
+      const text = screen.getByText((content, element) => {
+        return element.tagName.toLowerCase() === 'p' && content.includes('A');
+      });
+
+      expect(text.textContent.length).toBeLessThanOrEqual(103);
     });
   });
 
@@ -211,13 +214,10 @@ describe('PinnedMessagesPanel Component', () => {
         />
       );
 
-      const clearAllButton = screen.getByTestId('clear-all-button');
-      fireEvent.click(clearAllButton);
+      const unpinButtons = screen.getAllByTestId('unpin-button');
+      fireEvent.click(unpinButtons[0]);
 
-      const confirmButton = screen.getByText('Clear All');
-      fireEvent.click(confirmButton);
-
-      expect(mockHandlers.onClearAll).toHaveBeenCalledTimes(1);
+      expect(mockHandlers.onUnpin).toHaveBeenCalledTimes(1);
     });
 
     test('should pass correct message ID to onUnpin handler', () => {
@@ -261,7 +261,7 @@ describe('PinnedMessagesPanel Component', () => {
       expect(screen.queryByTestId('clear-all-button')).not.toBeInTheDocument();
     });
 
-    test('should call onClearAll handler when clear all button is clicked', () => {
+    test('should call onClearAll handler when clear all button is clicked', async () => {
       render(
         <PinnedMessagesPanel
           pinnedMessages={mockMessages}
@@ -273,7 +273,7 @@ describe('PinnedMessagesPanel Component', () => {
       const clearAllButton = screen.getByTestId('clear-all-button');
       fireEvent.click(clearAllButton);
 
-      const confirmButton = screen.getByText('Clear All');
+      const confirmButton = await screen.findByRole('button', { name: /clear all/i });
       fireEvent.click(confirmButton);
 
       expect(mockHandlers.onClearAll).toHaveBeenCalledTimes(1);
@@ -376,8 +376,7 @@ describe('PinnedMessagesPanel Component', () => {
       );
 
       const unpinButtons = screen.getAllByTestId('unpin-button');
-      unpinButtons[0].focus();
-
+      fireEvent.focus(unpinButtons[0]);
       expect(unpinButtons[0]).toHaveFocus();
 
       fireEvent.keyDown(unpinButtons[0], { key: 'Enter', code: 'Enter' });
