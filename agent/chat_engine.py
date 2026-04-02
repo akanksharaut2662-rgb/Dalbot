@@ -1,10 +1,13 @@
-import json
-import re
 from pathlib import Path
 from typing import List, Dict, Optional
+import logging
+import json
+import re
 from rag.search_service import search
 from llm.client import generate_answer
 from llm.prompt_builder import build_prompt
+
+logger = logging.getLogger(__name__)
 
 
 BROAD_QUERY_KEYWORDS = {
@@ -22,7 +25,9 @@ NAV_PATH = Path("backend/knowledge/dal_navigation.json")
 try:
     with open(NAV_PATH, "r", encoding="utf-8") as f:
         DAL_NAVIGATION = json.load(f)
-except Exception:
+except Exception as e:
+    if NAV_PATH.exists():
+        logger.error(f"Failed to load navigation file at {NAV_PATH}: {e}")
     DAL_NAVIGATION = {}
 
 CLARIFICATION_STOPWORDS = {
@@ -73,6 +78,7 @@ MAX_QUERY_KEYWORDS = 3
 MAX_QUERY_TOKENS = 9
 TOP_K_RESULTS = 5
 
+MIN_TOPIC_TOKEN_LENGTH = 3
 HALF_RATIO_DIVISOR = 2
 
 
@@ -206,7 +212,11 @@ def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], foll
     if follow_up_selections:
         return False
 
-    tokens = [t.strip(".,!?;:()[]{}\"'").lower() for t in query.split() if t.strip()]
+    # Clean and lowercase tokens, filtering out empty strings
+    tokens = [
+        t.strip(".,!?;:()[]{}\"'").lower() 
+        for t in query.split() if t.strip()
+    ]
     if len(tokens) >= MAX_QUERY_TOKENS:
         return False
 
@@ -216,7 +226,7 @@ def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], foll
 def _extract_topic_tokens(words: List[str]) -> List[str]:
     tokens = []
     for w in words:
-        if len(w) < 3:
+        if len(w) < MIN_TOPIC_TOKEN_LENGTH:
             continue
         if w in BROAD_QUERY_KEYWORDS or w in CLARIFICATION_STOPWORDS:
             continue
@@ -270,24 +280,30 @@ def _is_valid_question(item, seen):
 
     return q
 
-def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
+def _extract_json_array_string(raw: str) -> str:
     if not raw or not raw.strip():
-        return []
-
+        return ""
     text = raw.strip()
     start = text.find("[")
     end = text.rfind("]")
     if start != -1 and end != -1 and end > start:
-        text = text[start:end + 1]
+        return text[start:end + 1]
+    return text
 
+def _load_json_list(text: str) -> List:
+    if not text:
+        return []
     try:
         parsed = json.loads(text)
+        if isinstance(parsed, list):
+            return parsed
     except Exception as e:
-        # failed to parse LLM response as JSON
-        return []
+        logger.error(f"Failed to parse LLM response as JSON: {e}. Raw: {text[:100]}")
+    return []
 
-    if not isinstance(parsed, list):
-        return []
+def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS) -> List[str]:
+    json_str = _extract_json_array_string(raw)
+    parsed = _load_json_list(json_str)
 
     options: List[str] = []
     seen = set()
@@ -318,7 +334,8 @@ def _build_llm_clarifications(query: str, max_options: int = MAX_FOLLOW_UP_OPTIO
         if llm_options:
             return llm_options
     except Exception as e:
-        #LLM failed, fallback to rule-based questions
+        logger.error(f"LLM clarification generation failed: {e}")
+        # LLM failed, fallback to rule-based questions
         return _build_clarification_questions(query, max_options=max_options)
 
 def _refine_query(query, follow_up_selections, follow_up_other):
@@ -339,87 +356,65 @@ def _refine_query(query, follow_up_selections, follow_up_other):
     return query
 
 def _no_results_response(refined_query):
+    msg = (
+        "I couldn't find relevant information in the Dalhousie database. "
+        "Try rephrasing your question, or use the Refresh button to update content."
+    )
     return {
-        "text": "I couldn't find relevant information in the Dalhousie database. "
-                "Try rephrasing your question, or use the Refresh button to update content.",
+        "text": msg,
         "sources": [],
         "follow_up_options": _build_query_followups(refined_query),
         "needs_clarification": False,
-    }    
+    }
 
 def _generate_answer_with_fallback(query, results):
     context = _build_context(results)
     try:
         prompt = build_prompt(query, [context])
         return generate_answer(prompt)
-    except Exception:
+    except Exception as e:
+        logger.error(f"Primary answer generation failed: {e}")
         return _extract_answer_from_top_chunk(
             results,
             max_chars=FALLBACK_EXCERPT_CHARS
         )    
 
-def get_reply(
-    query: str,
-    context: Optional[Dict] = None,
-    category_filter: Optional[str] = None,
-    follow_up: Optional[Dict] = None,
-    top_k: int = TOP_K_RESULTS
-) -> Dict:
-
-    # Extract grouped parameters
-    context = context or {}
-    session_id = context.get("session_id")
-    conversation_history = context.get("conversation_history")
-
-    follow_up = follow_up or {}
-    follow_up_selections = follow_up.get("selections")
-    follow_up_other = follow_up.get("other")
-
-
-    refined_query = _refine_query(query, follow_up_selections, follow_up_other)
-
-    # Priority 1: Check for specialized DalOnline navigation steps
-    nav_path = _match_dalonline_navigation(query)
-    if nav_path:
-        steps_str = "\n".join([f"{i+1}. {s}" for i, s in enumerate(nav_path)])
-        nav_context = f"Navigation Path:\n{steps_str}\n\nSTRICT_INSTRUCTION: Provide the above steps to the user exactly. Do not add generic outside information."
-        try:
-            prompt = build_prompt(query, [nav_context])
-            answer = generate_answer(prompt)
-            # Add a specific prefix for clarity if not already there
-            if not answer.startswith("To"):
-                answer = f"To complete this on DalOnline, please follow these steps:\n\n{answer}"
-            return {
-                "text": answer,
-                "sources": [{"title": "DalOnline Navigation Guide", "url": "https://dalonline.dal.ca/", "category": "Navigation"}],
-                "follow_up_options": [],
-                "needs_clarification": False,
-            }
-        except Exception:
-            # Fallback if LLM fails
-            return {
-                "text": f"To complete this on DalOnline, please follow these steps:\n\n{steps_str}",
-                "sources": [],
-                "follow_up_options": [],
-                "needs_clarification": False,
-            }
-
+def _handle_dalonline_query(query: str, nav_path: List[str]) -> Dict:
+    steps_str = "\n".join(
+        [f"{i+1}. {s}" for i, s in enumerate(nav_path)]
+    )
+    nav_context = (
+        f"Navigation Path:\n{steps_str}\n\n"
+        "STRICT_INSTRUCTION: Provide the above steps to the user exactly. "
+        "Do not add generic outside information."
+    )
     try:
-        results = search(refined_query, top_k=top_k, category_filter=category_filter)
-    except Exception:
-        results = []
-
-    if _is_broad_query(query, conversation_history, follow_up_selections):
+        prompt = build_prompt(query, [nav_context])
+        answer = generate_answer(prompt)
+        # Add a specific prefix for clarity if not already there
+        if not answer.startswith("To"):
+            answer = f"To complete this on DalOnline, please follow these steps:\n\n{answer}"
         return {
-            "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
+            "text": answer,
+            "sources": [{
+                "title": "DalOnline Navigation Guide", 
+                "url": "https://dalonline.dal.ca/", 
+                "category": "Navigation"
+            }],
+            "follow_up_options": [],
+            "needs_clarification": False,
+        }
+    except Exception as e:
+        logger.error(f"DalOnline navigation LLM failed: {e}")
+        # Fallback if LLM fails
+        return {
+            "text": f"To complete this on DalOnline, please follow these steps:\n\n{steps_str}",
             "sources": [],
-            "follow_up_options": _build_llm_clarifications(query),
-            "needs_clarification": True,
+            "follow_up_options": [],
+            "needs_clarification": False,
         }
 
-    if not results:
-        return _no_results_response(refined_query)
-
+def _process_search_results(query: str, results: List[Dict]) -> Dict:
     # Build Source list
     seen_urls = set()
     sources = []
@@ -444,3 +439,47 @@ def get_reply(
         "follow_up_options": _build_follow_up_options(results),
         "needs_clarification": False,
     }
+
+def get_reply(
+    query: str,
+    context: Optional[Dict] = None,
+    category_filter: Optional[str] = None,
+    follow_up: Optional[Dict] = None,
+    top_k: int = TOP_K_RESULTS
+) -> Dict:
+
+    # Extract grouped parameters
+    context = context or {}
+    session_id = context.get("session_id")
+    conversation_history = context.get("conversation_history")
+
+    follow_up = follow_up or {}
+    follow_up_selections = follow_up.get("selections")
+    follow_up_other = follow_up.get("other")
+
+
+    refined_query = _refine_query(query, follow_up_selections, follow_up_other)
+
+    # Priority 1: Check for specialized DalOnline navigation steps
+    nav_path = _match_dalonline_navigation(query)
+    if nav_path:
+        return _handle_dalonline_query(query, nav_path)
+
+    try:
+        results = search(refined_query, top_k=top_k, category_filter=category_filter)
+    except Exception as e:
+        logger.error(f"Search service failed: {e}")
+        results = []
+
+    if _is_broad_query(query, conversation_history, follow_up_selections):
+        return {
+            "text": "I can help with that. Could you narrow this down so I can give a precise answer?",
+            "sources": [],
+            "follow_up_options": _build_llm_clarifications(query),
+            "needs_clarification": True,
+        }
+
+    if not results:
+        return _no_results_response(refined_query)
+
+    return _process_search_results(query, results)

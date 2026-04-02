@@ -41,8 +41,8 @@ def _upsert_file(cursor, url_id, data):
     """Insert or update a file row. Returns file_id."""
     now = datetime.now()
     cols = (
-        "url_id, file_name, file_type, file_size,"
-        " extracted_text, last_processed, process_status"
+        "url_id, file_name, file_type, file_size, "
+        "extracted_text, last_processed, process_status"
     )
     placeholders = "%s, %s, %s, %s, %s, %s, %s"
     update = (
@@ -79,10 +79,9 @@ def _upsert_file(cursor, url_id, data):
 def _insert_chunks(cursor, file_id, chunks):
     """Bulk-insert content chunks for a file."""
     sql = (
-        "INSERT INTO content_chunks"
-        " (source_type, source_id,"
-        " chunk_text, chunk_index, token_count)"
-        " VALUES (%s, %s, %s, %s, %s)"
+        "INSERT INTO content_chunks "
+        "(source_type, source_id, chunk_text, chunk_index, token_count) "
+        "VALUES (%s, %s, %s, %s, %s)"
     )
     for c in chunks:
         params = (

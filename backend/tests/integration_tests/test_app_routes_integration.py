@@ -16,6 +16,13 @@ def client():
             yield test_client
 
 
+# Constants for test data
+DUMMY_FILE_SIZE = 123
+DUMMY_PAGE_COUNT = 7
+DUMMY_FILE_COUNT = 2
+DUMMY_TOTAL_COUNT = 6
+DUMMY_STAT_COUNT = 4
+
 # ----------------------------
 # Root endpoint tests
 # ----------------------------
@@ -37,7 +44,7 @@ class TestFilesEndpoint:
             "url": "https://example.com/doc.pdf",
             "file_name": "doc.pdf",
             "file_type": ".pdf",
-            "file_size": 123,       # dummy data
+            "file_size": DUMMY_FILE_SIZE, # dummy data
             "extracted_text": "alpha beta gamma",
             "chunks": [],
         }
@@ -79,15 +86,15 @@ class TestCrawlerEndpoint:
     def test_save_file_generates_chunks(self, client):
         mock_cursor = MagicMock()
         mock_cursor.fetchone.side_effect = [
-            {"count": 7},           # dummy data
-            {"count": 2},           # dummy data
-            {"count": 6},           # dummy data
-            {"last_updated": None},
+            {"count": DUMMY_PAGE_COUNT},  # dummy data
+            {"count": DUMMY_FILE_COUNT},  # dummy data
+            {"count": DUMMY_TOTAL_COUNT}, # dummy data
+            {"val": None},
         ]
         mock_cursor.fetchall.side_effect = [
-            [{"content_type": "page", "count": 7},  # dummy data
-             {"content_type": "file", "count": 2}], # dummy data
-            [{"date": "2026-03-22", "count": 4}],   # dummy data
+            [{"content_type": "page", "count": DUMMY_PAGE_COUNT},  # dummy data
+             {"content_type": "file", "count": DUMMY_FILE_COUNT}], # dummy data
+            [{"date": "2026-03-22", "count": DUMMY_STAT_COUNT}],   # dummy data
         ]
 
         mock_conn = MagicMock()
@@ -96,13 +103,11 @@ class TestCrawlerEndpoint:
         with patch("app_api.routes.crawler.get_connection", return_value=mock_conn):
             response = client.get("/crawler/stats")
 
-        TOTAL_PAGES = 7
-        TOTAL_FILES = 2
         assert response.status_code == HTTPStatus.OK
         body = response.json()
-        assert body["total_pages"] == TOTAL_PAGES
-        assert body["total_files"] == TOTAL_FILES
-        assert body["urls_by_type"]["page"] == TOTAL_PAGES
+        assert body["total_pages"] == DUMMY_PAGE_COUNT
+        assert body["total_files"] == DUMMY_FILE_COUNT
+        assert body["urls_by_type"]["page"] == DUMMY_PAGE_COUNT
 
 
 # ----------------------------
