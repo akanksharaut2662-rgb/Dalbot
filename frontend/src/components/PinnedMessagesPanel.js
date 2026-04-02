@@ -80,7 +80,7 @@ export default function PinnedMessagesPanel({
   }
 
   const handleClearAllClick = () => {
-    onClearAll();
+    setOpenClearDialog(true);
   };
 
   const handleClearConfirm = () => {
@@ -325,6 +325,12 @@ export default function PinnedMessagesPanel({
                     onClick={(e) => {
                       e.stopPropagation();
                       onUnpin(message.id);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        onUnpin(message.id);
+                      }
                     }}
                     data-testid="unpin-button"
                     title="Unpin message"
