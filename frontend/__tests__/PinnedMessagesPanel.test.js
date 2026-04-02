@@ -124,8 +124,8 @@ describe('PinnedMessagesPanel Component', () => {
         />
       );
 
-      const displayedText = screen.getByTestId('pinned-message-item');
-      expect(displayedText.textContent.length).toBeLessThanOrEqual(103); // 100 + '...'
+      const text = screen.getByText(/A+/);
+      expect(text.textContent.length).toBeLessThanOrEqual(103); // 100 + '...'
     });
   });
 
@@ -272,6 +272,9 @@ describe('PinnedMessagesPanel Component', () => {
 
       const clearAllButton = screen.getByTestId('clear-all-button');
       fireEvent.click(clearAllButton);
+
+      const confirmButton = screen.getByText('Clear All');
+      fireEvent.click(confirmButton);
 
       expect(mockHandlers.onClearAll).toHaveBeenCalledTimes(1);
     });
