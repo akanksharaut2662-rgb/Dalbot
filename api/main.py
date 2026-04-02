@@ -98,7 +98,9 @@ def save_file(file: FileData):
     """
     # Generate chunks if not provided
     if not file.chunks and file.extracted_text:
-        file.chunks = [FileChunk(**c) for c in chunk_text(file.extracted_text)]
+        file.chunks = [
+            FileChunk(**c) for c in chunk_text(file.extracted_text)
+        ]
 
     success = save_file_to_db(file.model_dump())
     return {"success": success, "url": file.url}
