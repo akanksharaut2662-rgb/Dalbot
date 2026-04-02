@@ -124,11 +124,9 @@ describe('PinnedMessagesPanel Component', () => {
         />
       );
 
-      const text = screen.getByText((content, element) => {
-        return element.tagName.toLowerCase() === 'p' && content.includes('A');
-      });
+      const text = screen.getByTestId('pinned-message-text');
 
-      expect(text.textContent.length).toBeLessThanOrEqual(103);
+      expect(text.textContent.length).toBeLessThanOrEqual(103); // 100+
     });
   });
 

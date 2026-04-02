@@ -303,6 +303,7 @@ export default function PinnedMessagesPanel({
                       </Typography>
                       <span data-testid="role-badge">{message.role}</span>
                       <Typography
+                        data-testid="pinned-message-text"
                         variant="body2"
                         sx={{
                           color: "#1e293b",
