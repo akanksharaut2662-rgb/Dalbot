@@ -211,11 +211,13 @@ describe('PinnedMessagesPanel Component', () => {
         />
       );
 
-      const unpinButtons = screen.getAllByTestId('unpin-button');
-      fireEvent.click(unpinButtons[0]);
+      const clearAllButton = screen.getByTestId('clear-all-button');
+      fireEvent.click(clearAllButton);
 
-      expect(mockHandlers.onUnpin).toHaveBeenCalledWith('msg-1');
-      expect(mockHandlers.onUnpin).toHaveBeenCalledTimes(1);
+      const confirmButton = screen.getByText('Clear All');
+      fireEvent.click(confirmButton);
+
+      expect(mockHandlers.onClearAll).toHaveBeenCalledTimes(1);
     });
 
     test('should pass correct message ID to onUnpin handler', () => {

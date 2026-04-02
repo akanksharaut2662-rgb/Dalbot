@@ -56,9 +56,9 @@ const pinnedMessageItemStyles = css`
 
 export default function PinnedMessagesPanel({
   pinnedMessages = [],
-  onUnpin = () => {},
-  onClearAll = () => {},
-  onMessageClick = () => {},
+  onUnpin = () => { },
+  onClearAll = () => { },
+  onMessageClick = () => { },
   maxMessageLength = 150,
   compact = false,
   maxHeight = "300px",
@@ -67,11 +67,20 @@ export default function PinnedMessagesPanel({
   const [isExpanded, setIsExpanded] = React.useState(true);
 
   if (!pinnedMessages || pinnedMessages.length === 0) {
-    return null;
+    return (
+      <Paper
+        data-testid="pinned-messages-panel"
+        className="pinned-panel-container"
+      >
+        <div data-testid="empty-pinned-state">
+          No pinned messages
+        </div>
+      </Paper>
+    );
   }
 
   const handleClearAllClick = () => {
-    setOpenClearDialog(true);
+    onClearAll();
   };
 
   const handleClearConfirm = () => {
@@ -104,6 +113,7 @@ export default function PinnedMessagesPanel({
     <>
       <Paper
         css={pinnedPanelStyles}
+        className={`pinned-panel-container ${compact ? "compact-panel" : ""}`}
         data-testid="pinned-messages-panel"
         role="region"
         aria-label="Pinned messages section"
@@ -121,7 +131,6 @@ export default function PinnedMessagesPanel({
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <PushPinIcon sx={{ color: "#b45309", fontSize: "1.05rem" }} />
             <Typography
               variant="subtitle2"
               sx={{
@@ -219,12 +228,14 @@ export default function PinnedMessagesPanel({
                   disableGutters
                   css={pinnedMessageItemStyles}
                   data-testid="pinned-message-item"
+                  className="pinned-message-highlight"
                   sx={{
                     ...(compact && {
                       padding: "10px",
                     }),
                   }}
                 >
+                  <PushPinIcon data-testid="pin-icon" />
                   <Box
                     sx={{
                       display: "flex",
@@ -240,7 +251,7 @@ export default function PinnedMessagesPanel({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        onMessageClick(message.id);
+                        onUnpin(message.id);
                       }
                     }}
                   >
@@ -290,6 +301,7 @@ export default function PinnedMessagesPanel({
                       >
                         Answer
                       </Typography>
+                      <span data-testid="role-badge">{message.role}</span>
                       <Typography
                         variant="body2"
                         sx={{
