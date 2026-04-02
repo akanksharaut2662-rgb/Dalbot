@@ -175,16 +175,16 @@ def test_keyword_fallback_type_boost():
 
 
 def test_search_returns_vector_res():
-    vector_results = [
-        {
-            "chunk_text": "x",
-            "url": "u",
-            "title": "t",
-            "category": "General",
-            "source_type": "file",
-            "score": SCORE_NINE_TENTHS,
-        }
-    ]
+    vector_result = {
+        "chunk_text": "x",
+        "url": "u",
+        "title": "t",
+        "category": "General",
+        "source_type": "file",
+        "score": SCORE_NINE_TENTHS,
+    }
+
+    vector_results = [vector_result]
 
     with patch("rag.search_service.get_sources_with_urls", return_value={}):
         with patch("rag.search_service._vector_search", return_value=vector_results):

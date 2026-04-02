@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Backfill content_chunks from pages table (for chat/search).
-Run after scraping: python scripts/backfill_page_chunks.py
+Backfill content_chunks from pages table (for chat/search)
 """
 
 import sys

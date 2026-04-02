@@ -358,7 +358,7 @@ def _refine_query(query, follow_up_selections, follow_up_other):
 def _no_results_response(refined_query):
     msg = (
         "I couldn't find relevant information in the Dalhousie database. "
-        "Try rephrasing your question, or use the Refresh button to update content."
+        "Try rephrasing your question"
     )
     return {
         "text": msg,

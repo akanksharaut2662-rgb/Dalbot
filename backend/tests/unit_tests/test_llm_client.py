@@ -17,9 +17,8 @@ def test_generate_answer_returns_text(monkeypatch):
         def raise_for_status(self): 
             pass        
         def json(self):
-            return {
-                "response": "Hello student"
-            }
+            data =  {"response": "Hello student"}
+            return data
 
     def fake_post(*args, **kwargs):
         return FakeResponse()

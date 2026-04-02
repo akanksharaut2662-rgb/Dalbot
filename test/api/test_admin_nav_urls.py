@@ -7,7 +7,7 @@ MODULE_NAME = "data_collector.src.admin_service_recursive_scraper"
 _spec = importlib.util.find_spec(MODULE_NAME)
 pytestmark = pytest.mark.skipif(
     _spec is None,
-    reason="Legacy admin_service_recursive_scraper module not present in this codebase",
+    reason="Legacy admin_service_recursive_scraper module not present",
 )
 
 def test_admin_scraper_enabled():
