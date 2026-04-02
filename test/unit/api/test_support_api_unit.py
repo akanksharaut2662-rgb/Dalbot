@@ -53,6 +53,7 @@ def test_support_json_path():
         with patch("json.load", return_value=fake_data):
             get_support_contacts()
 
+    import os
     mocked_open.assert_called_once_with(
-        "database\\support_contacts.json", "r", encoding="utf-8"
+        os.path.join("database", "support_contacts.json"), "r", encoding="utf-8"
     )

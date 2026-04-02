@@ -39,7 +39,7 @@ class TestEmbeddingEnvironment:
 @pytest.mark.unit
 class TestEmbeddingLazyLoading:
 
-    def test_lazy_loading(monkeypatch):
+    def test_lazy_loading(self, monkeypatch):
         class FakeSentenceTransformer:
             def __init__(self, name):
                 self.name = name

@@ -67,7 +67,7 @@ def get_connection():
     return mysql.connector.connect(**db_config)
 
 
-def test_basic_stats():
+def verify_basic_stats():
     """Test 1: Check basic statistics"""
     print("\n" + "=" * SECTION_WIDTH)
     print("TEST 1: BASIC STATISTICS")
@@ -96,7 +96,7 @@ def test_basic_stats():
     conn.close()
 
 
-def test_sample_pages():
+def verify_sample_pages():
     """Test 2: View sample pages"""
     print("\n" + "=" * SECTION_WIDTH)
     print("TEST 2: SAMPLE PAGES")
@@ -136,7 +136,7 @@ def test_sample_pages():
     conn.close()
 
 
-def test_search_functionality():
+def verify_search_functionality():
     """Test 3: Search for a keyword"""
     print("=" * SECTION_WIDTH)
     print("TEST 3: SEARCH FUNCTIONALITY")
@@ -180,7 +180,7 @@ def test_search_functionality():
     conn.close()
 
 
-def test_data_content():
+def verify_data_content():
     """Test 4: Check actual content"""
     print("=" * SECTION_WIDTH)
     print("TEST 4: DATA CONTENT VERIFICATION")
@@ -228,7 +228,7 @@ def test_data_content():
     conn.close()
 
 
-def test_by_scope():
+def verify_by_scope():
     """Test 5: Check pages by scope"""
     print("\n" + "=" * SECTION_WIDTH)
     print("TEST 5: PAGES BY SCOPE")
@@ -276,11 +276,11 @@ def run_all_tests():
     print("#" * SECTION_WIDTH)
 
     try:
-        test_basic_stats()
-        test_sample_pages()
-        test_search_functionality()
-        test_data_content()
-        test_by_scope()
+        verify_basic_stats()
+        verify_sample_pages()
+        verify_search_functionality()
+        verify_data_content()
+        verify_by_scope()
 
         print("\n" + "#" * SECTION_WIDTH)
         print("#" + " "*24 + "ALL TESTS COMPLETED" + " "*26 + "#")

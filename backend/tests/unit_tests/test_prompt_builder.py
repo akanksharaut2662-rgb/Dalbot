@@ -23,5 +23,5 @@ def test_prompt_contains_query_and_context():
     assert CONTEXT_2 in prompt
 
     # Check instruction text exists
-    INSTRUCTION_TEXT = "Use the context below to answer the student's question"
+    INSTRUCTION_TEXT = "Use ONLY the provided context to answer the student's question."
     assert INSTRUCTION_TEXT in prompt

@@ -133,7 +133,7 @@ def test_db_stats_ok_err():
     page_count = {"count": TOTAL_PAGES}
     file_count = {"count": TOTAL_FILES}
     count4 = {"count": COUNT_4}
-    last_update = {"last_updated": None}
+    last_update = {"val": None}
 
     mock_cursor.fetchone.side_effect = [
         page_count,
@@ -172,7 +172,7 @@ def test_db_stats_ok_err():
 @patch("app_api.routes.crawler.extract_text", return_value="text")
 @patch("app_api.routes.crawler.download")
 @patch("app_api.routes.crawler.store_page", return_value=True)
-@patch("app_api.routes.crawler.UnifiedDalScraper")
+@patch("app_api.tasks.scraping.UnifiedDalScraper")
 @pytest.mark.unit
 def test_scraping_task_with_mocks(
     mock_scraper_cls,
@@ -215,7 +215,7 @@ def test_scraping_task_with_mocks(
     assert crawler_api.jobs[job_id]["files_processed"] == 1
 
 @pytest.mark.unit
-@patch("app_api.routes.crawler.UnifiedDalScraper", side_effect=Exception("boom"))
+@patch("app_api.tasks.scraping.UnifiedDalScraper", side_effect=Exception("boom"))
 def test_scraping_task_sets_failed(_mock_scraper):
     job_id = "job_fail"
     crawler_api.jobs[job_id] = {

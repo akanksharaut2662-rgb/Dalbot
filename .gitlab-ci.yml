@@ -51,7 +51,7 @@ all-python-tests:
     - pip install --no-cache-dir pytest pytest-cov httpx
     - echo "Running all Python tests..."
     - |
-      pytest \
+      PYTHONPATH=. pytest \
         test/api \
         test/data_collector \
         test/jobs \
@@ -91,7 +91,7 @@ python-unit-marked-tests:
     - pip install --no-cache-dir pytest pytest-cov httpx
     - echo "Running tests marked with @pytest.mark.unit ..."
     - |
-      pytest \
+      PYTHONPATH=. pytest \
         test/api \
         test/data_collector \
         test/jobs \
@@ -116,7 +116,7 @@ python-integration-marked-tests:
     - pip install --no-cache-dir pytest pytest-cov httpx
     - echo "Running tests marked with @pytest.mark.integration ..."
     - |
-      pytest \
+      PYTHONPATH=. pytest \
         backend/tests/integration_tests \
         -m integration \
         -v

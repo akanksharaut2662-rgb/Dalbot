@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 BASE_URL = "http://localhost:8000"
 
 class TestSmokeEndpoints: 
-    def test_health_check():
+    def test_health_check(self):
         """Root endpoint should return running status."""
         fake_res = Mock()
         fake_res.status_code = HTTPStatus.OK
@@ -23,7 +23,7 @@ class TestSmokeEndpoints:
         data = res.json()
         assert data["status"] == "running"
 
-    def test_chat_returns_text_and_sources():
+    def test_chat_returns_text_and_sources(self):
         """POST /chat with a basic query should return text and sources fields."""
         payload = {"message": "What programs does Dalhousie offer?"}
         fake_res = Mock()
@@ -41,7 +41,7 @@ class TestSmokeEndpoints:
         assert len(data["text"]) > 0, "Response text should not be empty"
 
 
-    def test_chat_empty_message_returns_400():
+    def test_chat_empty_message_returns_400(self):
         """Empty message should return HTTP 400."""
         payload = {"message": ""}
         fake_res = Mock()
@@ -52,7 +52,7 @@ class TestSmokeEndpoints:
         assert res.status_code == HTTPStatus.BAD_REQUEST
 
 
-    def test_chat_with_category_filter():
+    def test_chat_with_category_filter(self):
         """Category filter should be accepted without error."""
         payload = {
             "message": "How do I apply to Dalhousie?",
