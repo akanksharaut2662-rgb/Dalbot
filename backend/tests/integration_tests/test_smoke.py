@@ -1,7 +1,6 @@
 """
-Smoke test -
+Smoke test
 Verifies the /chat endpoint is reachable and returns expected fields.
-Run with: pytest tests/test_smoke.py -v
 """
 
 import pytest

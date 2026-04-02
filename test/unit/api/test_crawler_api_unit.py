@@ -45,9 +45,12 @@ def test_scrape_accepts_valid_key(monkeypatch):
     with patch("app_api.routes.crawler.run_scraping_task", return_value=None):
         res = client.post(
             "/crawler/scrape",
-            json={"scope": "programs", "max_pages": MAX_PAGES},
+            json={
+                "scope": "programs",
+                "max_pages": MAX_PAGES
+            },
             headers={"X-Admin-Key": "secret"},
-        )
+)
 
     assert res.status_code == HTTP_OK
     body = res.json()
@@ -125,13 +128,17 @@ def test_clear_all_jobs():
 
 def test_db_stats_ok_err():
     client = _build_client()
-
     mock_cursor = MagicMock()
+    page_count = {"count": TOTAL_PAGES}
+    file_count = {"count": TOTAL_FILES}
+    count4 = {"count": COUNT_4}
+    last_update = {"last_updated": None}
+
     mock_cursor.fetchone.side_effect = [
-        {"count": TOTAL_PAGES},
-        {"count": TOTAL_FILES},
-        {"count": COUNT_4},
-        {"last_updated": None},
+        page_count,
+        file_count,
+        count4,
+        last_update,
     ]
     mock_cursor.fetchall.side_effect = [
         [
@@ -174,13 +181,9 @@ def test_scraping_task_with_mocks(
 ):
     job_id = "job1"
     crawler_api.jobs[job_id] = {
-        "job_id": job_id,
-        "status": "pending",
-        "scope": "programs",
-        "started_at": "t",
-        "pages_scraped": 0,
-        "files_processed": 0,
-        "errors": [],
+        "job_id": job_id, "status": "pending", "scope": "programs",
+        "started_at": "t", "pages_scraped": 0,
+        "files_processed": 0, "errors": [],
     }
 
     fake_scraper = MagicMock()

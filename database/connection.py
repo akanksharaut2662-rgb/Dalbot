@@ -11,9 +11,13 @@ def get_connection():
             "DB_NAME is not set or is empty in .env. "
             "Set DB_NAME to your database name (e.g. CSC15308_4_DEVINT)."
         )
+    host = os.getenv("DB_HOST")
+    user = os.getenv("DB_USER")
+    password = os.getenv("DB_PASSWORD")
+
     return mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=db_name
+        host=host,
+        user=user,
+        password=password,
+        database=db_name,
     )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 """
-Python script to upload project inputs to DCodeHub.
-Replaces the bash script to avoid shell environment issues in CI.
+Python script for DCodeHub.
+Replaces bash script to avoid shell environment issues.
 """
 
 import sys
@@ -97,4 +97,4 @@ def main():
             f.close()
 
 if __name__ == "__main__":
-    main()
+    main()

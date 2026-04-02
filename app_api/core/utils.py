@@ -77,10 +77,11 @@ def _upsert_file(cursor, url_id, data):
 
 
 def _insert_chunks(cursor, file_id, chunks):
-    """Bulk-insert content chunks for a file."""
+    """Bulk-insert content chunks"""
     sql = (
         "INSERT INTO content_chunks "
-        "(source_type, source_id, chunk_text, chunk_index, token_count) "
+        "(source_type, source_id, chunk_text, "
+        "chunk_index, token_count)"
         "VALUES (%s, %s, %s, %s, %s)"
     )
     for c in chunks:

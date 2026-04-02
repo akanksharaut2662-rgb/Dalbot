@@ -26,9 +26,10 @@ def run_weekly_scrape():
 
 
 def start_scheduler():
-    """Register the weekly cron job and start."""
+    """Register the weekly cron job"""
+    job = run_weekly_scrape
     scheduler.add_job(
-        run_weekly_scrape,
+        job,
         trigger="cron",
         day_of_week="mon",
         hour=3,

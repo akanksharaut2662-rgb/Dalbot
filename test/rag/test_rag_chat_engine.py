@@ -100,8 +100,16 @@ class TestFormatSources(unittest.TestCase):
 
     def test_dedupes_by_url_and_title(self):
         sources = [
-            {"url": "https://a.com", "title": "A", "category": "Programs"},
-            {"url": "https://a.com", "title": "A", "category": "Programs"},
+            {
+                "url": "https://a.com", 
+                "title": "A", 
+                "category": "Programs"
+            },
+            {
+                "url": "https://a.com", 
+                "title": "A", 
+            "category": "Programs"
+            },
         ]
         out = format_sources(sources)
         self.assertEqual(
@@ -187,18 +195,19 @@ class TestGetReply(unittest.TestCase):
         opts = [o.lower() for o in out["follow_up_options"]]
 
         self.assertTrue(out["needs_clarification"])
-        self.assertTrue(
-            any(
-                any(k in opt for k in ["housing", "residence", "clubs", "facilities", "wellness", "safety"])
-                for opt in opts
-            )
+        KEYWORDS = ["housing", "residence", "clubs", "facilities", "wellness", "safety"]
+
+        has_expected_topic = any(
+            any(k in opt for k in KEYWORDS)
+            for opt in opts
         )
-        self.assertFalse(
-            any("admission" in opt for opt in opts)
-        )
-        self.assertFalse(
-            any("tuition" in opt for opt in opts)
-        )
+        self.assertTrue(has_expected_topic)
+
+        has_admission = any("admission" in opt for opt in opts)
+        self.assertFalse(has_admission)
+
+        has_tuition = any("tuition" in opt for opt in opts)
+        self.assertFalse(has_tuition)
 
     @patch("agent.chat_engine.generate_answer", side_effect=Exception("LLM unavailable"))
     @patch("agent.chat_engine.search")

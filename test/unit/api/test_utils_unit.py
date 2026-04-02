@@ -18,11 +18,7 @@ FETCH_TWO = (22,)
 def test_chunk_text_empty_small():
     assert utils.chunk_text("") == []
     assert utils.chunk_text("a b c", chunk_size=10) == [
-        {
-            "chunk_index": 0,
-            "chunk_text": "a b c",
-            "token_count": TOKEN_COUNT_3,
-        }
+        {"chunk_index": 0, "chunk_text": "a b c", "token_count": TOKEN_COUNT_3}
     ]
 
 
