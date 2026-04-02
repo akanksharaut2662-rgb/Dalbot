@@ -13,9 +13,10 @@ from http import HTTPStatus
 
 client = TestClient(app)
 
+EXPECTED_NUM_QUESTIONS = 3 # dummy data
+
 def test_suggestions_returns_three_questions():
     
-    EXPECTED_NUM_QUESTIONS = 3
     MOCK_LLM_RESPONSE = (
         "What are the fees for MACS?\n"
         "When is the application deadline?\n"
