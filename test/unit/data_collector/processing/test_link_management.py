@@ -3,10 +3,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from data_collector.link_management import unique_file_links as combiner
+import pytest
 
 EXPECTED_TOTAL_FILES = 2
 
-
+@pytest.mark.unit
 def test_load_file_links_ok_fail(tmp_path):
     file_ok = tmp_path / "ok.json"
     file_ok.write_text(
@@ -17,7 +18,7 @@ def test_load_file_links_ok_fail(tmp_path):
     assert len(combiner.load_file_links(file_ok)) == 1
     assert combiner.load_file_links(tmp_path / "missing.json") == []
 
-
+@pytest.mark.unit
 def test_combine_unique_file_links(tmp_path):
     f1 = tmp_path / "programs_file_links.json"
     f2 = tmp_path / "admin_file_links.json"

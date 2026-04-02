@@ -26,6 +26,7 @@ DUMMY_STAT_COUNT = 4
 # ----------------------------
 # Root endpoint tests
 # ----------------------------
+@pytest.mark.integration
 class TestRootEndpoint:
     def test_root_endpoint_health(self, client):
         response = client.get("/")
@@ -38,6 +39,7 @@ class TestRootEndpoint:
 # ----------------------------
 # File endpoint tests
 # ----------------------------
+@pytest.mark.integration
 class TestFilesEndpoint:
     def test_save_file_endpoint_generates_chunks_when_missing(self, client):
         payload = {
@@ -60,6 +62,7 @@ class TestFilesEndpoint:
 # ----------------------------
 # Crawler endpoint tests
 # ----------------------------
+@pytest.mark.integration
 class TestCrawlerEndpoint:
     def test_crawler_trigger_with_admin_key(self, client, monkeypatch):
         monkeypatch.setenv("ADMIN_KEY", "secret")
@@ -113,6 +116,7 @@ class TestCrawlerEndpoint:
 # ----------------------------
 # Support endpoint tests
 # ----------------------------
+@pytest.mark.integration
 class TestSupportEndpoint:
     def test_support_reads_contacts_file(self, client):
         # Uses repository file at database/support_contacts.json.

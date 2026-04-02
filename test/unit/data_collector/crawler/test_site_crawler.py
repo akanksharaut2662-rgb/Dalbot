@@ -3,14 +3,16 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from data_collector.crawler import site_crawler
+import pytest
+
 
 EXPECTED_TOTAL_FILES = 2
 
-
+@pytest.mark.unit
 def _write_json(path: Path, payload: dict):
     path.write_text(json.dumps(payload), encoding="utf-8")
 
-
+@pytest.mark.unit
 def _seed_existing_outputs(pages_dir: Path, files_dir: Path):
     existing_pages_path = pages_dir / "programs_pages.json"
     existing_page_payload = {
@@ -38,7 +40,7 @@ def _seed_existing_outputs(pages_dir: Path, files_dir: Path):
     _write_json(existing_files_path, existing_files_payload)
     return existing_pages_path, existing_files_path
 
-
+@pytest.mark.unit
 def _build_execute_output():
     page_item = {
         "url": "https://x/new",
@@ -57,7 +59,7 @@ def _build_execute_output():
     execute_files = [file_item]
     return execute_pages, execute_files
 
-
+@pytest.mark.unit
 def test_load_data_and_hash(tmp_path):
     data_file = tmp_path / "pages.json"
     payload = {"pages": [{"url": "https://x", "title": "A", "main_content": ["B"]}]}
@@ -70,7 +72,7 @@ def test_load_data_and_hash(tmp_path):
     h2 = site_crawler.create_page_hash(payload["pages"][0])
     assert h1 == h2
 
-
+@pytest.mark.unit
 def test_merge_data_states():
     existing = [
         {
@@ -96,7 +98,7 @@ def test_merge_data_states():
 
     assert urls == {"https://x/a", "https://x/b"}
 
-
+@pytest.mark.unit
 def test_fetch_seed_urls_outcomes():
     xml_lines = [
         "<urlset>",
@@ -123,7 +125,7 @@ def test_fetch_seed_urls_outcomes():
     ):
         assert site_crawler.fetch_seed_urls_from_sitemap("programs") == []
 
-
+@pytest.mark.unit
 def test_scrape_page_outcomes():
     html_lines = [
         "<html>",
@@ -156,7 +158,7 @@ def test_scrape_page_outcomes():
     ):
         assert site_crawler.scrape_page("https://www.dal.ca/x") is None
 
-
+@pytest.mark.unit
 def test_initial_and_deep_crawl():
     seed_urls = ["https://www.dal.ca/a", "https://www.dal.ca/b"]
 
@@ -190,7 +192,7 @@ def test_initial_and_deep_crawl():
 
     assert len(deep) == 1
 
-
+@pytest.mark.unit
 def test_file_link_detection():
     assert site_crawler.is_file_link("https://x/a.pdf") is True
     assert site_crawler.is_file_link("https://x/a.html") is False
@@ -210,7 +212,7 @@ def test_file_link_detection():
     assert len(files) == 1
     assert files[0]["file_type"] == ".pdf"
 
-
+@pytest.mark.unit
 def test_unified_scraper_save(tmp_path):
     pages_dir = tmp_path / "pages"
     files_dir = tmp_path / "files"

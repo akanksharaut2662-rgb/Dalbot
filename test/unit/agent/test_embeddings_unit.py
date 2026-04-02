@@ -1,16 +1,17 @@
 from unittest.mock import MagicMock, patch
 
 from rag import embeddings_service as embeddings
+import pytest
 
 EMBEDDING_VEC = [0.1, 0.2]
 
-
+@pytest.mark.unit
 def test_empty_text_none():
     # test_empty_text_none
     assert embeddings.get_embedding("") is None
     assert embeddings.get_embedding("   ") is None
 
-
+@pytest.mark.unit
 def test_success_uses_model():
     # test_success_uses_model
     fake_vec = MagicMock()
@@ -23,19 +24,19 @@ def test_success_uses_model():
 
     assert result == EMBEDDING_VEC
 
-
+@pytest.mark.unit
 def test_exception_returns_none():
     with patch("rag.embeddings_service._get_local_model", side_effect=Exception("no model")):
         assert embeddings.get_embedding("hello") is None
 
-
+@pytest.mark.unit
 class TestEmbeddingEnvironment:
 
     def test_import_paths(self):
         with patch("builtins.__import__", side_effect=ImportError):
             assert embeddings.embeddings_available() is False
 
-
+@pytest.mark.unit
 class TestEmbeddingLazyLoading:
 
     def test_lazy_loading(monkeypatch):

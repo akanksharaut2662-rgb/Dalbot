@@ -44,14 +44,100 @@ build-job:
 # --------------------
 # TEST STAGE
 # --------------------
-test-job:
+all-python-tests:
   stage: test
   script:
-    - echo "===== TEST STAGE ====="
-    - python -m compileall api
-    - python -m compileall data_collector
-    - python -m compileall agent
-    - echo "All modules validated successfully ✅"
+    - echo "===== ALL PYTHON TESTS ====="
+    - pip install --no-cache-dir pytest pytest-cov httpx
+    - echo "Running all Python tests..."
+    - |
+      pytest \
+        test/api \
+        test/data_collector \
+        test/jobs \
+        test/rag \
+        test/unit/agent \
+        test/unit/api \
+        test/unit/data_collector/crawler \
+        test/unit/data_collector/persistence \
+        test/unit/data_collector/pipelines \
+        test/unit/data_collector/processing \
+        backend/tests/integration_tests \
+        backend/tests/unit_tests \
+        browser-extension/tests \
+        --cov=backend \
+        --cov-report=term-missing \
+        --cov-report=xml:coverage.xml \
+        --cov-report=html:coverage_html \
+        -v
+    - echo "All Python tests completed ✅"
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    name: "python-coverage-$CI_COMMIT_SHORT_SHA"
+    expose_as: "Python Coverage Report"
+    paths:
+      - coverage.xml
+      - coverage_html/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 4 weeks
+
+python-unit-marked-tests:
+  stage: test
+  script:
+    - echo "===== PYTHON UNIT MARKED TESTS ====="
+    - pip install --no-cache-dir pytest pytest-cov httpx
+    - echo "Running tests marked with @pytest.mark.unit ..."
+    - |
+      pytest \
+        test/api \
+        test/data_collector \
+        test/jobs \
+        test/rag \
+        test/unit/agent \
+        test/unit/api \
+        test/unit/data_collector/crawler \
+        test/unit/data_collector/persistence \
+        test/unit/data_collector/pipelines \
+        test/unit/data_collector/processing \
+        backend/tests/integration_tests \
+        backend/tests/unit_tests \
+        browser-extension/tests \
+        -m unit \
+        -v
+    - echo "Marked unit tests completed ✅"
+
+python-integration-marked-tests:
+  stage: test
+  script:
+    - echo "===== PYTHON INTEGRATION MARKED TESTS ====="
+    - pip install --no-cache-dir pytest pytest-cov httpx
+    - echo "Running tests marked with @pytest.mark.integration ..."
+    - |
+      pytest \
+        backend/tests/integration_tests \
+        -m integration \
+        -v
+    - echo "Marked integration tests completed ✅"
+
+frontend-js-tests:
+  stage: test
+  script:
+    - echo "===== FRONTEND JS TESTS ====="
+    - apt-get update && apt-get install -y nodejs npm
+    - cd frontend
+    - npm install
+    - npx jest __tests__ --coverage --watchAll=false
+    - cd ..
+    - echo "Frontend JS tests completed ✅"
+  artifacts:
+    name: "frontend-coverage-$CI_COMMIT_SHORT_SHA"
+    expose_as: "Frontend Coverage Report"
+    paths:
+      - frontend/coverage/
+    expire_in: 4 weeks
 
 # --------------------
 # DESIGNITE (DPy) STAGE

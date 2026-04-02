@@ -4,12 +4,12 @@ from unittest.mock import patch
 
 from data_collector.pipelines import file_pipeline
 from data_collector import run_pipeline
-
+import pytest
 
 MIN_LONG_TEXT_WORDS = 120
 EXPECTED_FILE_SIZE = 5
 
-
+@pytest.mark.unit
 def test_process_download_fails():
     with patch("data_collector.pipelines.file_pipeline.download", return_value=None):
         with patch("data_collector.pipelines.file_pipeline.extract_text") as extract_mock:
@@ -17,7 +17,7 @@ def test_process_download_fails():
 
     extract_mock.assert_not_called()
 
-
+@pytest.mark.unit
 def test_process_path_missing(tmp_path):
     missing = tmp_path / "missing.pdf"
 
@@ -27,7 +27,7 @@ def test_process_path_missing(tmp_path):
 
     extract_mock.assert_not_called()
 
-
+@pytest.mark.unit
 def test_process_skips_short_text(tmp_path):
     local_file = tmp_path / "a.pdf"
     local_file.write_bytes(b"x")
@@ -40,7 +40,7 @@ def test_process_skips_short_text(tmp_path):
 
     save_mock.assert_not_called()
 
-
+@pytest.mark.unit
 def test_process_saves_to_database(tmp_path):
     local_file = tmp_path / "a.pdf"
     local_file.write_bytes(b"x" * EXPECTED_FILE_SIZE)
@@ -58,7 +58,7 @@ def test_process_saves_to_database(tmp_path):
     assert kwargs["file_type"] == ".pdf"
     assert kwargs["file_size"] == EXPECTED_FILE_SIZE
 
-
+@pytest.mark.unit
 def test_main_missing_json(monkeypatch, capsys, tmp_path):
     missing_json = tmp_path / "not_found.json"
     monkeypatch.setattr(run_pipeline, "FILES_JSON", missing_json)
@@ -68,7 +68,7 @@ def test_main_missing_json(monkeypatch, capsys, tmp_path):
 
     assert "JSON file not found" in out
 
-
+@pytest.mark.unit
 def test_main_empty_files(monkeypatch, tmp_path, capsys):
     data_file = tmp_path / "files.json"
     data_file.write_text(json.dumps({"files": []}), encoding="utf-8")
@@ -79,7 +79,7 @@ def test_main_empty_files(monkeypatch, tmp_path, capsys):
 
     assert "No files found" in out
 
-
+@pytest.mark.unit
 def test_main_processes_continue(monkeypatch, tmp_path, capsys):
     data_file = tmp_path / "files.json"
     payload = {

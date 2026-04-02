@@ -17,14 +17,15 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app_api.routes import crawler as crawler_api
+import pytest
 
-
+@pytest.mark.unit
 def _build_client():
     app = FastAPI()
     app.include_router(crawler_api.router)
     return TestClient(app)
 
-
+@pytest.mark.unit
 def test_scrape_rejects_key(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
@@ -37,7 +38,7 @@ def test_scrape_rejects_key(monkeypatch):
 
     assert res.status_code == HTTP_FORBIDDEN
 
-
+@pytest.mark.unit
 def test_scrape_accepts_valid_key(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
@@ -57,7 +58,7 @@ def test_scrape_accepts_valid_key(monkeypatch):
     assert body["status"] == "pending"
     assert body["job_id"].startswith(JOB_ID_PREFIX)
 
-
+@pytest.mark.unit
 def test_scrape_invalid_scope(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
@@ -70,7 +71,7 @@ def test_scrape_invalid_scope(monkeypatch):
 
     assert res.status_code == HTTP_BAD_REQUEST
 
-
+@pytest.mark.unit
 def test_job_endpoints_and_clear(monkeypatch):
     monkeypatch.setenv("ADMIN_KEY", "secret")
     client = _build_client()
@@ -97,7 +98,7 @@ def test_job_endpoints_and_clear(monkeypatch):
     missing = client.get(f"/crawler/jobs/{job_id}")
     assert missing.status_code == HTTP_NOT_FOUND
 
-
+@pytest.mark.unit
 def test_clear_all_jobs():
     client = _build_client()
     crawler_api.jobs["done"] = {
@@ -125,7 +126,7 @@ def test_clear_all_jobs():
     assert "run" in crawler_api.jobs
     assert "done" not in crawler_api.jobs
 
-
+@pytest.mark.unit
 def test_db_stats_ok_err():
     client = _build_client()
     mock_cursor = MagicMock()
@@ -172,6 +173,7 @@ def test_db_stats_ok_err():
 @patch("app_api.routes.crawler.download")
 @patch("app_api.routes.crawler.store_page", return_value=True)
 @patch("app_api.routes.crawler.UnifiedDalScraper")
+@pytest.mark.unit
 def test_scraping_task_with_mocks(
     mock_scraper_cls,
     mock_store_page,
@@ -212,7 +214,7 @@ def test_scraping_task_with_mocks(
     assert crawler_api.jobs[job_id]["pages_scraped"] == 1
     assert crawler_api.jobs[job_id]["files_processed"] == 1
 
-
+@pytest.mark.unit
 @patch("app_api.routes.crawler.UnifiedDalScraper", side_effect=Exception("boom"))
 def test_scraping_task_sets_failed(_mock_scraper):
     job_id = "job_fail"

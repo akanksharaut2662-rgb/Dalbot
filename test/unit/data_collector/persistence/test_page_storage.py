@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import mysql.connector
 
 from data_collector.persistence import page_storage
+import pytest
 
 PAGE_STORAGE_PATH = "data_collector.persistence.page_storage"
 EXISTING_URL_ID = 10
@@ -14,7 +15,7 @@ TOTAL_PAGES = 10
 TOTAL_FILES = 8
 PAGE_TYPE_COUNT = 9
 
-
+@pytest.mark.unit
 def test_store_page_updates():
     page_data = {
         "url": "https://x/page",
@@ -40,7 +41,7 @@ def test_store_page_updates():
     assert mock_cursor.close.called
     assert mock_conn.close.called
 
-
+@pytest.mark.unit
 def test_store_page_inserts():
     page_data = {
         "url": "https://x/new",
@@ -62,7 +63,7 @@ def test_store_page_inserts():
     assert ok is True
     assert mock_conn.commit.called
 
-
+@pytest.mark.unit
 def test_store_page_mysql_error():
     page_data = {"url": "https://x/err"}
 
@@ -77,7 +78,7 @@ def test_store_page_mysql_error():
     assert ok is False
     assert mock_conn.rollback.called
 
-
+@pytest.mark.unit
 def test_import_json_outcomes(tmp_path):
     json_file = tmp_path / "pages.json"
     payload = {
@@ -97,7 +98,7 @@ def test_import_json_outcomes(tmp_path):
     bad_json.write_text("{bad", encoding="utf-8")
     assert page_storage.import_json_to_db(str(bad_json)) == 0
 
-
+@pytest.mark.unit
 def test_import_scopes_outcomes(tmp_path):
     scopes = [
         "graduate",
@@ -118,7 +119,7 @@ def test_import_scopes_outcomes(tmp_path):
 
     assert page_storage.import_all_scopes(str(tmp_path / "does_not_exist")) == {}
 
-
+@pytest.mark.unit
 def test_get_stats_outcomes():
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [

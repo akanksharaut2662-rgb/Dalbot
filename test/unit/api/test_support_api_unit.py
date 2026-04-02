@@ -2,8 +2,9 @@ import json
 from unittest.mock import mock_open, patch
 
 from app_api.routes.support import get_support_contacts
+import pytest
 
-
+@pytest.mark.unit
 def test_support_contacts_format():
     fake_data = {
         "student_services": {
@@ -34,7 +35,7 @@ def test_support_contacts_format():
     assert "Registrar" in content
     assert "Contact registrar" in content
 
-
+@pytest.mark.unit
 def test_support_json_path():
     fake_data = {
         "student_services": {
