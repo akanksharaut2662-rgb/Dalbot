@@ -206,14 +206,38 @@ class UnifiedDalScraper:
         self.incremental = incremental
 
     def execute(self) -> Tuple[List[Dict], List[Dict]]:
-        seed_urls = fetch_seed_urls_from_sitemap(self.scope)
-        initial_pages = scrape_initial_pages(seed_urls)
-        internal_links = extract_internal_links(initial_pages, self.scope)
-        already_scraped = get_already_scraped_urls(initial_pages)
-        new_pages = deep_crawl_new_links(internal_links, already_scraped, self.max_pages - len(initial_pages))
+        seed_urls = self._get_seed_urls()
+        initial_pages = self._scrape_initial(seed_urls)
+
+        internal_links = self._extract_links(initial_pages)
+        already_scraped = self._get_scraped_urls(initial_pages)
+
+        remaining = self.max_pages - len(initial_pages)
+        new_pages = self._deep_crawl(internal_links, already_scraped, remaining)
+
         all_pages = initial_pages + new_pages
-        file_links = extract_file_links(all_pages)
+        file_links = self._extract_files(all_pages)
+
         return all_pages, file_links
+
+    def _get_seed_urls(self) -> List[str]:
+        return fetch_seed_urls_from_sitemap(self.scope)
+
+    def _scrape_initial(self, seed_urls: List[str]) -> List[Dict]:
+        return scrape_initial_pages(seed_urls)
+
+    def _extract_links(self, pages: List[Dict]) -> Set[str]:
+        return extract_internal_links(pages, self.scope)
+
+    def _get_scraped_urls(self, pages: List[Dict]) -> Set[str]:
+        return get_already_scraped_urls(pages)
+
+    def _deep_crawl(self, links: Set[str], scraped: Set[str], remaining: int) -> List[Dict]:
+        return deep_crawl_new_links(links, scraped, remaining)
+
+    def _extract_files(self, pages: List[Dict]) -> List[Dict]:
+        return extract_file_links(pages)
+
 
     def _resolve_page_output(self, output_filename: Optional[str]) -> Path:
         if output_filename:
@@ -224,12 +248,18 @@ class UnifiedDalScraper:
         if not self.incremental:
             return new_scraped_pages
 
-        existing_data = load_existing_data(pages_output_path)
-        if not existing_data:
+        existing_pages = self._load_existing_pages(pages_output_path)
+        if not existing_pages:
             return new_scraped_pages
 
-        existing_pages = existing_data.get("pages", [])
-        return merge_scraped_data(existing_pages, new_scraped_pages)
+        return self._merge_pages(existing_pages, new_scraped_pages)
+
+    def _load_existing_pages(self, path: Path) -> List[Dict]:
+        data = load_existing_data(path)
+        return data.get("pages", []) if data else []
+
+    def _merge_pages(self, existing: List[Dict], new: List[Dict]) -> List[Dict]:
+        return merge_scraped_data(existing, new)    
 
     def _write_pages(self, pages_output_path: Path, final_pages: List[Dict]) -> None:
         payload = {
