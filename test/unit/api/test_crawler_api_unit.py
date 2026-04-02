@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
+from app_api.tasks.scraping import ScrapeConfig
 from app_api.routes import crawler as crawler_api
 import pytest
 
@@ -168,10 +168,10 @@ def test_db_stats_ok_err():
     assert fail.status_code == HTTP_INTERNAL_ERROR
 
 
-@patch("app_api.routes.crawler.save_to_database")
-@patch("app_api.routes.crawler.extract_text", return_value="text")
-@patch("app_api.routes.crawler.download")
-@patch("app_api.routes.crawler.store_page", return_value=True)
+@patch("app_api.tasks.scraping.save_to_database")
+@patch("app_api.tasks.scraping.extract_text", return_value="text")
+@patch("app_api.tasks.scraping.download")
+@patch("app_api.tasks.scraping.store_page", return_value=True)
 @patch("app_api.tasks.scraping.UnifiedDalScraper")
 @pytest.mark.unit
 def test_scraping_task_with_mocks(
@@ -204,10 +204,11 @@ def test_scraping_task_with_mocks(
 
     import asyncio
 
+    cfg = ScrapeConfig(
+        scope="programs", max_pages=MAX_PAGES, incremental=True, do_files=True
+    )
     asyncio.run(
-        crawler_api.run_scraping_task(
-            job_id, "programs", MAX_PAGES, True, True
-        )
+        crawler_api.run_scraping_task(job_id, cfg, crawler_api.jobs)
     )
 
     assert crawler_api.jobs[job_id]["status"] == "completed"
@@ -231,7 +232,7 @@ def test_scraping_task_sets_failed(_mock_scraper):
     import asyncio
 
     cfg = ScrapeConfig(
-    scope="programs", max_pages=MAX_PAGES, incremental=True, do_files=True
+        scope="programs", max_pages=MAX_PAGES, incremental=True, do_files=True
     )
     asyncio.run(
         crawler_api.run_scraping_task(job_id, cfg, crawler_api.jobs)
