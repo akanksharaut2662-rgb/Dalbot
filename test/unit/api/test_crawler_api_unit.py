@@ -230,8 +230,11 @@ def test_scraping_task_sets_failed(_mock_scraper):
 
     import asyncio
 
+    cfg = ScrapeConfig(
+    scope="programs", max_pages=MAX_PAGES, incremental=True, do_files=True
+    )
     asyncio.run(
-        crawler_api.run_scraping_task(job_id, "programs", MAX_PAGES, True, False)
+        crawler_api.run_scraping_task(job_id, cfg, crawler_api.jobs)
     )
 
     assert crawler_api.jobs[job_id]["status"] == "failed"
