@@ -1,4 +1,3 @@
-MAX_CHARS = 200
 """
 TDD tests for RAG chat engine (context building, chunk cleaning, answer extraction, get_reply).
 Run from project root: python -m unittest test.test_rag_chat_engine
@@ -14,13 +13,14 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from agent.chat_engine import (
-    _build_context,
-    _clean_chunk_text,
-    _extract_answer_from_top_chunk,
-    _format_sources,
+    build_context,
+    clean_chunk_text,
+    extract_answer_from_top_chunk,
+    format_sources,
     get_reply,
 )
 
+MAX_CHARS = 200
 
 class TestBuildContext(unittest.TestCase):
     """Tests for _build_context: concatenate chunk texts up to max_chars."""
@@ -30,7 +30,7 @@ class TestBuildContext(unittest.TestCase):
             {"chunk_text": "First chunk."},
             {"chunk_text": "Second chunk."},
         ]
-        out = _build_context(results, max_chars=500)
+        out = build_context(results, max_chars=500)
         self.assertIn("First chunk.", out)
         self.assertIn("Second chunk.", out)
         self.assertIn("---", out)
@@ -40,11 +40,11 @@ class TestBuildContext(unittest.TestCase):
             {"chunk_text": "A" * MAX_CHARS},
             {"chunk_text": "B" * MAX_CHARS},
         ]
-        out = _build_context(results, max_chars=250)
+        out = build_context(results, max_chars=250)
         self.assertLessEqual(len(out), 250 + 50)
 
     def test_empty_results(self):
-        self.assertEqual(_build_context([]), "")
+        self.assertEqual(build_context([]), "")
 
 
 class TestCleanChunkText(unittest.TestCase):
@@ -52,17 +52,17 @@ class TestCleanChunkText(unittest.TestCase):
 
     def test_removes_very_short_lines(self):
         text = "Home\nPrograms\nThis is a proper sentence with enough content here."
-        out = _clean_chunk_text(text)
+        out = clean_chunk_text(text)
         self.assertNotIn("Home", out)
         self.assertIn("This is a proper sentence", out)
 
     def test_keeps_substantial_lines(self):
         text = "The Computer Science program at Dalhousie offers many courses."
-        self.assertEqual(_clean_chunk_text(text).strip(), text)
+        self.assertEqual(clean_chunk_text(text).strip(), text)
 
     def test_strips_whitespace(self):
         text = "  Good content here.  \n\n  "
-        self.assertIn("Good content", _clean_chunk_text(text))
+        self.assertIn("Good content", clean_chunk_text(text))
 
 
 class TestExtractAnswerFromTopChunk(unittest.TestCase):
@@ -73,14 +73,14 @@ class TestExtractAnswerFromTopChunk(unittest.TestCase):
             {"chunk_text": "From file.", "source_type": "file"},
             {"chunk_text": "From page.", "source_type": "page"},
         ]
-        out = _extract_answer_from_top_chunk(results, max_chars=500)
+        out = extract_answer_from_top_chunk(results, max_chars=500)
         self.assertIn("From page.", out)
 
     def test_first_chunk_no_page(self):
         results = [
             {"chunk_text": "Only file content here.", "source_type": "file"},
         ]
-        out = _extract_answer_from_top_chunk(results, max_chars=500)
+        out = extract_answer_from_top_chunk(results, max_chars=500)
         self.assertIn("Only file content", out)
 
     def test_truncate_at_sentence(self):
@@ -88,11 +88,11 @@ class TestExtractAnswerFromTopChunk(unittest.TestCase):
             "First sentence. " + "word " * MAX_CHARS + "Last sentence."
         )
         results = [{"chunk_text": long_text, "source_type": "page"}]
-        out = _extract_answer_from_top_chunk(results, max_chars=100)
+        out = extract_answer_from_top_chunk(results, max_chars=100)
         self.assertLessEqual(len(out), 650)
 
     def test_empty_results(self):
-        self.assertEqual(_extract_answer_from_top_chunk([]), "")
+        self.assertEqual(extract_answer_from_top_chunk([]), "")
 
 
 class TestFormatSources(unittest.TestCase):
@@ -103,20 +103,20 @@ class TestFormatSources(unittest.TestCase):
             {"url": "https://a.com", "title": "A", "category": "Programs"},
             {"url": "https://a.com", "title": "A", "category": "Programs"},
         ]
-        out = _format_sources(sources)
+        out = format_sources(sources)
         self.assertEqual(
             out.count("https://a.com"), 1
         )
 
     def test_includes_url_title_cat(self):
         sources = [{"url": "https://dal.ca/x", "title": "Test", "category": "Fees"}]
-        out = _format_sources(sources)
+        out = format_sources(sources)
         self.assertIn("https://dal.ca/x", out)
         self.assertIn("Test", out)
         self.assertIn("Fees", out)
 
     def test_empty_sources_no_msg(self):
-        out = _format_sources([])
+        out = format_sources([])
         self.assertIn("No sources", out)
 
 

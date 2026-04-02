@@ -29,21 +29,25 @@ def test_exception_returns_none():
         assert embeddings.get_embedding("hello") is None
 
 
-def test_import_paths():
-    with patch("builtins.__import__", side_effect=ImportError):
-        assert embeddings.embeddings_available() is False
+class TestEmbeddingEnvironment:
+
+    def test_import_paths(self):
+        with patch("builtins.__import__", side_effect=ImportError):
+            assert embeddings.embeddings_available() is False
 
 
-def test_lazy_loading(monkeypatch):
-    class FakeSentenceTransformer:
-        def __init__(self, name):
-            self.name = name
+class TestEmbeddingLazyLoading:
 
-    monkeypatch.setattr(embeddings, "_local_model", None)
+    def test_lazy_loading(monkeypatch):
+        class FakeSentenceTransformer:
+            def __init__(self, name):
+                self.name = name
 
-    with patch("sentence_transformers.SentenceTransformer", FakeSentenceTransformer):
-        model1 = embeddings._get_local_model()
-        model2 = embeddings._get_local_model()
+        monkeypatch.setattr(embeddings, "_local_model", None)
 
-    assert model1 is model2
-    assert model1.name == embeddings.LOCAL_MODEL
+        with patch("sentence_transformers.SentenceTransformer", FakeSentenceTransformer):
+            model1 = embeddings._get_local_model()
+            model2 = embeddings._get_local_model()
+
+        assert model1 is model2
+        assert model1.name == embeddings.LOCAL_MODEL

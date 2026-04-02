@@ -19,6 +19,9 @@ def _get_local_model():
         _local_model = SentenceTransformer(LOCAL_MODEL)
     return _local_model
 
+def get_local_model():
+    """Public accessor for the local model (used in tests)."""
+    return _get_local_model()
 
 def get_embedding(text: str) -> Optional[List[float]]:
     """Return embedding vector for text using local sentence-transformers."""

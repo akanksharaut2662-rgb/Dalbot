@@ -24,13 +24,12 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 
+# -------------------- Helper Functions --------------------
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    start_scheduler()
-    print("="*60)
+def log_startup():
+    print("=" * 60)
     print("Dalhousie Content Management API Started")
-    print("="*60)
+    print("=" * 60)
     print("Available endpoints:")
     print("  - File Upload: POST /files/save")
     print("  - Web Crawler: POST /crawler/scrape")
@@ -38,7 +37,28 @@ async def lifespan(_app: FastAPI):
     print("  - Statistics: GET /crawler/stats")
     print("  - Chat: POST /chat")
     print("  - API Docs: http://localhost:8000/docs")
-    print("="*60)
+    print("=" * 60)
+
+def register_routers(app: FastAPI):
+    app.include_router(crawler_router)
+    app.include_router(support_router)
+    app.include_router(chat_router)
+    app.include_router(suggestions_router)
+
+
+def configure_middleware(app: FastAPI):
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],  # Change in production
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    start_scheduler()
+    log_startup()
     try:
         yield
     finally:
@@ -51,21 +71,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Web and Support service crawler API
-
-app.include_router(crawler_router)
-app.include_router(support_router)
-app.include_router(chat_router)
-app.include_router(suggestions_router)
-
-# Add CORS middleware (configure origins as needed)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Change to specific origins in production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+register_routers(app)
+configure_middleware(app)
 
 # ============ EXISTING FILE UPLOAD API ============
 

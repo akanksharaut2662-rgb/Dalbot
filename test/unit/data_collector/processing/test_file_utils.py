@@ -88,17 +88,17 @@ def test_extractor_pdf_branch(tmp_path):
 
     page1 = MagicMock()
     page1.extract_text.return_value = "Hello"
+
     page2 = MagicMock()
     page2.extract_text.return_value = "World"
 
     fake_pdf = MagicMock()
     fake_pdf.pages = [page1, page2]
 
-    context_manager = MagicMock()
-    context_manager.__enter__.return_value = fake_pdf
-    context_manager.__exit__.return_value = False
+    mock_open = MagicMock()
+    mock_open.return_value.__enter__.return_value = fake_pdf
 
-    with patch("data_collector.file_processing.extractor.pdfplumber.open", return_value=context_manager):
+    with patch("data_collector.file_processing.extractor.pdfplumber.open", mock_open):
         result = extractor.extract_text(file_path)
 
     assert result == "Hello\nWorld"

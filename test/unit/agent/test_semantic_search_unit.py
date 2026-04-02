@@ -20,28 +20,29 @@ EXPECTED_MIN_RESULTS = 1
 
 
 def test_keyword_score_bonus_empty():
-    assert semantic_search._keyword_score("", "some text") == 0.0
-    score = semantic_search._keyword_score(
+    assert semantic_search.keyword_score("", "some text") == SCORE_ZERO
+
+    score = semantic_search.keyword_score(
         "software development", "Best software development program"
     )
     assert score > SCORE_HALF
 
 
 def test_cosine_similarity():
-    assert semantic_search._cosine_similarity([1.0, 0.0], [1.0, 0.0]) == SCORE_ONE
-    assert semantic_search._cosine_similarity([], [1.0]) == SCORE_ZERO
-    assert semantic_search._cosine_similarity([1.0], [1.0, 2.0]) == SCORE_ZERO
+    assert semantic_search.cosine_similarity([1.0, 0.0], [1.0, 0.0]) == SCORE_ONE
+    assert semantic_search.cosine_similarity([], [1.0]) == SCORE_ZERO
+    assert semantic_search.cosine_similarity([1.0], [1.0, 2.0]) == SCORE_ZERO
 
 
 def test_infer_category_branches():
-    assert semantic_search._infer_category("https://x/admissions/apply") == "Admissions"
-    assert semantic_search._infer_category("https://x/academics/programs") == "Programs"
-    assert semantic_search._infer_category("https://x/tuition/fees") == "Fees"
-    assert semantic_search._infer_category("https://x/housing/residence") == "Housing"
-    assert semantic_search._infer_category("https://x/scholarship/award") == "Scholarships"
-    assert semantic_search._infer_category("https://x/graduate/studies") == "Graduate Studies"
-    assert semantic_search._infer_category("https://x/campus/map") == "Campus"
-    assert semantic_search._infer_category("https://x/other") == "General"
+    assert semantic_search.infer_category("https://x/admissions/apply") == "Admissions"
+    assert semantic_search.infer_category("https://x/academics/programs") == "Programs"
+    assert semantic_search.infer_category("https://x/tuition/fees") == "Fees"
+    assert semantic_search.infer_category("https://x/housing/residence") == "Housing"
+    assert semantic_search.infer_category("https://x/scholarship/award") == "Scholarships"
+    assert semantic_search.infer_category("https://x/graduate/studies") == "Graduate Studies"
+    assert semantic_search.infer_category("https://x/campus/map") == "Campus"
+    assert semantic_search.infer_category("https://x/other") == "General"
 
 
 def test_sources_url_mapping():

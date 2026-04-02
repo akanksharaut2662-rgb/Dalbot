@@ -80,6 +80,19 @@ KEYWORD_ROWS_QUERY = """
     WHERE cc.chunk_text IS NOT NULL AND LENGTH(cc.chunk_text) > %s
 """
 
+def keyword_score(query: str, text: str) -> float:
+    """Public wrapper for keyword scoring (for testing)."""
+    return _keyword_score(query, text)
+
+def cosine_similarity(a, b):
+    return _cosine_similarity(a, b)
+
+
+def infer_category(url: str):
+    return _infer_category(url)
+
+def vector_search(query, top_k, category_filter, sources):
+    return _vector_search(query, top_k, category_filter, sources)
 
 def _keyword_score(query: str, text: str) -> float:
     """Simple keyword overlap score (0-1)."""
