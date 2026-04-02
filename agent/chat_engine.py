@@ -1,10 +1,13 @@
-import json
-import re
 from pathlib import Path
 from typing import List, Dict, Optional
+import logging
+import json
+import re
 from rag.search_service import search
 from llm.client import generate_answer
 from llm.prompt_builder import build_prompt
+
+logger = logging.getLogger(__name__)
 
 
 BROAD_QUERY_KEYWORDS = {
@@ -22,7 +25,9 @@ NAV_PATH = Path("backend/knowledge/dal_navigation.json")
 try:
     with open(NAV_PATH, "r", encoding="utf-8") as f:
         DAL_NAVIGATION = json.load(f)
-except Exception:
+except Exception as e:
+    if NAV_PATH.exists():
+        logger.error(f"Failed to load navigation file at {NAV_PATH}: {e}")
     DAL_NAVIGATION = {}
 
 CLARIFICATION_STOPWORDS = {
@@ -283,7 +288,7 @@ def _parse_llm_question_list(raw: str, max_options: int = MAX_FOLLOW_UP_OPTIONS)
     try:
         parsed = json.loads(text)
     except Exception as e:
-        # failed to parse LLM response as JSON
+        logger.error(f"Failed to parse LLM response as JSON: {e}. Raw: {text[:100]}")
         return []
 
     if not isinstance(parsed, list):
@@ -318,7 +323,8 @@ def _build_llm_clarifications(query: str, max_options: int = MAX_FOLLOW_UP_OPTIO
         if llm_options:
             return llm_options
     except Exception as e:
-        #LLM failed, fallback to rule-based questions
+        logger.error(f"LLM clarification generation failed: {e}")
+        # LLM failed, fallback to rule-based questions
         return _build_clarification_questions(query, max_options=max_options)
 
 def _refine_query(query, follow_up_selections, follow_up_other):
@@ -352,7 +358,8 @@ def _generate_answer_with_fallback(query, results):
     try:
         prompt = build_prompt(query, [context])
         return generate_answer(prompt)
-    except Exception:
+    except Exception as e:
+        logger.error(f"Primary answer generation failed: {e}")
         return _extract_answer_from_top_chunk(
             results,
             max_chars=FALLBACK_EXCERPT_CHARS
@@ -395,7 +402,8 @@ def get_reply(
                 "follow_up_options": [],
                 "needs_clarification": False,
             }
-        except Exception:
+        except Exception as e:
+            logger.error(f"DalOnline navigation LLM failed: {e}")
             # Fallback if LLM fails
             return {
                 "text": f"To complete this on DalOnline, please follow these steps:\n\n{steps_str}",
@@ -406,7 +414,8 @@ def get_reply(
 
     try:
         results = search(refined_query, top_k=top_k, category_filter=category_filter)
-    except Exception:
+    except Exception as e:
+        logger.error(f"Search service failed: {e}")
         results = []
 
     if _is_broad_query(query, conversation_history, follow_up_selections):
