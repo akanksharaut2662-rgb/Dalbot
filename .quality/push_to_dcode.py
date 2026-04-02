@@ -9,17 +9,24 @@ import sys
 import os
 import requests 
 
+# Constants for CLI arguments
+EXPECT_ARG_COUNT = 5
+ARG_INDEX_PROJECT_ID = 1
+ARG_INDEX_API_KEY = 2
+ARG_INDEX_FILE_DIR = 3
+ARG_INDEX_COMMIT_SHA = 4
+
 def main():
     # --- ARGUMENT VALIDATION ---
-    if len(sys.argv) != 5:
+    if len(sys.argv) != EXPECT_ARG_COUNT:
         print("Error: Incorrect number of arguments.", file=sys.stderr)
         print(f"Usage: {sys.argv[0]} <project-id> <api-key> <directory-to-upload> <commit-hash>", file=sys.stderr)
         sys.exit(1)
 
-    project_id = sys.argv[1]
-    api_key = sys.argv[2]
-    file_dir = sys.argv[3]
-    commit_sha = sys.argv[4]
+    project_id = sys.argv[ARG_INDEX_PROJECT_ID]
+    api_key = sys.argv[ARG_INDEX_API_KEY]
+    file_dir = sys.argv[ARG_INDEX_FILE_DIR]
+    commit_sha = sys.argv[ARG_INDEX_COMMIT_SHA]
 
     # Check if the provided directory exists
     if not os.path.isdir(file_dir):
