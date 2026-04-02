@@ -78,6 +78,7 @@ MAX_QUERY_KEYWORDS = 3
 MAX_QUERY_TOKENS = 9
 TOP_K_RESULTS = 5
 
+MIN_TOPIC_TOKEN_LENGTH = 3
 HALF_RATIO_DIVISOR = 2
 
 
@@ -221,7 +222,7 @@ def _is_broad_query(query: str, conversation_history: Optional[List[Dict]], foll
 def _extract_topic_tokens(words: List[str]) -> List[str]:
     tokens = []
     for w in words:
-        if len(w) < 3:
+        if len(w) < MIN_TOPIC_TOKEN_LENGTH:
             continue
         if w in BROAD_QUERY_KEYWORDS or w in CLARIFICATION_STOPWORDS:
             continue
