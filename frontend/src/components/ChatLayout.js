@@ -421,10 +421,10 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         setSuggestions(suggestions);
       })
       .catch((error) => {
-        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 80.";
         const botMsg = {
           role: "assistant",
-          text: error?.message || fallbackText,
+          text: error?.message || fallbacksText,
           sources: [],
           follow_up_options: [],
           needs_clarification: false,
@@ -480,7 +480,7 @@ export default function ChatLayout({ title = "Dalhousie Chat" }) {
         );
       })
       .catch((error) => {
-        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 8000.";
+        const fallbackText = "Sorry, I couldn't connect to the AI service. Check that the backend is running on port 80.";
         const botMsg = {
           role: "assistant",
           text: error?.message || fallbackText,

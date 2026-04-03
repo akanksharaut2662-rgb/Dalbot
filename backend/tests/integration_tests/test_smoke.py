@@ -8,7 +8,7 @@ import requests
 from http import HTTPStatus
 from unittest.mock import Mock, patch
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://localhost:80"
 
 class TestSmokeEndpoints: 
     def test_health_check(self):

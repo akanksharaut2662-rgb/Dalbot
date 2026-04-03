@@ -3,7 +3,7 @@ uvicorn             # ASGI server → runs FastAPI application (production-grade
 requests            # HTTP client → fetches web pages, sitemaps, APIs for scraping/crawling
 beautifulsoup4      # HTML/XML parser → extracts text/content from crawled web pages
 python-dotenv       # Environment config loader → loads DB credentials, secrets from .env file
-fitz                # PyMuPDF → extracts text from PDFs
+PyMuPDF             # PDF text extraction (used by data_collector/file_processing/extractor.py)
 docx2txt            # DOCX text extraction → extracts text from Word documents
 pdfplumber          # PDF text extraction (used by data_collector/file_processing/extractor.py)
 python-docx         # Word .docx text extraction (used by data_collector/file_processing/extractor.py)

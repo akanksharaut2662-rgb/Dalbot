@@ -17,7 +17,7 @@ services:
       dockerfile: Dockerfile
     container_name: dal_backend
     ports:
-      - "8000:8000"
+      - "80:80"
     env_file:
       - .env
     environment:
@@ -36,7 +36,7 @@ services:
     depends_on:
       - backend
     environment:
-      - NEXT_PUBLIC_API_URL=http://backend:8000
+      - NEXT_PUBLIC_API_URL=http://backend:80
     restart: unless-stopped
 
 volumes:

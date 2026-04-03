@@ -8,7 +8,7 @@ This document describes the **entry points**, **data flow**, and **dependency hi
 
 | Entry Point | How to Run | Purpose |
 |-------------|------------|---------|
-| **Backend API** | `uvicorn api.main:app --reload --port 8000` | FastAPI server: chat, crawler, support, file upload |
+| **Backend API** | `uvicorn api.main:app --reload --port 80` | FastAPI server: chat, crawler, support, file upload |
 | **Frontend** | `cd frontend && npm run dev` | Next.js app; chat UI and proxy to backend |
 | **Data pipeline (files)** | `python data_collector/run_pipeline.py` | Process file links from JSON; download, extract, clean, store |
 | **Backfill page chunks** | `python scripts/backfill_page_chunks.py` | Build `content_chunks` from `pages.cleaned_text` for search |

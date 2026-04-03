@@ -36,7 +36,7 @@ def log_startup():
     print("  - Job Status: GET /crawler/jobs/{job_id}")
     print("  - Statistics: GET /crawler/stats")
     print("  - Chat: POST /chat")
-    print("  - API Docs: http://localhost:8000/docs")
+    print("  - API Docs: http://localhost:80/docs")
     print("=" * 60)
 
 def register_routers(app: FastAPI):
@@ -107,4 +107,4 @@ def save_file(file: FileData):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=80)

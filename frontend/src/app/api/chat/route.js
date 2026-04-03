@@ -1,4 +1,4 @@
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
+const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:80";
 console.log("FASTAPI_URL =", FASTAPI_URL);
 
 const CHAT_API_TIMEOUT_MS = Number(process.env.CHAT_API_TIMEOUT_MS || 300000);
