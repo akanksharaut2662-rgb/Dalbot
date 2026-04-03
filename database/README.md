@@ -30,24 +30,4 @@ USE CSCI5308_4_DEVINT;
 3. Run the SQL file:
 SOURCE database/create_tables.sql;
 
-Credentials:
-
-DEVINT:
-DB: CSCI5308_4_DEVINT
-User: CSCI5308_4_DEVINT_USER
-Pass: HeeNgahX5o
-
-TEST:
-DB: CSCI5308_4_TEST
-User: CSCI5308_4_TEST_USER
-Pass: HeeNgahX5o
-
-PRODUCTION:
-DB: CSCI5308_4_PRODUCTION
-User: CSCI5308_4_PRODUCTION_USER
-Pass: HeeNgahX5o
-
-VM Access:
-ssh student@csci5308-vm4.research.cs.dal.ca
-Password: HeeNgahX5o
 

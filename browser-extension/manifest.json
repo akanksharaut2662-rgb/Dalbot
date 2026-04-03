@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Dal Chat",
+  "version": "1.0.0",
+  "description": "Ask Dal Chat from your browser toolbar without opening the main website.",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_title": "Dal Chat",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://*.dal.ca/*",
+    "https://*.dalhousie.ca/*",
+    "https://*/*",
+    "http://localhost:3000/*"
+  ]
+}

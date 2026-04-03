@@ -2,6 +2,7 @@ FROM node:20
 
 WORKDIR /app
 
+# Copy ONLY package.json - no lockfile
 COPY package.json ./
 
 RUN npm install
@@ -11,5 +12,4 @@ COPY . .
 RUN npm run build
 
 EXPOSE 3000
-
 CMD ["npm", "start"]
