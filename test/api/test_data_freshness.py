@@ -37,7 +37,7 @@ class TestStatsLastUpdated(unittest.TestCase):
                 {"count": 10},
                 {"count": 5},
                 {"count": 8},
-                {"last_updated": datetime(2026, 3, 10, 14, 30)},
+                {"val": datetime(2026, 3, 10, 14, 30)},
             ],
             fetchall_values=[
                 [{"content_type": "page", "count": 10}],
@@ -60,7 +60,7 @@ class TestStatsLastUpdated(unittest.TestCase):
                 {"count": 10},
                 {"count": 5},
                 {"count": 8},
-                {"last_updated": datetime(2026, 3, 10, 14, 30)},
+                {"val": datetime(2026, 3, 10, 14, 30)},
             ],
             fetchall_values=[
                 [{"content_type": "page", "count": 10}],
@@ -83,7 +83,7 @@ class TestStatsLastUpdated(unittest.TestCase):
                 {"count": 0},
                 {"count": 0},
                 {"count": 0},
-                {"last_updated": None},
+                {"val": None},
             ],
             fetchall_values=[[], []],
         )
@@ -103,7 +103,7 @@ class TestStatsLastUpdated(unittest.TestCase):
                 {"count": 0},
                 {"count": 0},
                 {"count": 0},
-                {"last_updated": None},
+                {"val": None},
             ],
             fetchall_values=[[], []],
         )

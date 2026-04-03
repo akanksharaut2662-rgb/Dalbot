@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 from app_api.core import utils
-
+import pytest
 
 # Magic number constants
 TOKEN_COUNT_3 = 3
@@ -14,14 +14,14 @@ INDEX_TWO = 2 # dummy data
 FETCH_ONE = (11,)
 FETCH_TWO = (22,)
 
-
+@pytest.mark.unit
 def test_chunk_text_empty_small():
     assert utils.chunk_text("") == []
     assert utils.chunk_text("a b c", chunk_size=10) == [
         {"chunk_index": 0, "chunk_text": "a b c", "token_count": TOKEN_COUNT_3}
     ]
 
-
+@pytest.mark.unit
 def test_chunk_text_multi():
     text = "one two three four five six"
     chunks = utils.chunk_text(text, chunk_size=CHUNK_SIZE)
@@ -31,7 +31,7 @@ def test_chunk_text_multi():
     assert chunks[1]["chunk_index"] == 1
     assert chunks[INDEX_TWO]["chunk_index"] == TOKEN_TWO
 
-
+@pytest.mark.unit
 def test_save_file_db_commit():
     file_data = {
         "url": "https://example.com/file.pdf",
@@ -59,7 +59,7 @@ def test_save_file_db_commit():
     assert mock_cursor.close.called
     assert mock_conn.close.called
 
-
+@pytest.mark.unit
 def test_save_file_db_rollback():
     file_data = {
         "url": "https://example.com/file.pdf",

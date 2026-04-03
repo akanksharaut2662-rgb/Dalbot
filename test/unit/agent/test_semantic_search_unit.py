@@ -2,6 +2,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 from rag import search_service as semantic_search
+import pytest
 
 
 # Score constants
@@ -18,7 +19,7 @@ EXPECTED_RESULT_COUNT = 2
 EXPECTED_VECTOR_RESULT_COUNT = 1
 EXPECTED_MIN_RESULTS = 1
 
-
+@pytest.mark.unit
 def test_keyword_score_bonus_empty():
     assert semantic_search.keyword_score("", "some text") == SCORE_ZERO
 
@@ -27,13 +28,13 @@ def test_keyword_score_bonus_empty():
     )
     assert score > SCORE_HALF
 
-
+@pytest.mark.unit
 def test_cosine_similarity():
     assert semantic_search.cosine_similarity([1.0, 0.0], [1.0, 0.0]) == SCORE_ONE
     assert semantic_search.cosine_similarity([], [1.0]) == SCORE_ZERO
     assert semantic_search.cosine_similarity([1.0], [1.0, 2.0]) == SCORE_ZERO
 
-
+@pytest.mark.unit
 def test_infer_category_branches():
     assert semantic_search.infer_category("https://x/admissions/apply") == "Admissions"
     assert semantic_search.infer_category("https://x/academics/programs") == "Programs"
@@ -44,7 +45,7 @@ def test_infer_category_branches():
     assert semantic_search.infer_category("https://x/campus/map") == "Campus"
     assert semantic_search.infer_category("https://x/other") == "General"
 
-
+@pytest.mark.unit
 def test_sources_url_mapping():
     mock_cursor = MagicMock()
     mock_cursor.fetchall.side_effect = [
@@ -76,13 +77,13 @@ def test_sources_url_mapping():
     assert ("file", FILE_SOURCE_ID) in sources
     assert sources[("file", FILE_SOURCE_ID)]["title"] == "Guide.pdf"
 
-
+@pytest.mark.unit
 def test_vector_search_import_err():
     with patch("builtins.__import__", side_effect=ImportError):
         result = semantic_search._vector_search("q", 5, None, {})
     assert result == []
 
-
+@pytest.mark.unit
 def test_vector_search_with_embed():
     sources = {
         ("page", PAGE_SOURCE_ID): {
@@ -125,7 +126,7 @@ def test_vector_search_with_embed():
     assert result[0]["url"] == "https://x/admissions"
     assert result[0]["score"] == SCORE_ONE
 
-
+@pytest.mark.unit
 def test_keyword_fallback_type_boost():
     sources = {
         ("page", PAGE_SOURCE_ID): {
@@ -173,7 +174,7 @@ def test_keyword_fallback_type_boost():
     assert results[0]["source_type"] in {"page", "file"}
     assert all(r["category"] == "Programs" for r in results)
 
-
+@pytest.mark.unit
 def test_search_returns_vector_res():
     vector_result = {
         "chunk_text": "x",

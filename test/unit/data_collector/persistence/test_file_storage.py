@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 from data_collector.persistence import file_storage
+import pytest
 
 FILE_STORAGE_PATH = "data_collector.persistence.file_storage"
 EXISTING_URL_ID = 10
@@ -8,7 +9,7 @@ NEW_FILE_ID = 20
 EXISTING_FILE_ID = 30
 FILE_SIZE_BYTES = 100
 
-
+@pytest.mark.unit
 def test_save_new_file_chunks():
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [(EXISTING_URL_ID,), None]
@@ -35,7 +36,7 @@ def test_save_new_file_chunks():
     assert ok is True
     assert mock_conn.commit.called
 
-
+@pytest.mark.unit
 def test_save_existing_unchanged():
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [
@@ -59,7 +60,7 @@ def test_save_existing_unchanged():
     assert ok is True
     assert mock_conn.commit.called
 
-
+@pytest.mark.unit
 def test_save_existing_rechunks():
     mock_cursor = MagicMock()
     mock_cursor.fetchone.side_effect = [
@@ -85,7 +86,7 @@ def test_save_existing_rechunks():
     assert ok is True
     assert mock_conn.commit.called
 
-
+@pytest.mark.unit
 def test_save_exception_rollback():
     mock_cursor = MagicMock()
     mock_cursor.execute.side_effect = Exception("db")

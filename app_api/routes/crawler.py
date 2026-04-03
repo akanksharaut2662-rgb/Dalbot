@@ -13,6 +13,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from app_api.tasks.scraping import store_page
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 

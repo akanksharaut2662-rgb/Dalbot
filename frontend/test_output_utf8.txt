@@ -1,0 +1,3792 @@
+﻿node.exe : PASS __tests__/conv
+ersationSearch.test.js
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~
+    + CategoryInfo          : 
+    NotSpecified: (PASS __te  
+  sts__/...nSearch.test.js:   
+ String) [], RemoteExcepti    
+on
+    + FullyQualifiedErrorId : 
+    NativeCommandError
+ 
+PASS __tests__/messagePinning.
+test.js
+  ΓùÅ Console
+
+    console.debug
+      Message msg-1 is 
+already pinned
+
+      at Object.debug [as 
+pin] (src/lib/messagePinning.m
+js:35:17)
+
+    console.debug
+      Message msg-1 is 
+already pinned
+
+      at Object.debug [as 
+pin] (src/lib/messagePinning.m
+js:35:17)
+
+    console.debug
+      Message msg-1 is 
+already pinned
+
+      at Object.debug [as 
+pin] (src/lib/messagePinning.m
+js:35:17)
+
+    console.debug
+      Message msg-1 is 
+already pinned
+
+      at Object.debug [as 
+pin] (src/lib/messagePinning.m
+js:35:17)
+
+    console.warn
+      Message must have an id 
+property
+
+    [0m [90m 28 |[39m     
+pin(message) {
+     [90m 29 |[39m       
+[36mif[39m 
+([33m![39mmessage 
+[33m||[39m [33m![39mmessag
+e[33m.[39mid) {
+    [31m[1m>[22m[39m[90m 
+30 |[39m         console[33m
+.[39mwarn([32m'Message must 
+have an id 
+property'[39m)[33m;[39m
+     [90m    |[39m          
+       [31m[1m^[22m[39m
+     [90m 31 |[39m         
+[36mreturn[39m 
+[36mfalse[39m[33m;[39m
+     [90m 32 |[39m       }
+     [90m 33 |[39m[0m
+
+      at Object.warn [as pin] 
+(src/lib/messagePinning.mjs:30
+:17)
+      at pin (__tests__/messag
+ePinning.test.js:208:31)
+      at Object.<anonymous> (n
+ode_modules/expect/build/toThr
+owMatchers.js:74:11)
+      at 
+Object.throwingMatcher [as 
+toThrow] (node_modules/expect/
+build/index.js:320:21)
+      at Object.toThrow (__tes
+ts__/messagePinning.test.js:20
+8:49)
+
+FAIL __tests__/ChatbotWithPinn
+ing.integration.test.js
+  ΓùÅ Console
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663512-271j2qp-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663598-nvf1823-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663621-cccul25-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663644-4fmzivk-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663668-oaycbnf-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663689-92d51ov-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663709-3vuo7vd-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663732-ookrukj-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663756-1e1tb3m-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663772-kri5w28-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663788-v69b3d1-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663806-vff9y5j-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+    console.log
+      ≡ƒöÄ Checking if pinned 
+- ID: 
+conv-1775159663822-8bx58x9-0 
+Pinned: false
+
+      at log (src/components/C
+hatbot.js:211:13)
+          at Array.map 
+(<anonymous>)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Pin 
+Button in Messages ΓÇ║ should 
+display pin button on each 
+message
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:35:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Pin 
+Button in Messages ΓÇ║ should 
+toggle pin state when pin 
+button is clicked
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:62:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Pin 
+Button in Messages ΓÇ║ should 
+show filled pin icon when 
+message is pinned
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:93:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Pin 
+Button in Messages ΓÇ║ should 
+show outlined pin icon when 
+message is not pinned
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:121:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Pinned Messages Persistence 
+ΓÇ║ should maintain pinned 
+messages when new messages 
+arrive
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:149:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Pinned Messages Persistence 
+ΓÇ║ should persist pinned 
+messages across conversation 
+history scrolling
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:189:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Pinned Messages Display ΓÇ║ 
+should show pinned messages 
+panel when messages are pinned
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:236:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Pinned Messages Display ΓÇ║ 
+should hide pinned messages 
+panel when no messages are 
+pinned
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:266:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Pinned Messages Display ΓÇ║ 
+should display messages in 
+pinned panel in order they 
+were pinned
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:290:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Unpin 
+from Panel ΓÇ║ should unpin 
+message when unpin button in 
+panel is clicked
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:332:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Clear 
+All Pinned Messages ΓÇ║ 
+should clear all pinned 
+messages when clear all 
+button is clicked
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:366:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ Clear 
+All Pinned Messages ΓÇ║ 
+should show confirmation 
+before clearing all pinned 
+messages
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:402:17)
+
+  ΓùÅ Chatbot with Message 
+Pinning Integration ΓÇ║ 
+Session Persistence ΓÇ║ 
+should maintain pinned 
+messages when switching 
+conversations
+
+    TypeError: messagesEndRef.
+current?.scrollIntoView is 
+not a function
+
+    [0m [90m 93 |[39m
+     [90m 94 |[39m   
+[36mconst[39m 
+scrollToBottom [33m=[39m () 
+[33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+95 |[39m     messagesEndRef[
+33m.[39mcurrent[33m?[39m[3
+3m.[39mscrollIntoView({ 
+behavior[33m:[39m 
+[32m"smooth"[39m 
+})[33m;[39m
+     [90m    |[39m          
+                   
+[31m[1m^[22m[39m
+     [90m 96 |[39m   
+}[33m;[39m
+     [90m 97 |[39m
+     [90m 98 |[39m   
+useEffect(() [33m=>[39m 
+{[0m
+
+      at scrollIntoView (src/c
+omponents/Chatbot.js:95:29)
+      at scrollToBottom (src/c
+omponents/Chatbot.js:99:49)
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:166
+67:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18982:11
+      at flushActQueue (node_m
+odules/react/cjs/react.develop
+ment.js:590:34)
+      at Object.<anonymous>.pr
+ocess.env.NODE_ENV.exports.act
+ (node_modules/react/cjs/react
+.development.js:884:10)
+      at node_modules/@testing
+-library/react/dist/act-compat
+.js:46:25
+      at Object.eventWrapper (
+node_modules/@testing-library/
+react/dist/pure.js:106:28)
+      at fireEvent (node_modul
+es/@testing-library/dom/dist/e
+vents.js:12:35)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/dom/dist/events.js
+:110:36)
+      at fireEvent.<computed> 
+[as click] (node_modules/@test
+ing-library/react/dist/fire-ev
+ent.js:15:52)
+      at Object.click (__tests
+__/ChatbotWithPinning.integrat
+ion.test.js:438:17)
+
+FAIL __tests__/PinnedMessagesP
+anel.test.js
+  ΓùÅ Console
+
+    console.error
+      An update to 
+ForwardRef(TouchRipple) 
+inside a test was not wrapped 
+in act(...).
+      
+      When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+      
+      act(() => {
+        /* fire events that 
+update state */
+      });
+      /* assert on the output 
+*/
+      
+      This ensures that 
+you're testing the behavior 
+the user would see in the 
+browser. Learn more at https:/
+/react.dev/link/wrap-tests-wit
+h-act
+
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18758:19
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at warnIfUpdatesNotWrapp
+edWithActDEV (node_modules/rea
+ct-dom/cjs/react-dom-client.de
+velopment.js:18757:9)
+      at 
+scheduleUpdateOnFiber (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:16409:11
+)
+      at 
+dispatchSetStateInternal (node
+_modules/react-dom/cjs/react-d
+om-client.development.js:9170:
+13)
+      at dispatchSetState (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:9127
+:7)
+      at node_modules/@mui/mat
+erial/node/ButtonBase/TouchRip
+ple.js:171:5
+      at node_modules/@mui/mat
+erial/node/ButtonBase/TouchRip
+ple.js:264:7
+      at Object.pulsate (node_
+modules/@mui/material/node/But
+tonBase/TouchRipple.js:274:5)
+      at node_modules/@mui/mat
+erial/node/useLazyRipple/useLa
+zyRipple.js:77:47
+
+    console.error
+      An update to 
+ForwardRef(ButtonBase) inside 
+a test was not wrapped in 
+act(...).
+      
+      When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+      
+      act(() => {
+        /* fire events that 
+update state */
+      });
+      /* assert on the output 
+*/
+      
+      This ensures that 
+you're testing the behavior 
+the user would see in the 
+browser. Learn more at https:/
+/react.dev/link/wrap-tests-wit
+h-act
+
+    [0m [90m 372 |[39m
+     [90m 373 |[39m       
+[36mconst[39m unpinButtons 
+[33m=[39m screen[33m.[39mg
+etAllByTestId([32m'unpin-butt
+on'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 
+374 |[39m       unpinButtons[
+[35m0[39m][33m.[39mfocus()
+[33m;[39m
+     [90m     |[39m         
+              
+[31m[1m^[22m[39m
+     [90m 375 |[39m
+     [90m 376 |[39m       ex
+pect(unpinButtons[[35m0[39m]
+)[33m.[39mtoHaveFocus()[33m
+;[39m
+     [90m 377 |[39m[0m
+
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18758:19
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at warnIfUpdatesNotWrapp
+edWithActDEV (node_modules/rea
+ct-dom/cjs/react-dom-client.de
+velopment.js:18757:9)
+      at 
+scheduleUpdateOnFiber (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:16409:11
+)
+      at 
+dispatchSetStateInternal (node
+_modules/react-dom/cjs/react-d
+om-client.development.js:9170:
+13)
+      at dispatchSetState (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:9127
+:7)
+      at node_modules/@mui/mat
+erial/node/ButtonBase/ButtonBa
+se.js:175:7
+      at node_modules/@mui/uti
+ls/useEventCallback/useEventCa
+llback.js:24:19
+      at executeDispatch (node
+_modules/react-dom/cjs/react-d
+om-client.development.js:19116
+:9)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at processDispatchQueue 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+19166:19)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:19767:9
+      at batchedUpdates$1 (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:3255
+:40)
+      at dispatchEventForPlugi
+nEventSystem (node_modules/rea
+ct-dom/cjs/react-dom-client.de
+velopment.js:19320:7)
+      at dispatchEvent (node_m
+odules/react-dom/cjs/react-dom
+-client.development.js:23585:1
+1)
+      at 
+dispatchDiscreteEvent (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:23553:11
+)
+      at HTMLDivElement.callTh
+eUserObjectsOperation (node_mo
+dules/jsdom/lib/jsdom/living/g
+enerated/EventListener.js:26:3
+0)
+      at 
+innerInvokeEventListeners (nod
+e_modules/jsdom/lib/jsdom/livi
+ng/events/EventTarget-impl.js:
+350:25)
+      at invokeEventListeners 
+(node_modules/jsdom/lib/jsdom/
+living/events/EventTarget-impl
+.js:286:3)
+      at HTMLButtonElementImpl
+._dispatch (node_modules/jsdom
+/lib/jsdom/living/events/Event
+Target-impl.js:233:9)
+      at Object.exports.fireFo
+cusEventWithTargetAdjustment (
+node_modules/jsdom/lib/jsdom/l
+iving/helpers/focusing.js:103:
+10)
+      at 
+HTMLButtonElementImpl.focus (n
+ode_modules/jsdom/lib/jsdom/li
+ving/nodes/HTMLOrSVGElement-im
+pl.js:69:14)
+      at 
+HTMLButtonElement.focus (node_
+modules/jsdom/lib/jsdom/living
+/generated/HTMLElement.js:117:
+34)
+      at Object.focus (__tests
+__/PinnedMessagesPanel.test.js
+:374:23)
+
+    console.error
+      An update to 
+ForwardRef(ButtonBase) inside 
+a test was not wrapped in 
+act(...).
+      
+      When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+      
+      act(() => {
+        /* fire events that 
+update state */
+      });
+      /* assert on the output 
+*/
+      
+      This ensures that 
+you're testing the behavior 
+the user would see in the 
+browser. Learn more at https:/
+/react.dev/link/wrap-tests-wit
+h-act
+
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18758:19
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at warnIfUpdatesNotWrapp
+edWithActDEV (node_modules/rea
+ct-dom/cjs/react-dom-client.de
+velopment.js:18757:9)
+      at 
+scheduleUpdateOnFiber (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:16409:11
+)
+      at 
+dispatchSetStateInternal (node
+_modules/react-dom/cjs/react-d
+om-client.development.js:9170:
+13)
+      at dispatchSetState (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:9127
+:7)
+      at LazyRipple.mount (nod
+e_modules/@mui/material/node/u
+seLazyRipple/useLazyRipple.js:
+55:12)
+      at LazyRipple.pulsate (n
+ode_modules/@mui/material/node
+/useLazyRipple/useLazyRipple.j
+s:77:10)
+      at node_modules/@mui/mat
+erial/node/ButtonBase/ButtonBa
+se.js:143:14
+      at Object.react_stack_bo
+ttom_frame (node_modules/react
+-dom/cjs/react-dom-client.deve
+lopment.js:25989:20)
+      at runWithFiberInDEV (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:874
+:13)
+      at 
+commitHookEffectListMount (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1324
+9:29)
+      at 
+commitHookPassiveMountEffects 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+13336:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1548
+4:13)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1571
+8:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1547
+6:11)
+      at recursivelyTraversePa
+ssiveMountEffects (node_module
+s/react-dom/cjs/react-dom-clie
+nt.development.js:15439:11)
+      at 
+commitPassiveMountOnFiber (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1551
+9:11)
+      at flushPassiveEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8432:9)
+      at flushPendingEffects (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+8358:14)
+      at flushSpawnedWork (nod
+e_modules/react-dom/cjs/react-
+dom-client.development.js:1832
+3:44)
+      at commitRoot (node_modu
+les/react-dom/cjs/react-dom-cl
+ient.development.js:17955:9)
+      at commitRootWhenReady (
+node_modules/react-dom/cjs/rea
+ct-dom-client.development.js:1
+6824:7)
+      at performWorkOnRoot (no
+de_modules/react-dom/cjs/react
+-dom-client.development.js:167
+22:15)
+      at 
+performSyncWorkOnRoot (node_mo
+dules/react-dom/cjs/react-dom-
+client.development.js:18972:7)
+      at 
+flushSyncWorkAcrossRoots_impl 
+(node_modules/react-dom/cjs/re
+act-dom-client.development.js:
+18814:21)
+      at processRootScheduleIn
+Microtask (node_modules/react-
+dom/cjs/react-dom-client.devel
+opment.js:18853:9)
+      at node_modules/react-do
+m/cjs/react-dom-client.develop
+ment.js:18991:13
+      at 
+invokeTheCallbackFunction (nod
+e_modules/jsdom/lib/jsdom/livi
+ng/generated/Function.js:19:26
+)
+      at node_modules/jsdom/li
+b/jsdom/browser/Window.js:554:
+9
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Rendering ΓÇ║ 
+should show empty state when 
+no messages are pinned
+
+    
+TestingLibraryElementError: 
+Unable to find an element by: 
+[data-testid="empty-pinned-sta
+te"]
+
+    Ignored nodes: comments, 
+script, style
+    [36m<body>[39m
+      [36m<div />[39m
+    [36m</body>[39m
+
+    [0m [90m 61 |[39m      
+ )[33m;[39m
+     [90m 62 |[39m
+    [31m[1m>[22m[39m[90m 
+63 |[39m       expect(screen
+[33m.[39mgetByTestId([32m'em
+pty-pinned-state'[39m))[33m.
+[39mtoBeInTheDocument()[33m;
+[39m
+     [90m    |[39m          
+           
+[31m[1m^[22m[39m
+     [90m 64 |[39m       exp
+ect(screen[33m.[39mgetByText
+([35m/no pinned messages/i[3
+9m))[33m.[39mtoBeInTheDocume
+nt()[33m;[39m
+     [90m 65 |[39m     
+})[33m;[39m
+     [90m 66 |[39m[0m
+
+      at 
+Object.getElementError (node_m
+odules/@testing-library/dom/di
+st/config.js:37:19)
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:76:38
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:52:17
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:95:19
+      at Object.getByTestId (_
+_tests__/PinnedMessagesPanel.t
+est.js:63:21)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Message Display 
+ΓÇ║ should display role badge 
+for each message
+
+    
+TestingLibraryElementError: 
+Unable to find an element by: 
+[data-testid="role-badge"]
+
+    Ignored nodes: comments, 
+script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33maria-label[39m
+=[32m"Pinned messages 
+section"[39m
+          [33mclass[39m=[32
+m"MuiPaper-root 
+MuiPaper-elevation 
+MuiPaper-rounded 
+MuiPaper-elevation2 css-1gtchv
+p-MuiPaper-root"[39m
+          
+[33mcss[39m=[32m"[object 
+Object]"[39m
+          [33mdata-testid[39
+m=[32m"pinned-messages-panel"
+[39m
+          [33mrole[39m=[32m
+"region"[39m
+          [33mstyle[39m=[32
+m"--Paper-shadow: 0px 3px 1px 
+-2px rgba(0,0,0,0.2),0px 2px 
+2px 0px rgba(0,0,0,0.14),0px 
+1px 5px 0px 
+rgba(0,0,0,0.12);"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[
+32m"MuiBox-root 
+css-14ugkvz"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=
+[32m"MuiBox-root 
+css-axw7ok"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidd
+en[39m=[32m"true"[39m
+                [33mclass[39
+m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeMedium css-
+42g2fb-MuiSvgIcon-root"[39m
+                [33mdata-test
+id[39m=[32m"PushPinIcon"[39
+m
+                [33mfocusable
+[39m=[32m"false"[39m
+                
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+              [36m>[39m
+                
+[36m<path[39m
+                  
+[33md[39m=[32m"M16 
+9V4h1c.55 0 1-.45 
+1-1s-.45-1-1-1H7c-.55 0-1 
+.45-1 1s.45 1 1 1h1v5c0 
+1.66-1.34 3-3 3v2h5.97v7l1 1 
+1-1v-7H19v-2c-1.66 
+0-3-1.34-3-3"[39m
+                  [33mfill-ru
+le[39m=[32m"evenodd"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<h6[39m
+                [33mclass[39
+m=[32m"MuiTypography-root 
+MuiTypography-subtitle2 css-1b
+decmr-MuiTypography-root"[39m
+              [36m>[39m
+                [0mPinned 
+Messages[0m
+              [36m</h6>[39m
+              [36m<div[39m
+                [33mclass[39
+m=[32m"MuiChip-root 
+MuiChip-filled 
+MuiChip-sizeSmall 
+MuiChip-colorDefault 
+MuiChip-filledDefault 
+css-lcqfe2-MuiChip-root"[39m
+              [36m>[39m
+                
+[36m<span[39m
+                  [33mclass[
+39m=[32m"MuiChip-label 
+MuiChip-labelSmall 
+css-eccknh-MuiChip-label"[39m
+                [36m>[39m
+                  [0m2[0m
+                
+[36m</span>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=
+[32m"MuiBox-root 
+css-171onha"[39m
+            [36m>[39m
+              
+[36m<button[39m
+                [33maria-expa
+nded[39m=[32m"true"[39m
+                [33maria-labe
+l[39m=[32m"Hide pinned 
+messages"[39m
+                [33mclass[39
+m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-eq
+s1gs-MuiButtonBase-root-MuiIco
+nButton-root"[39m
+                [33mdata-test
+id[39m=[32m"toggle-pinned-me
+ssages-button"[39m
+                [33mtabindex
+[39m=[32m"0"[39m
+                
+[33mtitle[39m=[32m"Hide 
+pinned messages"[39m
+                [33mtype[39m
+=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hi
+dden[39m=[32m"true"[39m
+                  [33mclass[
+39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                  [33mdata-te
+stid[39m=[32m"ExpandLessIcon
+"[39m
+                  [33mfocusab
+le[39m=[32m"false"[39m
+                  
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                [36m>[39m
+                  
+[36m<path[39m
+                    
+[33md[39m=[32m"m12 8-6 6 
+1.41 1.41L12 10.83l4.59 
+4.58L18 14z"[39m
+                  [36m/>[39m
+                
+[36m</svg>[39m
+              
+[36m</button>[39m
+              
+[36m<button[39m
+                [33maria-labe
+l[39m=[32m"Clear all pinned 
+messages"[39m
+                [33mclass[39
+m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-ac
+kwrj-MuiButtonBase-root-MuiIco
+nButton-root"[39m
+                [33mdata-test
+id[39m=[32m"clear-all-button
+"[39m
+                [33mtabindex
+[39m=[32m"0"[39m
+                
+[33mtitle[39m=[32m"Clear 
+all pinned messages"[39m
+                [33mtype[39m
+=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hi
+dden[39m=[32m"true"[39m
+                  [33mclass[
+39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                  [33mdata-te
+stid[39m=[32m"ClearAllIcon"
+[39m
+                  [33mfocusab
+le[39m=[32m"false"[39m
+                  
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                [36m>[39m
+                  
+[36m<path[39m
+                    
+[33md[39m=[32m"M5 
+13h14v-2H5zm-2 4h14v-2H3zM7 
+7v2h14V7z"[39m
+                  [36m/>[39m
+                
+[36m</svg>[39m
+              
+[36m</button>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[
+32m"MuiBox-root 
+css-2y7tht"[39m
+            [33mdata-testid[
+39m=[32m"pinned-messages-scro
+ll-container"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=
+[32m"MuiList-root 
+MuiList-padding 
+css-19228fx-MuiList-root"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39
+m=[32m"MuiListItem-root 
+MuiListItem-padding css-f87sds
+-MuiListItem-root"[39m
+                
+[33mcss[39m=[32m"[object 
+Object]"[39m
+                [33mdata-test
+id[39m=[32m"pinned-message-i
+tem"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[
+39m=[32m"MuiBox-root 
+css-1m2pqj2"[39m
+                  [33mrole[3
+9m=[32m"button"[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                [36m>[39m
+                  
+[36m<div[39m
+                    [33mclass
+[39m=[32m"MuiBox-root 
+css-1fjtzvx"[39m
+                  [36m>[39m
+                    
+[36m<span[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-caption css-1
+8652jd-MuiTypography-root"[39
+m
+                    
+[36m>[39m
+                      
+[0mAnswer[0m
+                    
+[36m</span>[39m
+                    
+[36m<p[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-body2 css-bkh
+ch5-MuiTypography-root"[39m
+                    
+[36m>[39m
+                      
+[0mWhat are the admission 
+requirements?[0m
+                    
+[36m</p>[39m
+                  
+[36m</div>[39m
+                
+[36m</div>[39m
+                
+[36m<button[39m
+                  [33maria-la
+bel[39m=[32m"Unpin message: 
+What are the admission 
+require..."[39m
+                  [33mclass[
+39m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-1m
+zkya7-MuiButtonBase-root-MuiIc
+onButton-root"[39m
+                  [33mdata-te
+stid[39m=[32m"unpin-button"
+[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                  
+[33mtitle[39m=[32m"Unpin 
+message"[39m
+                  [33mtype[3
+9m=[32m"button"[39m
+                [36m>[39m
+                  
+[36m<svg[39m
+                    [33maria-
+hidden[39m=[32m"true"[39m
+                    [33mclass
+[39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                    [33mdata-
+testid[39m=[32m"CloseIcon"[
+39m
+                    [33mfocus
+able[39m=[32m"false"[39m
+                    
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                  [36m>[39m
+                    
+[36m<path[39m
+                      
+[33md[39m=[32m"M19 6.41 
+17.59 5 12 10.59 6.41 5 5 
+6.41 10.59 12 5 17.59 6.41 19 
+12 13.41 17.59 19 19 17.59 
+13.41 12z"[39m
+                    
+[36m/>[39m
+                  
+[36m</svg>[39m
+                
+[36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39
+m=[32m"MuiListItem-root 
+MuiListItem-padding css-f87sds
+-MuiListItem-root"[39m
+                
+[33mcss[39m=[32m"[object 
+Object]"[39m
+                [33mdata-test
+id[39m=[32m"pinned-message-i
+tem"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[
+39m=[32m"MuiBox-root 
+css-1m2pqj2"[39m
+                  [33mrole[3
+9m=[32m"button"[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                [36m>[39m
+                  
+[36m<div[39m
+                    [33mclass
+[39m=[32m"MuiBox-root 
+css-1fjtzvx"[39m
+                  [36m>[39m
+                    
+[36m<span[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-caption css-1
+8652jd-MuiTypography-root"[39
+m
+                    
+[36m>[39m
+                      
+[0mAnswer[0m
+                    
+[36m</span>[39m
+                    
+[36m<p[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-body2 css-bkh
+ch5-MuiTypography-root"[39m
+                    
+[36m>[39m
+                      
+[0mHigh school diploma or 
+equivalent is required...[0m
+                    
+[36m</p>[39m
+                  
+[36m</div>[39m
+                
+[36m</div>[39m
+                
+[36m<button[39m
+                  [33maria-la
+bel[39m=[32m"Unpin message: 
+High school diploma or 
+equival..."[39m
+                  [33mclass[
+39m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-1m
+zkya7-MuiButtonBase-root-MuiIc
+onButton-root"[39m
+                  [33mdata-te
+stid[39m=[32m"unpin-button"
+[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                  
+[33mtitle[39m=[32m"Unpin 
+message"[39m
+                  [33mtype[3
+9m=[32m"button"[39m
+                [36m>[39m
+                  
+[36m<svg[39m
+                    [33maria-
+hidden[39m=[32m"true"[39m
+                    [33mclass
+[39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                    [33mdata-
+testid[39m=[32m"CloseIcon"[
+39m
+                    [33mfocus
+able[39m=[32m"false"[39m
+                    
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                  [36m>[39m
+                    
+[36m<path[39m
+                      
+[33md[39m=[32m"M19 6.41 
+17.59 5 12 10.59 6.41 5 5 
+6.41 10.59 12 5 17.59 6.41 19 
+12 13.41 17.59 19 19 17.59 
+13.41 12z"[39m
+                    
+[36m/>[39m
+                  
+[36m</svg>[39m
+                
+[36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+    [0m [90m 102 |[39m     
+  )[33m;[39m
+     [90m 103 |[39m
+    [31m[1m>[22m[39m[90m 
+104 |[39m       
+[36mconst[39m roleBadges 
+[33m=[39m screen[33m.[39mg
+etAllByTestId([32m'role-badge
+'[39m)[33m;[39m
+     [90m     |[39m         
+                        
+[31m[1m^[22m[39m
+     [90m 105 |[39m       ex
+pect(roleBadges[33m.[39mleng
+th)[33m.[39mtoBe([35m2[39m
+)[33m;[39m
+     [90m 106 |[39m       ex
+pect(screen[33m.[39mgetByTex
+t([32m'user'[39m))[33m.[39
+mtoBeInTheDocument()[33m;[39
+m
+     [90m 107 |[39m       ex
+pect(screen[33m.[39mgetByTex
+t([32m'assistant'[39m))[33m
+.[39mtoBeInTheDocument()[33m
+;[39m[0m
+
+      at 
+Object.getElementError (node_m
+odules/@testing-library/dom/di
+st/config.js:37:19)
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:76:38
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:109:15
+      at 
+Object.getAllByTestId (__tests
+__/PinnedMessagesPanel.test.js
+:104:33)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Message Display 
+ΓÇ║ should truncate long 
+messages with ellipsis
+
+    expect(received).toBeLessT
+hanOrEqual(expected)
+
+    Expected: <= 103
+    Received:    109
+
+    [0m [90m 126 |[39m
+     [90m 127 |[39m       
+[36mconst[39m displayedText 
+[33m=[39m screen[33m.[39mg
+etByTestId([32m'pinned-messag
+e-item'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 
+128 |[39m       expect(displa
+yedText[33m.[39mtextContent
+[33m.[39mlength)[33m.[39mto
+BeLessThanOrEqual([35m103[39
+m)[33m;[39m [90m// 100 + 
+'...'[39m
+     [90m     |[39m         
+                              
+         [31m[1m^[22m[39m
+     [90m 129 |[39m     
+})[33m;[39m
+     [90m 130 |[39m   
+})[33m;[39m
+     [90m 131 |[39m[0m
+
+      at 
+Object.toBeLessThanOrEqual (__
+tests__/PinnedMessagesPanel.te
+st.js:128:48)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Visual 
+Highlighting ΓÇ║ should apply 
+visual styling to pinned 
+messages
+
+    expect(element).toHaveClas
+s("pinned-panel-container")
+
+    Expected the element to 
+have class:
+      pinned-panel-container
+    Received:
+      MuiPaper-root 
+MuiPaper-elevation 
+MuiPaper-rounded 
+MuiPaper-elevation2 
+css-1gtchvp-MuiPaper-root
+
+    [0m [90m 141 |[39m
+     [90m 142 |[39m       
+[36mconst[39m 
+panelContainer [33m=[39m scr
+een[33m.[39mgetByTestId([32
+m'pinned-messages-panel'[39m)
+[33m;[39m
+    [31m[1m>[22m[39m[90m 
+143 |[39m       expect(panelC
+ontainer)[33m.[39mtoHaveClas
+s([32m'pinned-panel-container
+'[39m)[33m;[39m
+     [90m     |[39m         
+                     
+[31m[1m^[22m[39m
+     [90m 144 |[39m     
+})[33m;[39m
+     [90m 145 |[39m
+     [90m 146 |[39m     
+test([32m'should highlight 
+pinned message items 
+visually'[39m[33m,[39m () 
+[33m=>[39m {[0m
+
+      at Object.toHaveClass (_
+_tests__/PinnedMessagesPanel.t
+est.js:143:30)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Visual 
+Highlighting ΓÇ║ should 
+highlight pinned message 
+items visually
+
+    expect(element).toHaveClas
+s("pinned-message-highlight")
+
+    Expected the element to 
+have class:
+      pinned-message-highlight
+    Received:
+      MuiListItem-root 
+MuiListItem-padding 
+css-f87sds-MuiListItem-root
+
+    [0m [90m 155 |[39m     
+  [36mconst[39m pinnedItems 
+[33m=[39m screen[33m.[39mg
+etAllByTestId([32m'pinned-mes
+sage-item'[39m)[33m;[39m
+     [90m 156 |[39m       pi
+nnedItems[33m.[39mforEach(it
+em [33m=>[39m {
+    [31m[1m>[22m[39m[90m 
+157 |[39m         expect(item
+)[33m.[39mtoHaveClass([32m'
+pinned-message-highlight'[39m
+)[33m;[39m
+     [90m     |[39m         
+             
+[31m[1m^[22m[39m
+     [90m 158 |[39m       
+})[33m;[39m
+     [90m 159 |[39m     
+})[33m;[39m
+     [90m 160 |[39m[0m
+
+      at toHaveClass (__tests_
+_/PinnedMessagesPanel.test.js:
+157:22)
+          at Array.forEach 
+(<anonymous>)
+      at Object.forEach (__tes
+ts__/PinnedMessagesPanel.test.
+js:156:19)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Visual 
+Highlighting ΓÇ║ should show 
+pin icon to indicate messages 
+are pinned
+
+    
+TestingLibraryElementError: 
+Unable to find an element by: 
+[data-testid="pin-icon"]
+
+    Ignored nodes: comments, 
+script, style
+    [36m<body>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33maria-label[39m
+=[32m"Pinned messages 
+section"[39m
+          [33mclass[39m=[32
+m"MuiPaper-root 
+MuiPaper-elevation 
+MuiPaper-rounded 
+MuiPaper-elevation2 css-1gtchv
+p-MuiPaper-root"[39m
+          
+[33mcss[39m=[32m"[object 
+Object]"[39m
+          [33mdata-testid[39
+m=[32m"pinned-messages-panel"
+[39m
+          [33mrole[39m=[32m
+"region"[39m
+          [33mstyle[39m=[32
+m"--Paper-shadow: 0px 3px 1px 
+-2px rgba(0,0,0,0.2),0px 2px 
+2px 0px rgba(0,0,0,0.14),0px 
+1px 5px 0px 
+rgba(0,0,0,0.12);"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[
+32m"MuiBox-root 
+css-14ugkvz"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=
+[32m"MuiBox-root 
+css-axw7ok"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidd
+en[39m=[32m"true"[39m
+                [33mclass[39
+m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeMedium css-
+42g2fb-MuiSvgIcon-root"[39m
+                [33mdata-test
+id[39m=[32m"PushPinIcon"[39
+m
+                [33mfocusable
+[39m=[32m"false"[39m
+                
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+              [36m>[39m
+                
+[36m<path[39m
+                  
+[33md[39m=[32m"M16 
+9V4h1c.55 0 1-.45 
+1-1s-.45-1-1-1H7c-.55 0-1 
+.45-1 1s.45 1 1 1h1v5c0 
+1.66-1.34 3-3 3v2h5.97v7l1 1 
+1-1v-7H19v-2c-1.66 
+0-3-1.34-3-3"[39m
+                  [33mfill-ru
+le[39m=[32m"evenodd"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<h6[39m
+                [33mclass[39
+m=[32m"MuiTypography-root 
+MuiTypography-subtitle2 css-1b
+decmr-MuiTypography-root"[39m
+              [36m>[39m
+                [0mPinned 
+Messages[0m
+              [36m</h6>[39m
+              [36m<div[39m
+                [33mclass[39
+m=[32m"MuiChip-root 
+MuiChip-filled 
+MuiChip-sizeSmall 
+MuiChip-colorDefault 
+MuiChip-filledDefault 
+css-lcqfe2-MuiChip-root"[39m
+              [36m>[39m
+                
+[36m<span[39m
+                  [33mclass[
+39m=[32m"MuiChip-label 
+MuiChip-labelSmall 
+css-eccknh-MuiChip-label"[39m
+                [36m>[39m
+                  [0m2[0m
+                
+[36m</span>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=
+[32m"MuiBox-root 
+css-171onha"[39m
+            [36m>[39m
+              
+[36m<button[39m
+                [33maria-expa
+nded[39m=[32m"true"[39m
+                [33maria-labe
+l[39m=[32m"Hide pinned 
+messages"[39m
+                [33mclass[39
+m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-eq
+s1gs-MuiButtonBase-root-MuiIco
+nButton-root"[39m
+                [33mdata-test
+id[39m=[32m"toggle-pinned-me
+ssages-button"[39m
+                [33mtabindex
+[39m=[32m"0"[39m
+                
+[33mtitle[39m=[32m"Hide 
+pinned messages"[39m
+                [33mtype[39m
+=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hi
+dden[39m=[32m"true"[39m
+                  [33mclass[
+39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                  [33mdata-te
+stid[39m=[32m"ExpandLessIcon
+"[39m
+                  [33mfocusab
+le[39m=[32m"false"[39m
+                  
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                [36m>[39m
+                  
+[36m<path[39m
+                    
+[33md[39m=[32m"m12 8-6 6 
+1.41 1.41L12 10.83l4.59 
+4.58L18 14z"[39m
+                  [36m/>[39m
+                
+[36m</svg>[39m
+              
+[36m</button>[39m
+              
+[36m<button[39m
+                [33maria-labe
+l[39m=[32m"Clear all pinned 
+messages"[39m
+                [33mclass[39
+m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-ac
+kwrj-MuiButtonBase-root-MuiIco
+nButton-root"[39m
+                [33mdata-test
+id[39m=[32m"clear-all-button
+"[39m
+                [33mtabindex
+[39m=[32m"0"[39m
+                
+[33mtitle[39m=[32m"Clear 
+all pinned messages"[39m
+                [33mtype[39m
+=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hi
+dden[39m=[32m"true"[39m
+                  [33mclass[
+39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                  [33mdata-te
+stid[39m=[32m"ClearAllIcon"
+[39m
+                  [33mfocusab
+le[39m=[32m"false"[39m
+                  
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                [36m>[39m
+                  
+[36m<path[39m
+                    
+[33md[39m=[32m"M5 
+13h14v-2H5zm-2 4h14v-2H3zM7 
+7v2h14V7z"[39m
+                  [36m/>[39m
+                
+[36m</svg>[39m
+              
+[36m</button>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[
+32m"MuiBox-root 
+css-2y7tht"[39m
+            [33mdata-testid[
+39m=[32m"pinned-messages-scro
+ll-container"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=
+[32m"MuiList-root 
+MuiList-padding 
+css-19228fx-MuiList-root"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39
+m=[32m"MuiListItem-root 
+MuiListItem-padding css-f87sds
+-MuiListItem-root"[39m
+                
+[33mcss[39m=[32m"[object 
+Object]"[39m
+                [33mdata-test
+id[39m=[32m"pinned-message-i
+tem"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[
+39m=[32m"MuiBox-root 
+css-1m2pqj2"[39m
+                  [33mrole[3
+9m=[32m"button"[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                [36m>[39m
+                  
+[36m<div[39m
+                    [33mclass
+[39m=[32m"MuiBox-root 
+css-1fjtzvx"[39m
+                  [36m>[39m
+                    
+[36m<span[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-caption css-1
+8652jd-MuiTypography-root"[39
+m
+                    
+[36m>[39m
+                      
+[0mAnswer[0m
+                    
+[36m</span>[39m
+                    
+[36m<p[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-body2 css-bkh
+ch5-MuiTypography-root"[39m
+                    
+[36m>[39m
+                      
+[0mWhat are the admission 
+requirements?[0m
+                    
+[36m</p>[39m
+                  
+[36m</div>[39m
+                
+[36m</div>[39m
+                
+[36m<button[39m
+                  [33maria-la
+bel[39m=[32m"Unpin message: 
+What are the admission 
+require..."[39m
+                  [33mclass[
+39m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-1m
+zkya7-MuiButtonBase-root-MuiIc
+onButton-root"[39m
+                  [33mdata-te
+stid[39m=[32m"unpin-button"
+[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                  
+[33mtitle[39m=[32m"Unpin 
+message"[39m
+                  [33mtype[3
+9m=[32m"button"[39m
+                [36m>[39m
+                  
+[36m<svg[39m
+                    [33maria-
+hidden[39m=[32m"true"[39m
+                    [33mclass
+[39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                    [33mdata-
+testid[39m=[32m"CloseIcon"[
+39m
+                    [33mfocus
+able[39m=[32m"false"[39m
+                    
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                  [36m>[39m
+                    
+[36m<path[39m
+                      
+[33md[39m=[32m"M19 6.41 
+17.59 5 12 10.59 6.41 5 5 
+6.41 10.59 12 5 17.59 6.41 19 
+12 13.41 17.59 19 19 17.59 
+13.41 12z"[39m
+                    
+[36m/>[39m
+                  
+[36m</svg>[39m
+                
+[36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39
+m=[32m"MuiListItem-root 
+MuiListItem-padding css-f87sds
+-MuiListItem-root"[39m
+                
+[33mcss[39m=[32m"[object 
+Object]"[39m
+                [33mdata-test
+id[39m=[32m"pinned-message-i
+tem"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[
+39m=[32m"MuiBox-root 
+css-1m2pqj2"[39m
+                  [33mrole[3
+9m=[32m"button"[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                [36m>[39m
+                  
+[36m<div[39m
+                    [33mclass
+[39m=[32m"MuiBox-root 
+css-1fjtzvx"[39m
+                  [36m>[39m
+                    
+[36m<span[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-caption css-1
+8652jd-MuiTypography-root"[39
+m
+                    
+[36m>[39m
+                      
+[0mAnswer[0m
+                    
+[36m</span>[39m
+                    
+[36m<p[39m
+                      [33mcla
+ss[39m=[32m"MuiTypography-ro
+ot MuiTypography-body2 css-bkh
+ch5-MuiTypography-root"[39m
+                    
+[36m>[39m
+                      
+[0mHigh school diploma or 
+equivalent is required...[0m
+                    
+[36m</p>[39m
+                  
+[36m</div>[39m
+                
+[36m</div>[39m
+                
+[36m<button[39m
+                  [33maria-la
+bel[39m=[32m"Unpin message: 
+High school diploma or 
+equival..."[39m
+                  [33mclass[
+39m=[32m"MuiButtonBase-root 
+MuiIconButton-root 
+MuiIconButton-sizeSmall css-1m
+zkya7-MuiButtonBase-root-MuiIc
+onButton-root"[39m
+                  [33mdata-te
+stid[39m=[32m"unpin-button"
+[39m
+                  [33mtabinde
+x[39m=[32m"0"[39m
+                  
+[33mtitle[39m=[32m"Unpin 
+message"[39m
+                  [33mtype[3
+9m=[32m"button"[39m
+                [36m>[39m
+                  
+[36m<svg[39m
+                    [33maria-
+hidden[39m=[32m"true"[39m
+                    [33mclass
+[39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-1
+20dh41-MuiSvgIcon-root"[39m
+                    [33mdata-
+testid[39m=[32m"CloseIcon"[
+39m
+                    [33mfocus
+able[39m=[32m"false"[39m
+                    
+[33mviewBox[39m=[32m"0 0 
+24 24"[39m
+                  [36m>[39m
+                    
+[36m<path[39m
+                      
+[33md[39m=[32m"M19 6.41 
+17.59 5 12 10.59 6.41 5 5 
+6.41 10.59 12 5 17.59 6.41 19 
+12 13.41 17.59 19 19 17.59 
+13.41 12z"[39m
+                    
+[36m/>[39m
+                  
+[36m</svg>[39m
+                
+[36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</body>[39m
+
+    [0m [90m 168 |[39m     
+  )[33m;[39m
+     [90m 169 |[39m
+    [31m[1m>[22m[39m[90m 
+170 |[39m       
+[36mconst[39m pinIcons 
+[33m=[39m screen[33m.[39mg
+etAllByTestId([32m'pin-icon'
+[39m)[33m;[39m
+     [90m     |[39m         
+                      
+[31m[1m^[22m[39m
+     [90m 171 |[39m       ex
+pect(pinIcons[33m.[39mlength
+)[33m.[39mtoBe(mockMessages
+[33m.[39mlength)[33m;[39m
+     [90m 172 |[39m     
+})[33m;[39m
+     [90m 173 |[39m[0m
+
+      at 
+Object.getElementError (node_m
+odules/@testing-library/dom/di
+st/config.js:37:19)
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:76:38
+      at node_modules/@testing
+-library/dom/dist/query-helper
+s.js:109:15
+      at 
+Object.getAllByTestId (__tests
+__/PinnedMessagesPanel.test.js
+:170:31)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Clear All 
+Button ΓÇ║ should call 
+onClearAll handler when clear 
+all button is clicked
+
+    expect(jest.fn()).toHaveBe
+enCalledTimes(expected)
+
+    Expected number of calls: 
+1
+    Received number of calls: 
+0
+
+    [0m [90m 272 |[39m     
+  fireEvent[33m.[39mclick(cl
+earAllButton)[33m;[39m
+     [90m 273 |[39m
+    [31m[1m>[22m[39m[90m 
+274 |[39m       expect(mockHa
+ndlers[33m.[39monClearAll)[
+33m.[39mtoHaveBeenCalledTimes
+([35m1[39m)[33m;[39m
+     [90m     |[39m         
+                              
+[31m[1m^[22m[39m
+     [90m 275 |[39m     
+})[33m;[39m
+     [90m 276 |[39m   
+})[33m;[39m
+     [90m 277 |[39m[0m
+
+      at 
+Object.toHaveBeenCalledTimes (
+__tests__/PinnedMessagesPanel.
+test.js:274:39)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Responsiveness 
+ΓÇ║ should render correctly 
+on small screens
+
+    expect(element).toHaveClas
+s("compact-panel")
+
+    Expected the element to 
+have class:
+      compact-panel
+    Received:
+      MuiPaper-root 
+MuiPaper-elevation 
+MuiPaper-rounded 
+MuiPaper-elevation2 
+css-1gtchvp-MuiPaper-root
+
+    [0m [90m 306 |[39m
+     [90m 307 |[39m       
+[36mconst[39m panel 
+[33m=[39m screen[33m.[39mg
+etByTestId([32m'pinned-messag
+es-panel'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 
+308 |[39m       expect(panel)
+[33m.[39mtoHaveClass([32m'c
+ompact-panel'[39m)[33m;[39m
+     [90m     |[39m         
+            
+[31m[1m^[22m[39m
+     [90m 309 |[39m     
+})[33m;[39m
+     [90m 310 |[39m
+     [90m 311 |[39m     
+test([32m'should be 
+scrollable when many messages 
+are pinned'[39m[33m,[39m 
+() [33m=>[39m {[0m
+
+      at Object.toHaveClass (_
+_tests__/PinnedMessagesPanel.t
+est.js:308:21)
+
+  ΓùÅ PinnedMessagesPanel 
+Component ΓÇ║ Accessibility 
+ΓÇ║ should support keyboard 
+navigation
+
+    expect(jest.fn()).toHaveBe
+enCalled()
+
+    Expected number of calls: 
+>= 1
+    Received number of calls: 
+   0
+
+    [0m [90m 377 |[39m
+     [90m 378 |[39m       fi
+reEvent[33m.[39mkeyDown(unpi
+nButtons[[35m0[39m][33m,[3
+9m { key[33m:[39m 
+[32m'Enter'[39m[33m,[39m 
+code[33m:[39m 
+[32m'Enter'[39m 
+})[33m;[39m
+    [31m[1m>[22m[39m[90m 
+379 |[39m       expect(mockHa
+ndlers[33m.[39monUnpin)[33m
+.[39mtoHaveBeenCalled()[33m;
+[39m
+     [90m     |[39m         
+                           
+[31m[1m^[22m[39m
+     [90m 380 |[39m     
+})[33m;[39m
+     [90m 381 |[39m   
+})[33m;[39m
+     [90m 382 |[39m 
+})[33m;[39m[0m
+
+      at 
+Object.toHaveBeenCalled (__tes
+ts__/PinnedMessagesPanel.test.
+js:379:36)
+
+Test Suites: 2 failed, 2 
+passed, 4 total
+Tests:       22 failed, 47 
+passed, 69 total
+Snapshots:   0 total
+Time:        2.613 s
+Ran all test suites matching 
+/__tests__/i.
