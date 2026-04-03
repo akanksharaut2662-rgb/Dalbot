@@ -47,172 +47,167 @@ Key Features
 | Component | Directory | Description |
 |-----------|-----------|-------------|
 | **Frontend** | `frontend/` | Next.js 15 chat UI with MUI, admin panel, theme toggle |
-| **Backend API** | `api/` | FastAPI server: chat, crawler, support, file upload endpoints |
-| **Agent** | `agent/` | RAG engine: semantic search, embeddings, LLM chat |
+| **API Composition** | `api/` | FastAPI app factory, middleware, and router registration |
+| **API Layer** | `app_api/` | HTTP routes, shared models/utilities, background jobs |
+| **Agent** | `agent/` | Chat orchestration (builds replies using RAG + LLM) |
+| **RAG** | `rag/` | Semantic search and text embeddings service |
+| **LLM** | `llm/` | LLM client (Ollama) and prompt builder |
 | **Data Collector** | `data_collector/` | Web crawler, file download/extract/store pipeline |
 | **Database** | `database/` | MySQL schema, connection helper, migrations |
 | **Browser Extension** | `browser-extension/` | Chrome/Edge Manifest V3 popup chatbot |
+| **Backend** | `backend/` | DalOnline navigation knowledge and additional tests |
 | **Scripts** | `scripts/` | Maintenance utilities for backfilling embeddings and chunks |
 | **Tests** | `test/` | Unit and integration tests (Python + JS) |
 
 ---
 
+---
+
 ## Build & Deployment
+
+This section provides step-by-step instructions to get DalBot running on your system. For the most reliable experience, we recommend **Option A (Docker)**.
 
 ### Prerequisites
 
-- Python 3.11+
-- Node.js 20+
-- Docker & Docker Compose (for containerised deployment)
-- MySQL 8.x (provided by course infrastructure, or local)
-- Ollama (LLM runtime)
+Before you begin, ensure you have the following installed:
 
-> For the full list of Python and JavaScript dependencies, see [docs/dependencies.md](docs/dependencies.md).
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Recommended for easiest setup)
+- [Python 3.11+](https://www.python.org/downloads/)
+- [Node.js 20+](https://nodejs.org/en/download/)
+- [Ollama](https://ollama.com/) (Local LLM runtime)
+- [MySQL 8.x](https://dev.mysql.com/downloads/installer/) (Or use the provided course host)
+
+> [!TIP]
+> For a full list of dependencies, see [docs/dependencies.md](docs/dependencies.md).
 
 ---
 
-### Option A - Local Development (Without Docker)
+### Option A - Quick Start (Docker Compose)
 
-#### 1. Clone & Configure
+This is the fastest method. It starts the **Ollama** engine, the **FastAPI Backend**, and the **Next.js Frontend** simultaneously.
 
+#### 1. Setup Environment
+Create a `.env` file in the root directory (see the [Environment Variables](#-environment-variables) section below for values).
+
+#### 2. Launch Services
+```bash
+docker-compose up --build -d
+```
+
+#### 3. Initialize the AI Model
+DalBot requires the `phi3` model. Run this command to pull it into the running container:
+```bash
+docker exec -it dal_ollama ollama pull phi3
+```
+
+#### 4. Seed Initial Knowledge (Mandatory)
+The database starts empty. Run this script to import Dalhousie course data into your database:
+```bash
+python scripts/import_json_and_chunk_pages.py
+```
+
+---
+
+### Option B - Local Development (Manual Setup)
+
+#### 1. Clone & Env
 ```bash
 git clone https://git.cs.dal.ca/courses/2026-winter/csci-5308/group03.git
 cd group03
+# Create .env based on the template below
 ```
 
-Create a `.env` file in the project root:
-
-```env
-DB_HOST=<your-db-host>
-DB_PORT=3306
-DB_USER=<your-db-user>
-DB_PASSWORD=<your-db-password>
-DB_NAME=<your-db-name>
-OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=phi3
-```
-
-#### 2. Backend Setup
-
+#### 2. Backend & Database
 ```bash
+# Setup Python Environment
 python -m venv .venv
-
-# Windows (PowerShell)
-.\.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-
+.\.venv\Scripts\Activate.ps1   # Windows
+source .venv/bin/activate       # macOS/Linux
 pip install -r requirements.txt
+
+# Initialize Database Schema
+# (Replace placeholders with your .env credentials)
+mysql -h <DB_HOST> -u <DB_USER> -p <DB_NAME> < database/create_tables.sql
 ```
 
-#### 3. Database Setup
-
+#### 3. AI engine (Ollama)
 ```bash
-mysql -u <DB_USER> -p <DB_NAME> < database/create_tables.sql
+ollama serve           # Start the engine
+ollama pull phi3       # Download the model
 ```
 
-#### 4. Start Ollama & Pull Model
-
+#### 4. Seed Data & Run
 ```bash
-ollama serve
-ollama pull phi3
-```
+# Import the initial Dalhousie knowledge base
+python scripts/import_json_and_chunk_pages.py
 
-#### 5. Start Backend
-
-```bash
+# Launch the Backend
 uvicorn api.main:app --reload --port 8000
 ```
 
-The API will be available at `http://localhost:8000`.
-
-#### 6. Start Frontend
-
+#### 5. Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The UI will be available at `http://localhost:3000`.
+---
+
+### Environment Variables
+
+Create a `.env` file in the project root with these exact keys:
+
+| Key | Description | Default / Example |
+|-----|-------------|-------------------|
+| `DB_HOST` | Database server address | `db-5308.cs.dal.ca` |
+| `DB_PORT` | MySQL port | `3306` |
+| `DB_USER` | MySQL username | `CSCI5308_4_DEVINT_USER` |
+| `DB_PASSWORD` | MySQL password | *(Provided by course)* |
+| `DB_NAME` | MySQL database name | `CSCI5308_4_DEVINT` |
+| `ADMIN_KEY` | Key for triggering crawls | `your_secret_admin_key` |
+| `OLLAMA_HOST` | Ollama API endpoint | `http://localhost:11434` |
+| `OLLAMA_MODEL` | AI model to use | `phi3` |
 
 ---
 
-### Option B - Docker Compose
+### Post-Setup Verification
 
-This starts all three services (Ollama, Backend, Frontend) together.
+Once everything is started, you can verify the system at these locations:
 
-```bash
-docker-compose build --no-cache
-docker-compose up
-```
-
-| Service | Container | Port | Description |
-|---------|-----------|------|-------------|
-| Ollama | `dal_ollama` | `11434` | LLM runtime (auto-downloads models) |
-| Backend | `dal_backend` | `8000` | FastAPI server |
-| Frontend | `dal_frontend` | `3000` | Next.js UI |
-
-To stop:
-
-```bash
-docker-compose down
-```
-
-To rebuild after code changes:
-
-```bash
-docker-compose up --build
-```
-
-> **Note:** The `.env` file is automatically loaded by the backend container. The frontend connects to the backend via the internal Docker network (`http://backend:8000`).
+1.  **Chat Interface**: [http://localhost:3000](http://localhost:3000)
+    *   *Test Query:* "What are the graduate requirements for Computer Science?"
+2.  **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs) (Interactive Swagger UI)
+3.  **Admin / Crawler Stats**: Go to [http://localhost:3000](http://localhost:3000) and click the **Admin** or **Crawler** tabs. (Requires your `ADMIN_KEY`).
 
 ---
 
-### Option C - Dalhousie VM Deployment
+### Troubleshooting
 
-#### 1. SSH into the VM
+| Issue | Solution |
+|-------|----------|
+| **"Could not connect to LLM"** | Ensure `ollama serve` is running and you have run `ollama pull phi3`. |
+| **"Empty search results"** | Ensure you have run `python scripts/import_json_and_chunk_pages.py` to seed the database. |
+| **"Access Denied for user..."** | Double-check your `.env` database credentials and ensures your IP is whitelisted (if using Dal infrastructure). |
+| **"Port X already in use"** | Change the port in `docker-compose.yml` or stop the conflicting service. |
 
+---
+
+### Dalhousie VM Deployment (Standard Production)
+
+#### 1. SSH & Pull
 ```bash
 ssh student@csci5308-vm4.research.cs.dal.ca
+cd /path/to/group03 && git pull origin main
 ```
 
-#### 2. Clone / Pull Latest Code
-
+#### 2. Run with Docker Compose
 ```bash
-cd /path/to/group03
-git pull origin main
+docker-compose up -d --build
+# Then follow the Docker steps for pulling the model and seeding data
 ```
 
-#### 3. Set Up the Database
-
-```bash
-mysql -u CSCI5308_4_DEVINT_USER -p CSCI5308_4_DEVINT
-```
-
-```sql
-USE CSCI5308_4_DEVINT;
-SOURCE database/create_tables.sql;
-```
-
-#### 4. Install Dependencies & Run
-
-```bash
-# Backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn api.main:app --host 0.0.0.0 --port 8000 &
-
-# Frontend
-cd frontend
-npm install
-npm run build
-npm start &
-```
-
-Alternatively, use Docker Compose on the VM:
+---
 
 ```bash
 docker-compose up --build -d
@@ -227,12 +222,12 @@ Detailed documentation is available in the [`docs/`](docs/) folder:
 | Document | Description |
 |----------|-------------|
 | [Dependencies](docs/dependencies.md) | Full list of Python and Node.js dependencies with descriptions |
-| [Usage Scenarios](docs/usage-scenarios.md) | End-to-end user and admin workflows |
-| [Design Principles](docs/design-principles.md) | SOLID principles, LCOM metrics, design smell analysis |
-| [TDD](docs/tdd.md) | Test-Driven Development process with commit hashes |
-| [Testing](docs/testing.md) | How to run all test suites |
+| [Usage Scenarios](docs/UsageScenarios.md) | End-to-end user and admin workflows |
+| [Design Principles](docs/DesignPrinciples.md) | SOLID principles, LCOM metrics, design smell analysis |
+| [TDD & Testing](docs/TDD%20and%20Testing.md) | TDD process, commit hashes, test suite overview, and how to run tests |
 | [Architectural Decisions](docs/architectural-decisions.md) | Key technical decisions and rationale |
 | [Project Flow](docs/PROJECT_FLOW.md) | Full dependency hierarchy and request flow |
+| [Refactoring Records](docs/REFACTORING_README.md) | Design and implementation smell remediation log |
 
 ---
 
@@ -240,21 +235,33 @@ Detailed documentation is available in the [`docs/`](docs/) folder:
 
 ```
 group03/
-├── api/                    # FastAPI backend (chat, crawler, support, file upload)
-├── agent/                  # RAG engine (semantic search, embeddings, chat engine)
-├── backend/                # Knowledge files and backend-specific tests
-├── browser-extension/      # Chrome/Edge popup extension
+├── api/                    # FastAPI app factory and router registration
+├── app_api/                # HTTP routes, shared models/utilities, background jobs
+│   ├── core/               #   Shared Pydantic models and helper functions
+│   ├── jobs/               #   Background scheduler (weekly auto-refresh)
+│   ├── routes/             #   Endpoint routers (chat, crawler, support, suggestions)
+│   └── tasks/              #   Background scraping task logic
+├── agent/                  # Chat orchestration (combines RAG + LLM into replies)
+├── rag/                    # Semantic search and text embedding service
+├── llm/                    # LLM client (Ollama) and prompt builder
+├── backend/                # DalOnline navigation knowledge and additional tests
+├── browser-extension/      # Chrome/Edge Manifest V3 popup extension
 ├── data_collector/         # Web crawler, file processing pipeline
-├── database/               # MySQL schema, connection, migrations
+│   ├── crawler/            #   Site scraping and link extraction
+│   ├── file_processing/    #   Download, extract, clean document files
+│   ├── link_management/    #   File link deduplication
+│   ├── persistence/        #   Database storage (pages and files)
+│   └── pipelines/          #   High-level file processing orchestration
+├── database/               # MySQL schema, connection helper, migrations
 ├── docs/                   # Project documentation
-├── frontend/               # Next.js chat UI
+├── frontend/               # Next.js 15 chat UI with MUI
 ├── scripts/                # Data backfill and import utilities
 ├── test/                   # Unit and integration tests
 ├── .gitlab-ci.yml          # CI/CD pipeline configuration
 ├── Dockerfile              # Backend Docker image
 ├── docker-compose.yml      # Multi-service orchestration
 ├── requirements.txt        # Python dependencies
-└── README.md               # Project Information
+└── README.md               # Project documentation
 ```
 
 ---

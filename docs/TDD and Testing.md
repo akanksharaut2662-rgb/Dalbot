@@ -34,7 +34,7 @@ The table below shows the examples for commit where tests were written first (Re
 | Conversation Search | `frontend/__tests__/conversationSearch.test.js` | `b60fce0a` | `e78bd83f` |
 | LLM Client | `backend/tests/unit_tests/test_llm_client.py` | `c78efd00` | `68839d24` |
 | Prompt Builder | `backend/tests/unit_tests/test_prompt_builder.py` | `b2bae882` | `de71218a` |
-| Ollama Client | `backend/tests/unit_tests/test_prompt_builder.py` | `3a379ee7` | `5203e3e3` |
+| Ollama Client | `backend/tests/unit_tests/test_llm_client.py` | `3a379ee7` | `5203e3e3` |
 | Suggestions API | `backend/tests/unit_tests/test_suggestions_api.py` | `0718cbe` | `25ed79b` |
 | Scroll Button | `test/unit/test_scroll_button.js` | `758a795` | `aa521626` |
 | Theme Toggle | `test/unit/test_theme_toggle.js` | `95593ce` | `ee1d002` |
@@ -145,24 +145,43 @@ The table below shows the examples for commit where tests were written first (Re
 
 ## How to Run Tests
 
-### Python Tests
+### All Python Tests (matches CI pipeline)
 
 ```bash
 # Activate virtual environment
 .\.venv\Scripts\Activate.ps1          # Windows
 source .venv/bin/activate              # macOS/Linux
 
-# Run all Python tests
-python -m pytest test/ -v
+# Run all Python tests with coverage
+PYTHONPATH=. pytest \
+  test/api \
+  test/data_collector \
+  test/jobs \
+  test/rag \
+  test/unit/agent \
+  test/unit/api \
+  test/unit/data_collector/crawler \
+  test/unit/data_collector/persistence \
+  test/unit/data_collector/pipelines \
+  test/unit/data_collector/processing \
+  backend/tests/integration_tests \
+  backend/tests/unit_tests \
+  browser-extension/tests \
+  --cov=agent --cov=rag --cov=llm --cov=app_api \
+  --cov=data_collector --cov=database --cov=api \
+  --cov=backend --cov=browser-extension \
+  --cov-report=term-missing \
+  -v
+```
 
-# Run specific test categories
+### Run by Category
+
+```bash
 python -m pytest test/rag/ -v          # RAG tests
 python -m pytest test/api/ -v          # API tests
 python -m pytest test/unit/ -v         # Unit tests
 python -m pytest test/jobs/ -v         # Scheduler tests
-
-# Run with coverage
-python -m pytest test/ --cov=. --cov-report=term-missing
+python -m pytest backend/tests/ -v     # Backend unit + integration tests
 ```
 
 ### Frontend Tests (Next.js)

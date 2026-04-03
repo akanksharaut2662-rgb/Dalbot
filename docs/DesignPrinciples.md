@@ -52,29 +52,29 @@ Each module handles exactly one concern. This is validated by the LCOM (Lack of 
 
 | Module | Responsibility | LCOM |
 |--------|---------------|------|
-| `search_service.py` | Searches content chunks (keyword + vector scoring) | 0.0 |
-| `embeddings_service.py` | Generates text embeddings using sentence-transformers | 0.33 |
+| `search_service.py` | Searches content chunks (keyword + vector scoring) | 0.04 |
+| `embeddings_service.py` | Generates text embeddings using sentence-transformers | 0.25 |
 
-- `search_service.py` has **LCOM = 0.0**: all methods (`_keyword_score`, `_cosine_similarity`, `_vector_search`, `_infer_category`, `search`) contribute to the single `search()` function.
-- `embeddings_service.py` has **LCOM = 0.33**: the two public methods (`get_embedding`, `embeddings_available`) both operate on the same singleton model instance.
+- `search_service.py` has **LCOM = 0.04**: all methods (`_keyword_score`, `_cosine_similarity`, `_vector_search`, `_safe_vector_search`, `_infer_category`, `search`, and supporting helpers) contribute to the single `search()` function.
+- `embeddings_service.py` has **LCOM = 0.25**: the two public methods (`get_embedding`, `embeddings_available`) both operate on the same singleton model instance.
 
 ### Agent Layer (`agent/`)
 
 | Module | Responsibility | LCOM |
 |--------|---------------|------|
-| `chat_engine.py` | Orchestrates chat replies (build context, format sources, call LLM) | 0.2 |
+| `chat_engine.py` | Orchestrates chat replies (build context, format sources, call LLM, clarifications) | 0.6 |
 
-- `chat_engine.py` has **LCOM = 0.2**: all helper functions (`_build_context`, `_clean_chunk_text`, `_extract_answer_from_top_chunk`, `_format_sources`) feed into the single `get_reply()` function.
+- `chat_engine.py` has **LCOM = 0.6**: the module has grown to include broad-query detection, follow-up option generation, DalOnline navigation matching, and LLM-based clarification — all orchestrated through `get_reply()`. The elevated LCOM reflects the number of independent concern groups (clarification, navigation, search, formatting) that converge in the single orchestrator function. Further decomposition was considered but deferred because all methods are private helpers that exclusively serve `get_reply()` and splitting them into separate modules would fragment the reply-building flow.
 
 ### API Layer (`app_api/`)
 
 | Module | Responsibility | LCOM |
 |--------|---------------|------|
 | `routes/chat.py` | `/chat` endpoint and navigation matching | 0.0 |
-| `routes/crawler.py` | `/crawler` endpoints and background scraping task | 1.0 |
+| `routes/crawler.py` | `/crawler` endpoints and background scraping task | 0.68 |
 | `routes/support.py` | `/support` endpoint (contact directory) | 0.0 |
 | `routes/suggestions.py` | `/suggestions` endpoint (follow-up questions) | 0.0 |
-| `core/utils.py` | Text chunking and DB save utilities | 1.0 |
+| `core/utils.py` | Text chunking and DB save utilities | 0.2 |
 | `jobs/scheduler.py` | Weekly automated job scheduling | 0.0 |
 
 Each API module is registered as a separate FastAPI router with its own prefix. Adding a new feature only requires creating a new router file and registering it in `api/main.py`. Existing routers remain untouched.
@@ -84,7 +84,7 @@ Each API module is registered as a separate FastAPI router with its own prefix. 
 | Module | Responsibility | LCOM |
 |--------|---------------|------|
 | `crawler/site_crawler.py` | Crawls Dalhousie pages and collects links | 0.5 |
-| `persistence/page_storage.py` | Stores page data into MySQL | 0.0 |
+| `persistence/page_storage.py` | Stores page data into MySQL | 0.29 |
 | `persistence/file_storage.py` | Saves processed files and chunks to the database | 0.0 |
 | `file_processing/downloader.py` | Downloads files from URLs to local disk | 0.0 |
 | `file_processing/extractor.py` | Extracts text from PDFs and DOCX files | 0.0 |
@@ -140,7 +140,7 @@ No existing router code is modified.
 # rag/search_service.py
 def search(query, top_k=5, category_filter=None):
     sources = get_sources_with_urls()
-    vector_results = _vector_search(query, top_k, category_filter, sources)
+    vector_results = _safe_vector_search(query, top_k, category_filter, sources)
     if vector_results:
         return vector_results
     # Fall back to keyword search
@@ -234,29 +234,29 @@ The table below shows LCOM for all production modules. Lower LCOM means higher c
 |--------|---------|------|----------------|
 | `prompt_builder.py` | llm | 0.0 | Single method, perfectly cohesive |
 | `client.py` | llm | 0.0 | Single responsibility: LLM communication |
-| `search_service.py` | rag | 0.0 | All methods contribute to the search function |
-| `chat_engine.py` | agent | 0.2 | Highly cohesive: reply building pipeline |
-| `embeddings_service.py` | rag | 0.33 | Slight separation between model loading and usage |
+| `search_service.py` | rag | 0.04 | Near-perfect: all methods contribute to `search()` |
+| `embeddings_service.py` | rag | 0.25 | Good: model loading + embedding generation share state |
 | `routes/chat.py` | app_api | 0.0 | Focused on chat endpoint |
 | `routes/support.py` | app_api | 0.0 | Single endpoint module |
 | `routes/suggestions.py` | app_api | 0.0 | Single endpoint module |
 | `jobs/scheduler.py` | app_api | 0.0 | Single concern: cron scheduling |
+| `core/utils.py` | app_api | 0.2 | Good: both utilities support file persistence |
 | `connection.py` | database | 0.0 | Single function: connection factory |
 | `downloader.py` | data_collector.file_processing | 0.0 | Downloads files only |
 | `cleaner.py` | data_collector.file_processing | 0.0 | Cleans text only |
 | `extractor.py` | data_collector.file_processing | 0.0 | Extracts text from documents only |
-| `page_storage.py` | data_collector.persistence | 0.0 | Cohesive: all methods relate to page storage |
 | `file_storage.py` | data_collector.persistence | 0.0 | Saves file records to database |
 | `file_pipeline.py` | data_collector.pipelines | 0.0 | Orchestrates file processing |
-| `routes/crawler.py` | app_api | **1.0** | Multiple endpoints (see justification below) |
-| `core/utils.py` | app_api | **1.0** | Two independent utilities (see justification below) |
+| `page_storage.py` | data_collector.persistence | **0.29** | Acceptable: import + store share DB logic |
 | `site_crawler.py` | data_collector.crawler | **0.5** | Complex crawling with URL management |
+| `chat_engine.py` | agent | **0.6** | Orchestrator: reply-building converges many helpers |
+| `routes/crawler.py` | app_api | **0.68** | Multiple independent admin endpoints |
 | `chunker.py` | data_collector.file_processing | **1.0** | Two independent functions (chunk + token count) |
 
 **Key Metric:**  
 - **LCOM (Lack of Cohesion of Methods):** Ranges from 0 (perfect cohesion) to 1 (no cohesion). Values ≤ 0.33 are considered good.  
 
-### 16 out of 20 production modules have LCOM ≤ 0.33 which indicates strong cohesion across the codebase.
+### 15 out of 20 production modules have LCOM ≤ 0.33, indicating strong cohesion across the codebase.
 
 ---
 
@@ -265,7 +265,7 @@ The table below shows LCOM for all production modules. Lower LCOM means higher c
 | Principle | How It Is Applied | Evidence |
 |-----------|-------------------|----------|
 | Separation of Concerns | Seven independent layers (frontend, API, LLM, RAG, agent, data collector, database) | Project structure and package layout |
-| Single Responsibility | Each module handles one concern | 16/20 modules have LCOM ≤ 0.33 |
+| Single Responsibility | Each module handles one concern | 15/20 modules have LCOM ≤ 0.33 |
 | Open/Closed | Router-based API, strategy-based search, pluggable LLM | `api/main.py`, `rag/search_service.py`, `llm/client.py` |
 | Dependency Inversion | Centralised `get_connection()`, abstracted embedding and LLM providers | `connection.py`, `embeddings_service.py`, `llm/client.py` |
 | Interface Segregation | Separate API routers per domain | 4 independent routers with distinct prefixes |
