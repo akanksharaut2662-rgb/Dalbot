@@ -10,18 +10,18 @@ All Python packages are listed in [`requirements.txt`](../requirements.txt) at t
 
 | Package | Version | Purpose | Used By |
 |---------|---------|---------|---------|
-| `fastapi` | latest | Async web framework for building the REST API | `api/` |
+| `fastapi` | latest | Async web framework for building the REST API | `api/main.py`, `app_api/routes/*` |
 | `uvicorn` | latest | ASGI server to run FastAPI in development and production | `api/main.py` |
-| `requests` | latest | HTTP client for fetching web pages, sitemaps, and external APIs | `data_collector/`, `api/crawler_api.py` |
-| `beautifulsoup4` | latest | HTML/XML parser for extracting content from crawled pages | `data_collector/crawler/`, `api/crawler_api.py` |
-| `python-dotenv` | latest | Loads environment variables from `.env` file | `database/connection.py`, `agent/config.py` |
-| `PyMuPDF` (`fitz`) | latest | Extracts text content from PDF files | `data_collector/files/extractor.py` |
-| `docx2txt` | latest | Extracts text from Word `.docx` documents | `data_collector/files/extractor.py` |
-| `pdfplumber` | latest | Alternative PDF text extraction library | `data_collector/files/extractor.py` |
-| `python-docx` | latest | Reads and processes `.docx` Word documents | `data_collector/files/extractor.py` |
+| `requests` | latest | HTTP client for fetching web pages, sitemaps, and external APIs | `data_collector/crawler/`, `llm/client.py` |
+| `beautifulsoup4` | latest | HTML/XML parser for extracting content from crawled pages | `data_collector/crawler/site_crawler.py` |
+| `python-dotenv` | latest | Loads environment variables from `.env` file | `database/connection.py` |
+| `pdfplumber` | latest | PDF text extraction | `data_collector/file_processing/extractor.py` |
+| `python-docx` | latest | Reads and processes `.docx` Word documents | `data_collector/file_processing/extractor.py` |
 | `mysql-connector-python` | latest | MySQL database connector for Python | `database/connection.py` |
-| `sentence-transformers` | latest | Local text embedding models for semantic/vector search (no API key needed) | `agent/embeddings.py` |
-| `apscheduler` | latest | Background job scheduler for automated weekly data refresh | `api/scheduler.py` |
+| `sentence-transformers` | latest | Local text embedding models for semantic/vector search (no API key needed) | `rag/embeddings_service.py` |
+| `apscheduler` | latest | Background job scheduler for automated weekly data refresh | `app_api/jobs/scheduler.py` |
+
+> **Note:** `fitz` (PyMuPDF) and `docx2txt` are listed in `requirements.txt` as legacy entries. The current `extractor.py` uses `pdfplumber` and `python-docx` exclusively.
 
 ### Development / Testing Dependencies
 
@@ -65,6 +65,10 @@ All frontend packages are listed in [`frontend/package.json`](../frontend/packag
 | `eslint` | ^9.16.0 | JavaScript/JSX linter |
 | `eslint-config-next` | 15.2.3 | Next.js-specific ESLint rules |
 | `@tailwindcss/postcss` | ^4.0.0 | PostCSS plugin for Tailwind |
+| `jest` | ^29.7.0 | JavaScript test runner for frontend tests |
+| `jest-environment-jsdom` | ^29.7.0 | Browser-like DOM environment for Jest tests |
+| `@testing-library/react` | ^16.2.0 | React component testing utilities |
+| `@testing-library/jest-dom` | ^6.6.3 | Custom Jest matchers for DOM assertions |
 
 ---
 
@@ -108,4 +112,3 @@ The backend reads configuration from a `.env` file. Required variables:
 | `DB_NAME` | MySQL database name | `CSCI5308_4_DEVINT` |
 | `OLLAMA_HOST` | Ollama server URL | `http://localhost:11434` |
 | `OLLAMA_MODEL` | LLM model name to use | `phi3` or `tinyllama` |
-

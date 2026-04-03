@@ -1,6 +1,6 @@
-# Dalhousie University AI Chatbot – Project Flow (Working Parts Only)
+# Dalhousie University AI Chatbot – Project Flow
 
-This document describes the **entry points**, **data flow**, and **dependency hierarchy** of the project using only files that are actually used in the running system. Unused or redundant files are excluded.
+This document describes the **entry points**, **data flow**, and **dependency hierarchy** of the project using only files that are actually used in the running system.
 
 ---
 
@@ -17,7 +17,7 @@ This document describes the **entry points**, **data flow**, and **dependency hi
 
 ---
 
-## 2. High-Level Architecture (Sections)
+## 2. High-Level Architecture
 
 ```
 +------------------+     +------------------+     +------------------+
@@ -32,8 +32,9 @@ This document describes the **entry points**, **data flow**, and **dependency hi
         +-----------------+------------------+     +------------------+
                                   |                         |
                                   v                         v
-                          database.connection    data_collector/crawler
-                          agent/embeddings      data_collector/file_processing
+                         rag/search_service      data_collector/crawler
+                         rag/embeddings_service   data_collector/file_processing
+                         llm/client              data_collector/persistence
 ```
 
 ---
@@ -64,8 +65,6 @@ page.js
 | `frontend/src/app/api/chat/route.js` | Next.js API route; proxies to FastAPI `POST /chat` |
 | `frontend/src/app/api/dal-info/route.js` | Next.js API route; proxies to FastAPI `/crawler/*` |
 
-**Not used:** `Chatbot.js` (replaced by ChatLayout).
-
 ---
 
 ## 4. Section B – Backend API (FastAPI)
@@ -74,54 +73,68 @@ page.js
 
 ```
 api/main.py
-  ├── api/models.py              (FileData, FileChunk)
-  ├── api/utils.py               (chunk_text, save_file_to_db)
-  ├── api/crawler_api.py         (router /crawler)
-  ├── api/support_api.py         (router /support)
-  └── api/chat_api.py            (router /chat)
+  ├── app_api/core/models.py       (FileData, FileChunk)
+  ├── app_api/core/utils.py        (chunk_text, save_file_to_db)
+  ├── app_api/routes/crawler.py    (router /crawler)
+  ├── app_api/routes/support.py    (router /support)
+  ├── app_api/routes/chat.py       (router /chat)
+  ├── app_api/routes/suggestions.py (router /suggestions)
+  └── app_api/jobs/scheduler.py    (weekly auto-refresh)
 ```
 
-### 4.1 Chat API (`api/chat_api.py`)
+### 4.1 Chat API (`app_api/routes/chat.py`)
 
 ```
-chat_api.py
-  ├── backend/knowledge/dal_navigation.json   (read at load; keyword -> path)
+app_api/routes/chat.py
   └── agent/chat_engine.py
-      └── rag/search_service.py
-              ├── database/connection.py
-        └── rag/embeddings_service.py (optional; for vector search)
+        ├── rag/search_service.py
+        │     ├── database/connection.py
+        │     └── rag/embeddings_service.py (optional; for vector search)
+        ├── llm/client.py
+        ├── llm/prompt_builder.py
+        └── backend/knowledge/dal_navigation.json (read at load)
 ```
 
-- **chat_api**: Loads `dal_navigation.json`; if query matches keywords, returns navigation path; else calls `get_reply()`.
-- **chat_engine**: Calls `search()`, returns the top chunk as the answer and builds sources from results.
-- **semantic_search**: Prefers vector search (if embeddings exist), else keyword scoring over `content_chunks`; uses `database.connection` and optionally `rag.embeddings_service`.
+- **chat.py**: Validates user message, then calls `get_reply()`.
+- **chat_engine**: Checks DalOnline navigation matches first; otherwise calls `search()`, generates answer via LLM (or falls back to top chunk), and builds sources from results.
+- **search_service**: Prefers vector search (if embeddings exist), else keyword scoring over `content_chunks`; uses `database.connection` and optionally `rag.embeddings_service`.
 
-### 4.2 Crawler API (`api/crawler_api.py`)
+### 4.2 Crawler API (`app_api/routes/crawler.py`)
 
 ```
-crawler_api.py
-  ├── data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
-  ├── data_collector/persistence/page_storage.py (store_page)
-  ├── data_collector/file_processing/downloader.py
-  ├── data_collector/file_processing/extractor.py
-  ├── data_collector/persistence/file_storage.py  (save_to_database)
+app_api/routes/crawler.py
+  ├── app_api/tasks/scraping.py            (run_scraping_task, store_page)
+  │     ├── data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
+  │     ├── data_collector/persistence/page_storage.py (store_page)
+  │     ├── data_collector/file_processing/downloader.py
+  │     ├── data_collector/file_processing/extractor.py
+  │     └── data_collector/persistence/file_storage.py  (save_to_database)
   └── database/connection.py
 ```
 
-**Flow:** POST `/crawler/scrape` -> background task -> `UnifiedDalScraper.execute()` -> `store_page()` for each page -> for each file link: `download()` -> `extract_text()` -> `save_to_database()`.
+**Flow:** POST `/crawler/scrape` -> background task -> `run_scraping_task()` -> `UnifiedDalScraper.execute()` -> `store_page()` for each page -> for each file link: `download()` -> `extract_text()` -> `save_to_database()`.
 
-### 4.3 Support API (`api/support_api.py`)
+### 4.3 Support API (`app_api/routes/support.py`)
 
 ```
-support_api.py
+app_api/routes/support.py
   └── database/support_contacts.json   (read on GET /support)
 ```
 
-### 4.4 File Upload (in `api/main.py`)
+### 4.4 Suggestions API (`app_api/routes/suggestions.py`)
+
+```
+app_api/routes/suggestions.py
+  └── llm/client.py (generate_answer)
+```
+
+POST `/suggestions`: uses LLM to generate follow-up question suggestions based on the latest chat exchange.
+
+### 4.5 File Upload (in `api/main.py`)
 
 ```
 main.py
-  ├── api/utils.py (chunk_text, save_file_to_db)
+  ├── app_api/core/utils.py (chunk_text, save_file_to_db)
   └── database/connection.py (via utils)
 ```
 
@@ -131,20 +144,24 @@ POST `/files/save`: uses `chunk_text()` and `save_file_to_db()` to store file + 
 
 ## 5. Section C – Agent (AI / Search)
 
-**No direct entry;** used by `api/chat_api.py` -> `agent/chat_engine.py`.
+**No direct entry;** used by `app_api/routes/chat.py` -> `agent/chat_engine.py`.
 
 ```
 agent/chat_engine.py
-  └── agent/semantic_search.py
-        ├── database/connection.py
-        └── agent/embeddings.py (optional)
+  ├── rag/search_service.py
+  │     ├── database/connection.py
+  │     └── rag/embeddings_service.py (optional)
+  ├── llm/client.py
+  └── llm/prompt_builder.py
 ```
 
 | File | Role |
 |------|------|
-| `agent/chat_engine.py` | `get_reply()`: calls `search()`, returns top chunk as answer + sources |
-| `agent/semantic_search.py` | `search()`: builds source map from DB; vector search if embeddings exist, else keyword scoring over chunks |
-| `agent/embeddings.py` | `get_embedding()`, `embeddings_available()`; sentence-transformers (local) |
+| `agent/chat_engine.py` | `get_reply()`: orchestrates navigation matching, broad-query clarification, search, LLM answer generation, and source formatting |
+| `rag/search_service.py` | `search()`: builds source map from DB; vector search if embeddings exist, else keyword scoring over chunks |
+| `rag/embeddings_service.py` | `get_embedding()`, `embeddings_available()`; sentence-transformers (local) |
+| `llm/client.py` | `generate_answer()`: sends prompt to Ollama LLM |
+| `llm/prompt_builder.py` | `build_prompt()`: constructs the LLM prompt from query + context |
 
 ---
 
@@ -158,7 +175,7 @@ data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
   └── Writes: data_collector/output/pages/*.json, data_collector/output/files/*.json
 ```
 
-- **Entry via API:** `api/crawler_api.py` instantiates `UnifiedDalScraper`, calls `execute()`, then uses `page_storage` and file-processing modules.
+- **Entry via API:** `app_api/routes/crawler.py` -> `app_api/tasks/scraping.py` -> instantiates `UnifiedDalScraper`, calls `execute()`, then uses `page_storage` and file-processing modules.
 - **Entry via CLI:** None for the crawler itself; `run_pipeline.py` consumes crawler output (file links).
 
 ### 6.2 File pipeline (standalone script)
@@ -168,13 +185,13 @@ data_collector/crawler/site_crawler.py   (UnifiedDalScraper)
 ```
 run_pipeline.py
   └── data_collector/pipelines/file_pipeline.py (process)
-    ├── data_collector/file_processing/downloader.py
+        ├── data_collector/file_processing/downloader.py
         │     └── data_collector/config/setting.py
-    ├── data_collector/file_processing/extractor.py
-    ├── data_collector/file_processing/cleaner.py
-    └── data_collector/persistence/file_storage.py
+        ├── data_collector/file_processing/extractor.py
+        ├── data_collector/file_processing/cleaner.py
+        └── data_collector/persistence/file_storage.py
               ├── database/connection.py
-      └── data_collector/file_processing/chunker.py
+              └── data_collector/file_processing/chunker.py
 ```
 
 **Input:** `data_collector/output/files/all_unique_file_links.json` (list of file links).  
@@ -185,32 +202,32 @@ run_pipeline.py
 | File | Used By | Role |
 |------|---------|------|
 | `data_collector/config/setting.py` | downloader | DOWNLOAD_DIR, REQUEST_TIMEOUT, SUPPORTED_EXT |
-| `data_collector/file_processing/downloader.py` | file_pipeline, crawler_api | Download file from URL to DOWNLOAD_DIR |
-| `data_collector/file_processing/extractor.py` | file_pipeline, crawler_api | Extract text (PDF, DOCX) |
+| `data_collector/file_processing/downloader.py` | file_pipeline, scraping task | Download file from URL to DOWNLOAD_DIR |
+| `data_collector/file_processing/extractor.py` | file_pipeline, scraping task | Extract text (PDF, DOCX) |
 | `data_collector/file_processing/cleaner.py` | file_pipeline | clean_text() |
-| `data_collector/persistence/file_storage.py` | file_pipeline, crawler_api | save_to_database(); uses chunker |
+| `data_collector/persistence/file_storage.py` | file_pipeline, scraping task | save_to_database(); uses chunker |
 | `data_collector/file_processing/chunker.py` | file_storage.py | chunk_text (word-based), token_count |
-| `data_collector/persistence/page_storage.py` | crawler_api, import script | store_page(); import_json_to_db() |
+| `data_collector/persistence/page_storage.py` | scraping task, import script | store_page(); import_json_to_db() |
 
 ---
 
 ## 7. Section E – Database
 
-**Entry:** Most DB access goes through `database/connection.py` (except `page_storage.py`, which has its own `get_connection()` helper with the same env-based settings).
+**Entry:** All DB access goes through `database/connection.py`.
 
 ```
 database/connection.py
   └── .env (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)
 ```
 
-**Used by:** api/utils, api/crawler_api, agent/semantic_search, data_collector/persistence/file_storage, scripts (backfill_embeddings, backfill_page_chunks, import_json_and_chunk_pages).
+**Used by:** `app_api/core/utils.py`, `app_api/routes/crawler.py`, `rag/search_service.py`, `data_collector/persistence/file_storage.py`, `data_collector/persistence/page_storage.py`, `scripts/*`.
 
 **Static data (read by code):**
 
 | File | Used By |
 |------|---------|
-| `backend/knowledge/dal_navigation.json` | api/chat_api.py |
-| `database/support_contacts.json` | api/support_api.py |
+| `backend/knowledge/dal_navigation.json` | `agent/chat_engine.py` |
+| `database/support_contacts.json` | `app_api/routes/support.py` |
 
 ---
 
@@ -218,53 +235,60 @@ database/connection.py
 
 | Script | Depends On | Purpose |
 |--------|------------|---------|
-| `scripts/backfill_page_chunks.py` | database/connection | Delete page chunks; recompute from `pages.cleaned_text` into `content_chunks` |
-| `scripts/backfill_embeddings.py` | database/connection, agent/embeddings | Fill `content_chunks.embedding_json` for vector search |
-| `scripts/import_json_and_chunk_pages.py` | database/connection, page_storage.import_json_to_db | Import page JSON into DB; then chunk pages into `content_chunks` |
+| `scripts/backfill_page_chunks.py` | `database/connection.py` | Delete page chunks; recompute from `pages.cleaned_text` into `content_chunks` |
+| `scripts/backfill_embeddings.py` | `database/connection.py`, `rag/embeddings_service.py` | Fill `content_chunks.embedding_json` for vector search |
+| `scripts/import_json_and_chunk_pages.py` | `database/connection.py`, `data_collector/persistence/page_storage.py` | Import page JSON into DB; then chunk pages into `content_chunks` |
 
 ---
 
-## 9. Full Dependency Hierarchy (Working Parts Only)
+## 9. Full Dependency Hierarchy
 
 ```
 api/main.py
-  ├── api/models.py
-  ├── api/utils.py
+  ├── app_api/core/models.py
+  ├── app_api/core/utils.py
   │     └── database/connection.py
-  ├── api/crawler_api.py
-  │     ├── data_collector/crawler/site_crawler.py
-  │     ├── data_collector/persistence/page_storage.py  [own get_connection]
-  │     ├── data_collector/file_processing/downloader.py
-  │     │     └── data_collector/config/setting.py
-  │     ├── data_collector/file_processing/extractor.py
-  │     ├── data_collector/persistence/file_storage.py
-  │     │     ├── database/connection.py
-  │     │     └── data_collector/file_processing/chunker.py
+  ├── app_api/routes/crawler.py
+  │     ├── app_api/tasks/scraping.py
+  │     │     ├── data_collector/crawler/site_crawler.py
+  │     │     ├── data_collector/persistence/page_storage.py
+  │     │     ├── data_collector/file_processing/downloader.py
+  │     │     │     └── data_collector/config/setting.py
+  │     │     ├── data_collector/file_processing/extractor.py
+  │     │     └── data_collector/persistence/file_storage.py
+  │     │           ├── database/connection.py
+  │     │           └── data_collector/file_processing/chunker.py
   │     └── database/connection.py
-  ├── api/support_api.py
+  ├── app_api/routes/support.py
   │     └── database/support_contacts.json
-  └── api/chat_api.py
-        ├── backend/knowledge/dal_navigation.json
-        └── agent/chat_engine.py
-              └── agent/semantic_search.py
-                    ├── database/connection.py
-                    └── agent/embeddings.py
+  ├── app_api/routes/chat.py
+  │     └── agent/chat_engine.py
+  │           ├── rag/search_service.py
+  │           │     ├── database/connection.py
+  │           │     └── rag/embeddings_service.py
+  │           ├── llm/client.py
+  │           ├── llm/prompt_builder.py
+  │           └── backend/knowledge/dal_navigation.json
+  ├── app_api/routes/suggestions.py
+  │     └── llm/client.py
+  └── app_api/jobs/scheduler.py
+        └── data_collector/crawler/site_crawler.py
 
 data_collector/run_pipeline.py
   └── data_collector/pipelines/file_pipeline.py
-    ├── data_collector/file_processing/downloader.py
-    ├── data_collector/file_processing/extractor.py
-    ├── data_collector/file_processing/cleaner.py
-    └── data_collector/persistence/file_storage.py
+        ├── data_collector/file_processing/downloader.py
+        ├── data_collector/file_processing/extractor.py
+        ├── data_collector/file_processing/cleaner.py
+        └── data_collector/persistence/file_storage.py
               ├── database/connection.py
-      └── data_collector/file_processing/chunker.py
+              └── data_collector/file_processing/chunker.py
 
 scripts/backfill_page_chunks.py
   └── database/connection.py
 
 scripts/backfill_embeddings.py
   ├── database/connection.py
-  └── agent/embeddings.py
+  └── rag/embeddings_service.py
 
 scripts/import_json_and_chunk_pages.py
   ├── database/connection.py
@@ -276,12 +300,11 @@ scripts/import_json_and_chunk_pages.py
 ## 10. Request Flow Summary
 
 | User Action | Path (simplified) |
-|-------------|--------------------|
-| Open chat UI | Browser -> Next.js (page.js -> ChatLayout.js) |
-| Send message | ChatLayout -> POST /api/chat -> FastAPI POST /chat -> chat_api -> (dal_navigation or chat_engine -> semantic_search -> DB) -> response |
-| Trigger scrape | ChatLayout -> POST /api/dal-info -> FastAPI POST /crawler/scrape -> background: site_crawler -> content_storage + downloader/extractor/storage |
-| Check job / stats | ChatLayout -> GET /api/dal-info -> FastAPI GET /crawler/jobs or /crawler/stats |
-| Support directory | GET /support -> support_api -> support_contacts.json |
-| File upload | POST /files/save -> main -> utils.chunk_text, save_file_to_db -> DB |
-
-This file describes only the **working** entry points and dependencies; unused files (e.g. `Unified_crawler.py`, `Chatbot.js`, `scraper_api.py`, `migrate.py`) are not included in the hierarchy above.
+|-------------|-------------------|
+| Open chat UI | Browser -> Next.js (`page.js` -> `ChatLayout.js`) |
+| Send message | ChatLayout -> POST `/api/chat` -> FastAPI POST `/chat` -> `chat_engine.get_reply()` -> (DalOnline nav OR `rag.search` -> DB) -> LLM -> response |
+| Trigger scrape | ChatLayout -> POST `/api/dal-info` -> FastAPI POST `/crawler/scrape` -> background: `scraping.run_scraping_task` -> `site_crawler` -> `page_storage` + `downloader`/`extractor`/`file_storage` |
+| Check job / stats | ChatLayout -> GET `/api/dal-info` -> FastAPI GET `/crawler/jobs` or `/crawler/stats` |
+| Support directory | GET `/support` -> `app_api/routes/support.py` -> `support_contacts.json` |
+| File upload | POST `/files/save` -> `api/main.py` -> `utils.chunk_text`, `save_file_to_db` -> DB |
+| Follow-up suggestions | POST `/suggestions` -> `app_api/routes/suggestions.py` -> `llm/client.generate_answer` |

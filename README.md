@@ -47,11 +47,15 @@ Key Features
 | Component | Directory | Description |
 |-----------|-----------|-------------|
 | **Frontend** | `frontend/` | Next.js 15 chat UI with MUI, admin panel, theme toggle |
-| **Backend API** | `api/` | FastAPI server: chat, crawler, support, file upload endpoints |
-| **Agent** | `agent/` | RAG engine: semantic search, embeddings, LLM chat |
+| **API Composition** | `api/` | FastAPI app factory, middleware, and router registration |
+| **API Layer** | `app_api/` | HTTP routes, shared models/utilities, background jobs |
+| **Agent** | `agent/` | Chat orchestration (builds replies using RAG + LLM) |
+| **RAG** | `rag/` | Semantic search and text embeddings service |
+| **LLM** | `llm/` | LLM client (Ollama) and prompt builder |
 | **Data Collector** | `data_collector/` | Web crawler, file download/extract/store pipeline |
 | **Database** | `database/` | MySQL schema, connection helper, migrations |
 | **Browser Extension** | `browser-extension/` | Chrome/Edge Manifest V3 popup chatbot |
+| **Backend** | `backend/` | DalOnline navigation knowledge and additional tests |
 | **Scripts** | `scripts/` | Maintenance utilities for backfilling embeddings and chunks |
 | **Tests** | `test/` | Unit and integration tests (Python + JS) |
 
@@ -227,12 +231,12 @@ Detailed documentation is available in the [`docs/`](docs/) folder:
 | Document | Description |
 |----------|-------------|
 | [Dependencies](docs/dependencies.md) | Full list of Python and Node.js dependencies with descriptions |
-| [Usage Scenarios](docs/usage-scenarios.md) | End-to-end user and admin workflows |
-| [Design Principles](docs/design-principles.md) | SOLID principles, LCOM metrics, design smell analysis |
-| [TDD](docs/tdd.md) | Test-Driven Development process with commit hashes |
-| [Testing](docs/testing.md) | How to run all test suites |
+| [Usage Scenarios](docs/UsageScenarios.md) | End-to-end user and admin workflows |
+| [Design Principles](docs/DesignPrinciples.md) | SOLID principles, LCOM metrics, design smell analysis |
+| [TDD & Testing](docs/TDD%20and%20Testing.md) | TDD process, commit hashes, test suite overview, and how to run tests |
 | [Architectural Decisions](docs/architectural-decisions.md) | Key technical decisions and rationale |
 | [Project Flow](docs/PROJECT_FLOW.md) | Full dependency hierarchy and request flow |
+| [Refactoring Records](docs/REFACTORING_README.md) | Design and implementation smell remediation log |
 
 ---
 
@@ -240,21 +244,33 @@ Detailed documentation is available in the [`docs/`](docs/) folder:
 
 ```
 group03/
-├── api/                    # FastAPI backend (chat, crawler, support, file upload)
-├── agent/                  # RAG engine (semantic search, embeddings, chat engine)
-├── backend/                # Knowledge files and backend-specific tests
-├── browser-extension/      # Chrome/Edge popup extension
+├── api/                    # FastAPI app factory and router registration
+├── app_api/                # HTTP routes, shared models/utilities, background jobs
+│   ├── core/               #   Shared Pydantic models and helper functions
+│   ├── jobs/               #   Background scheduler (weekly auto-refresh)
+│   ├── routes/             #   Endpoint routers (chat, crawler, support, suggestions)
+│   └── tasks/              #   Background scraping task logic
+├── agent/                  # Chat orchestration (combines RAG + LLM into replies)
+├── rag/                    # Semantic search and text embedding service
+├── llm/                    # LLM client (Ollama) and prompt builder
+├── backend/                # DalOnline navigation knowledge and additional tests
+├── browser-extension/      # Chrome/Edge Manifest V3 popup extension
 ├── data_collector/         # Web crawler, file processing pipeline
-├── database/               # MySQL schema, connection, migrations
+│   ├── crawler/            #   Site scraping and link extraction
+│   ├── file_processing/    #   Download, extract, clean document files
+│   ├── link_management/    #   File link deduplication
+│   ├── persistence/        #   Database storage (pages and files)
+│   └── pipelines/          #   High-level file processing orchestration
+├── database/               # MySQL schema, connection helper, migrations
 ├── docs/                   # Project documentation
-├── frontend/               # Next.js chat UI
+├── frontend/               # Next.js 15 chat UI with MUI
 ├── scripts/                # Data backfill and import utilities
 ├── test/                   # Unit and integration tests
 ├── .gitlab-ci.yml          # CI/CD pipeline configuration
 ├── Dockerfile              # Backend Docker image
 ├── docker-compose.yml      # Multi-service orchestration
 ├── requirements.txt        # Python dependencies
-└── README.md               # Project Information
+└── README.md               # Project documentation
 ```
 
 ---
