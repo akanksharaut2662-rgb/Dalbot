@@ -1,16 +1,9 @@
-include:
-  - template: Code-Quality.gitlab-ci.yml
-
-code_quality:
-  image:
-    name: "registry.gitlab.com/gitlab-org/codequality:latest"
-    entrypoint: [""]
-
 image: mirror.gcr.io/library/python:3.10
 
 stages:
   - build
   - test
+  - code-quality
   - run-dpy
   - submit-dcode
   - deploy
@@ -41,6 +34,8 @@ before_script:
 # --------------------
 build-job:
   stage: build
+  tags:
+    - dalbot
   script:
     - echo "===== BUILD STAGE ====="
     - echo "Listing project structure:"
@@ -54,6 +49,8 @@ build-job:
 # --------------------
 all-python-tests:
   stage: test
+  tags:
+    - dalbot
   script:
     - echo "===== ALL PYTHON TESTS ====="
     - pip install --no-cache-dir pytest pytest-cov httpx
@@ -96,6 +93,8 @@ all-python-tests:
 
 python-unit-marked-tests:
   stage: test
+  tags:
+    - dalbot
   script:
     - echo "===== PYTHON UNIT MARKED TESTS ====="
     - pip install --no-cache-dir pytest pytest-cov httpx
@@ -121,6 +120,8 @@ python-unit-marked-tests:
 
 python-integration-marked-tests:
   stage: test
+  tags:
+    - dalbot
   script:
     - echo "===== PYTHON INTEGRATION MARKED TESTS ====="
     - pip install --no-cache-dir pytest pytest-cov httpx
@@ -134,6 +135,8 @@ python-integration-marked-tests:
 
 frontend-js-tests:
   stage: test
+  tags:
+    - dalbot
   script:
     - echo "===== FRONTEND JS TESTS ====="
     - apt-get update && apt-get install -y nodejs npm
@@ -150,10 +153,42 @@ frontend-js-tests:
     expire_in: 4 weeks
 
 # --------------------
+# CODE QUALITY STAGE
+# --------------------
+code-quality-job:
+  stage: code-quality
+  tags:
+    - dalbot
+  before_script: []
+  script:
+    - echo "===== CODE QUALITY ANALYSIS ====="
+    - pip install pylint flake8 radon
+    - echo "--- Running Pylint ---"
+    - pylint **/*.py --output-format=text --exit-zero > code_quality_pylint.txt || true
+    - cat code_quality_pylint.txt
+    - echo "--- Running Flake8 ---"
+    - flake8 . --max-line-length=120 --exclude=.cache,venv,.venv --output-file=code_quality_flake8.txt || true
+    - cat code_quality_flake8.txt
+    - echo "--- Running Radon (Complexity) ---"
+    - radon cc . -a -s > code_quality_radon.txt || true
+    - cat code_quality_radon.txt
+    - echo "Code quality analysis completed ✅"
+  artifacts:
+    name: "code-quality-$CI_COMMIT_SHORT_SHA"
+    expose_as: "Code Quality Reports"
+    paths:
+      - code_quality_pylint.txt
+      - code_quality_flake8.txt
+      - code_quality_radon.txt
+    expire_in: 4 weeks
+
+# --------------------
 # DESIGNITE (DPy) STAGE
 # --------------------
 run-dpy-job:
   stage: run-dpy
+  tags:
+    - dalbot
   image: mirror.gcr.io/library/python:3.12
   before_script: []
   script:
@@ -178,6 +213,8 @@ run-dpy-job:
 # --------------------
 submit-dcode-job:
   stage: submit-dcode
+  tags:
+    - dalbot
   image: mirror.gcr.io/library/python:3.10-alpine
   before_script: []
   needs:
@@ -192,10 +229,11 @@ submit-dcode-job:
 # --------------------
 deploy-job:
   stage: deploy
+  tags:
+    - dalbot
   before_script: []
   environment: production
   script:
     - echo "===== DEPLOY STAGE ====="
     - echo "Build & Test passed"
     - echo "Project is ready for deployment 🚀"
-
