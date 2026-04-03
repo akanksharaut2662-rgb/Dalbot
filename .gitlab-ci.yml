@@ -1,6 +1,11 @@
 include:
   - template: Code-Quality.gitlab-ci.yml
 
+code_quality:
+  image:
+    name: "registry.gitlab.com/gitlab-org/codequality:latest"
+    entrypoint: [""]
+
 image: mirror.gcr.io/library/python:3.10
 
 stages:
