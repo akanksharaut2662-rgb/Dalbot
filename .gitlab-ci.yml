@@ -1,3 +1,6 @@
+include:
+  - template: Code-Quality.gitlab-ci.yml
+
 image: mirror.gcr.io/library/python:3.10
 
 stages:
@@ -66,6 +69,8 @@ all-python-tests:
         backend/tests/unit_tests \
         browser-extension/tests \
         --cov=backend \
+        --cov=test \
+        --cov=browser-extension \
         --cov-report=term-missing \
         --cov-report=xml:coverage.xml \
         --cov-report=html:coverage_html \

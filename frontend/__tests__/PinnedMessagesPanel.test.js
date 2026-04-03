@@ -374,7 +374,7 @@ describe('PinnedMessagesPanel Component', () => {
       );
 
       const unpinButtons = screen.getAllByTestId('unpin-button');
-      fireEvent.focus(unpinButtons[0]);
+      unpinButtons[0].focus();
       expect(unpinButtons[0]).toHaveFocus();
 
       fireEvent.keyDown(unpinButtons[0], { key: 'Enter', code: 'Enter' });
